@@ -66,7 +66,6 @@ function SectionHead() {
  *  reusing the mobile event page's content, video and gallery assets. */
 export default function DesktopEventDetail() {
   const nav = useAppNav();
-  const [saved, setSaved] = useState(false);
   const [compared, setCompared] = useState(false);
   const [playing, setPlaying] = useState(true);
   const [activeDay, setActiveDay] = useState(0);
@@ -156,15 +155,6 @@ export default function DesktopEventDetail() {
             onPause={() => setPlaying(false)}
           />
           <div className="depd__hero-actions">
-            <button
-              className={`depd__chip depd__chip--icon${saved ? " depd__chip--active" : ""}`}
-              type="button"
-              aria-label="Add to wishlist"
-              aria-pressed={saved}
-              onClick={() => setSaved((s) => !s)}
-            >
-              <img loading="lazy" src={`${A}heart.svg`} alt="" width={18} height={18} aria-hidden />
-            </button>
             <button className="depd__chip" type="button" onClick={() => setCompared((c) => !c)}>
               <img loading="lazy" src="/figma/nav2/events/compare.svg" alt="" width={14} height={14} aria-hidden />
               <span>{compared ? "Remove from Compare" : "Add to Compare"}</span>

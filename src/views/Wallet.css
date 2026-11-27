@@ -1,0 +1,340 @@
+/* Wallet page — Figma 6964:31176 (panel 6964:31277) */
+
+.wlt-panel {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  font-family: var(--font);
+}
+
+.wlt-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.wlt-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 24px;
+  letter-spacing: 0.1px;
+  color: #202020;
+}
+.wlt-subtitle {
+  margin: 0;
+  font-size: 14px;
+  line-height: 24px;
+  letter-spacing: 0.07px;
+  color: #757575;
+}
+
+.wlt-card {
+  background: #fff;
+  border: 1px solid #f5f5f5;
+  border-radius: 8px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+  box-sizing: border-box;
+}
+
+/* ── Balance (6964:31432) + expiry tag (10123:46636) ── */
+.wlt-balance-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.wlt-balance {
+  height: 91px;
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.wlt-balance-img {
+  position: relative;
+  flex-shrink: 0;
+  width: 61px;
+  height: 61px;
+  overflow: hidden;
+}
+.wlt-balance-img img {
+  position: absolute;
+  left: -30.91%;
+  top: -11.2%;
+  width: 160%;
+  height: 122.4%;
+  max-width: none;
+}
+.wlt-balance-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  align-self: flex-start;
+  text-transform: uppercase;
+}
+.wlt-balance-label {
+  height: 15px;
+  display: flex;
+  align-items: center;
+  font-size: 12px;
+  line-height: 24px;
+  letter-spacing: 0.42px;
+  color: #757575;
+}
+.wlt-balance-value {
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 24px;
+  letter-spacing: 0.63px;
+  color: #3d3d3d;
+}
+.wlt-expiry {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: #fff9e7;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.048px;
+  color: #a27e17;
+}
+.wlt-expiry img {
+  flex-shrink: 0;
+  display: block;
+}
+
+/* ── Voucher card (10459:11988) ── */
+.wlt-voucher {
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.wlt-voucher-img {
+  flex-shrink: 0;
+  width: 105px;
+  height: 88px;
+  object-fit: cover;
+  display: block;
+}
+.wlt-voucher-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.wlt-voucher-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 21px;
+  text-transform: capitalize;
+  color: #3d3d3d;
+}
+.wlt-voucher-desc {
+  margin: 1px 0 0;
+  font-size: 14px;
+  line-height: 21px;
+  color: #3d3d3d;
+}
+.wlt-voucher-row {
+  display: flex;
+  gap: 16px;
+}
+.wlt-input {
+  flex: 1 0 0;
+  min-width: 0;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: #f9fafa;
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 21px;
+  color: #3d3d3d;
+  box-sizing: border-box;
+  outline: none;
+}
+.wlt-input::placeholder {
+  color: #ababab;
+}
+.wlt-input:focus {
+  border-color: #015f74;
+}
+.wlt-add {
+  flex-shrink: 0;
+  width: 133px;
+  height: 36px;
+  border: none;
+  border-radius: 8px;
+  background: #015f74;
+  color: #fff;
+  font-family: var(--font);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 21px;
+  cursor: pointer;
+}
+.wlt-add:hover {
+  background: #014b5c;
+}
+.wlt-msg {
+  margin: -8px 0 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: #c62828;
+}
+.wlt-msg--ok {
+  color: #316868;
+}
+
+/* ── Recent activity (6964:31455) ── */
+.wlt-activity {
+  border-radius: 16px;
+  padding: 12px 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.wlt-activity-head {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 24px;
+  letter-spacing: 0.42px;
+  text-transform: uppercase;
+  color: #757575;
+}
+.wlt-activity-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.wlt-activity-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 8px 0;
+  border-top: 1px solid #e6e6e6;
+}
+.wlt-activity-row:first-child {
+  border-top: none;
+  padding-top: 0;
+}
+.wlt-activity-row:last-child {
+  padding-bottom: 0;
+}
+.wlt-activity-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.wlt-activity-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  color: #3d3d3d;
+}
+.wlt-activity-detail {
+  margin: 0;
+  font-size: 14px;
+  line-height: 24px;
+  color: #757575;
+}
+.wlt-activity-amt {
+  flex-shrink: 0;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  color: #316868;
+  white-space: nowrap;
+}
+
+/* ── Mobile standalone (<1024px) ── */
+.wlt-m {
+  min-height: 100dvh;
+  max-width: var(--app-width);
+  margin: 0 auto;
+  background: #f5f5f5;
+  font-family: var(--font);
+}
+.wlt-m-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  padding: 20px 16px;
+  box-sizing: border-box;
+  background: #fff;
+  border-bottom: 1px solid #e5e5e5;
+}
+.wlt-m-back {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+.wlt-m-back img {
+  display: block;
+  flex-shrink: 0;
+}
+.wlt-m-title {
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 24px;
+  letter-spacing: 0.08px;
+  color: #202020;
+}
+.wlt-m .wlt-panel {
+  padding: 16px 16px 40px;
+}
+.wlt-m .wlt-voucher {
+  flex-direction: column;
+  align-items: stretch;
+}
+.wlt-m .wlt-voucher-img {
+  align-self: flex-start;
+}
+.wlt-m .wlt-voucher-row {
+  flex-direction: column;
+  gap: 10px;
+}
+.wlt-m .wlt-input {
+  flex: none;
+  width: 100%;
+}
+.wlt-m .wlt-add {
+  width: 100%;
+}
+.wlt-m .wlt-activity-row {
+  align-items: flex-start;
+  gap: 12px;
+}
+.wlt-m .wlt-activity-title {
+  font-size: 14px;
+}
+.wlt-m .wlt-activity-detail {
+  font-size: 12px;
+  line-height: 18px;
+}
+.wlt-m .wlt-activity-amt {
+  font-size: 14px;
+}

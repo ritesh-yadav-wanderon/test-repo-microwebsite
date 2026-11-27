@@ -1,0 +1,306 @@
+/* Coupons page — Figma 6964:31507 (panel 6964:31609) */
+
+.cpn-panel {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  font-family: var(--font);
+}
+
+.cpn-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.cpn-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 24px;
+  letter-spacing: 0.1px;
+  color: #202020;
+}
+.cpn-subtitle {
+  margin: 0;
+  font-size: 14px;
+  line-height: 24px;
+  letter-spacing: 0.07px;
+  color: #757575;
+}
+
+/* ── Status chips (6964:31816) ── */
+.cpn-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.cpn-chip {
+  height: 28px;
+  padding: 0 18px;
+  border: 1px solid #757575;
+  border-radius: 8px;
+  background: transparent;
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 15.6px;
+  color: #757575;
+  white-space: nowrap;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+.cpn-chip--active {
+  border-color: #017f98;
+  background: #017f98;
+  color: #fbfbfb;
+  font-weight: 500;
+}
+
+.cpn-empty {
+  margin: 24px 0 0;
+  font-size: 14px;
+  line-height: 21px;
+  color: #757575;
+}
+
+/* ── Coupon grid (6964:31696) ── */
+.cpn-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 16px;
+  align-items: start;
+}
+
+/* Available coupon card (6964:31698) — ticket shape is the Figma "Subtract" vector */
+.cpn-card {
+  position: relative;
+  height: 222px;
+  padding: 13.116px 17.488px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 13.116px;
+}
+.cpn-card-bg {
+  position: absolute;
+  top: -5.42%;
+  bottom: -7.39%;
+  left: -3.36%;
+  right: -3.36%;
+  width: 106.72%;
+  height: 112.81%;
+  max-width: none;
+  pointer-events: none;
+}
+.cpn-card > :not(.cpn-card-bg) {
+  position: relative;
+}
+.cpn-card-top {
+  height: 76px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.cpn-card-offer {
+  display: flex;
+  align-items: center;
+  gap: 8.744px;
+  padding-bottom: 8.744px;
+  border-bottom: 1.093px solid #e6e6e6;
+}
+.cpn-card-icon {
+  flex-shrink: 0;
+  width: 43.721px;
+  height: 43.721px;
+  border-radius: 6.558px;
+  background: #cef7ff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.cpn-card-icon img {
+  display: block;
+}
+.cpn-card-offer-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2.186px;
+}
+.cpn-card-heading,
+.cpn-card-desc {
+  margin: 0;
+  font-size: 12px;
+  line-height: 15.302px;
+  color: #4e4e4e;
+}
+.cpn-card-heading {
+  font-weight: 500;
+}
+.cpn-card-valid {
+  margin: 0;
+  padding: 0 8.744px 0 6.558px;
+  font-size: 12px;
+  line-height: 15.302px;
+  color: #757575;
+}
+.cpn-card-valid strong {
+  font-weight: 500;
+  color: #4e4e4e;
+}
+.cpn-card-label {
+  margin: 0;
+  padding: 13.116px 8.744px 0 6.558px;
+  border-top: 1.093px solid #e6e6e6;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 15.302px;
+  color: #4e4e4e;
+}
+.cpn-card-code {
+  display: flex;
+  align-items: center;
+  gap: 8.744px;
+  width: 100%;
+  padding: 6.558px 8.744px;
+  border: none;
+  border-radius: 8.744px;
+  background: #f0f8f8;
+  font-family: var(--font);
+  font-size: 12px;
+  line-height: 17.488px;
+  letter-spacing: 0.048px;
+  color: #316868;
+  text-align: left;
+  cursor: pointer;
+}
+.cpn-card-code img {
+  flex-shrink: 0;
+  display: block;
+}
+.cpn-card-code:not(:disabled):hover {
+  background: #e3f1f1;
+}
+.cpn-card-copied {
+  margin-left: auto;
+  font-weight: 500;
+}
+.cpn-card-terms {
+  margin: 0;
+  padding: 0 8.744px 0 6.558px;
+  font-size: 12px;
+  line-height: 15.302px;
+  color: #4e4e4e;
+}
+.cpn-card--used > :not(.cpn-card-bg) {
+  opacity: 0.55;
+}
+.cpn-card--used .cpn-card-code {
+  cursor: default;
+  text-decoration: line-through;
+}
+
+/* Locked "Unlock Now" card (6964:31743) */
+.cpn-locked {
+  position: relative;
+  height: 203px;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  font-family: var(--font);
+  cursor: pointer;
+}
+.cpn-locked-bg {
+  position: absolute;
+  top: -5.16%;
+  bottom: -7.04%;
+  left: -2.92%;
+  right: -2.92%;
+  width: 105.84%;
+  height: 112.2%;
+  max-width: none;
+  pointer-events: none;
+}
+.cpn-locked-pattern {
+  position: absolute;
+  inset: 0;
+  border-radius: 7.611px;
+  background: url("/figma/coupons/pattern.png") top left / 1128.4px 548.72px no-repeat;
+  /* Figma layer reads "opacity 4%" but renders visibly; multiply reproduces the frame render */
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+.cpn-locked-cta {
+  position: absolute;
+  left: 50%;
+  top: calc(50% - 4.41px);
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6.66px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 15.223px;
+  letter-spacing: 0.048px;
+  color: #316868;
+  white-space: nowrap;
+}
+.cpn-locked-cta img {
+  display: block;
+}
+.cpn-locked:hover .cpn-locked-cta {
+  text-decoration: underline;
+}
+
+/* ── Mobile standalone (<1024px) ── */
+.cpn-m {
+  min-height: 100dvh;
+  max-width: var(--app-width);
+  margin: 0 auto;
+  background: #f5f5f5;
+  font-family: var(--font);
+}
+.cpn-m-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  padding: 20px 16px;
+  box-sizing: border-box;
+  background: #fff;
+  border-bottom: 1px solid #e5e5e5;
+}
+.cpn-m-back {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+.cpn-m-back img {
+  display: block;
+  flex-shrink: 0;
+}
+.cpn-m-title {
+  font-size: 16px;
+  line-height: 24px;
+  letter-spacing: 0.08px;
+  color: #202020;
+}
+.cpn-m .cpn-panel {
+  padding: 16px 16px 40px;
+}
+.cpn-m .cpn-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}

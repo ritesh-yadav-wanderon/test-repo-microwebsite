@@ -7,6 +7,7 @@ import DesktopBatchesSheet from "./DesktopBatchesSheet";
 import DesktopWhyChooseUs from "./DesktopWhyChooseUs";
 import DesktopQuery from "./DesktopQuery";
 import EndMark from "@/components/ui/EndMark";
+import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import DesktopPovCarousel, { type PovCard } from "./DesktopPovCarousel";
 import PhotoStack from "@/components/PhotoStack";
 import { tripHref } from "@/utils/tripUrl";
@@ -111,6 +112,12 @@ export default function DesktopDestination({
           </div>
         </div>
       </section>
+
+      {/* ── Breadcrumb under the hero info strip ── */}
+      <Breadcrumbs
+        className="ddp-crumbs"
+        items={[{ label: destination.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()) }]}
+      />
 
       {/* ── Trip carousels — listing cards, as on the mobile page ── */}
       <DesktopListingStrip

@@ -1,5 +1,7 @@
 import { useState } from "react";
 import BottomNav from "@/components/BottomNav";
+import DesktopNotifications from "@/components/desktop/DesktopNotifications";
+import { useIsDesktop } from "@/hooks/useIsDesktop";
 import {
   getNotifications,
   NOTIFICATION_FILTERS,
@@ -43,6 +45,10 @@ export interface NotificationsViewProps {
 /** Mobile Notifications screen — profile segment (Figma 3626:9518). */
 export function NotificationsView({ onBack, onExit }: NotificationsViewProps) {
   const [filter, setFilter] = useState<NotificationFilterKey>("all");
+  const isDesktop = useIsDesktop();
+
+  // Desktop renders the account shell + feed panel (Figma 6978:33258).
+  if (isDesktop) return <DesktopNotifications />;
 
   const notifications: Notification[] = getNotifications();
   const visible =

@@ -543,20 +543,6 @@
   gap: 12px;
   padding: 0 16px;
 }
-.dtdp-wish {
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: none;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-.dtdp-wish--saved { border: 1px solid #757575; background: #fff; }
-.dtdp-wish--saved svg { width: 16px; height: 16px; }
 .dtdp-pill-action {
   display: inline-flex;
   align-items: center;

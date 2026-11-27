@@ -22,19 +22,23 @@ export interface HomeViewProps {
   loading: boolean;
   source: ApiSource | null;
   isDesktop: boolean;
+  /** Destinations with at least one private trip; in private-trip mode only
+   *  these are shown. null/undefined = show all. */
+  privateDestinations?: string[] | null;
 }
 
 /** Pure presentational shell — no data-fetching, no react-router/next
  *  imports — shared as-is between the Vite app (via the default export
  *  below) and Next.js (web-next/app/page.tsx + HomePageClient.tsx), which
  *  fetches `trips` server-side instead of via useProductList. */
-export function HomeView({ trips, loading, source, isDesktop }: HomeViewProps) {
+export function HomeView({ trips, loading, source, isDesktop, privateDestinations }: HomeViewProps) {
   const [activeCategory, setActiveCategory] = useState(0);
   // Private-trip mode: no category tabs, trips section is "Top picked choices".
   const { isPrivate } = useTripMode();
+  const onlyDestinations = isPrivate ? privateDestinations ?? null : null;
 
   if (isDesktop) {
-    return <DesktopHome trips={trips} loading={loading} source={source} />;
+    return <DesktopHome trips={trips} loading={loading} source={source} onlyDestinations={onlyDestinations} />;
   }
 
   return (
@@ -42,7 +46,7 @@ export function HomeView({ trips, loading, source, isDesktop }: HomeViewProps) {
       <HeroSection
         onSearchClick={() => window.dispatchEvent(new CustomEvent("wanderon:open-search"))}
       />
-      <DestinationStrip activeCategory={activeCategory} onCategoryChange={setActiveCategory} hideCategories={isPrivate} />
+      <DestinationStrip activeCategory={activeCategory} onCategoryChange={setActiveCategory} hideCategories={isPrivate} onlyDestinations={onlyDestinations} />
       <UpcomingTrips
         trips={trips}
         loading={loading}

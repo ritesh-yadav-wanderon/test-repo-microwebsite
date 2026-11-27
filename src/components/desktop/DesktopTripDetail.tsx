@@ -9,7 +9,6 @@ import { DayCard, FaqItem, TiFitRow, TripGlance } from "@/components/TripItinera
 import { anchorForDay, cityAnchors, itineraryTransfers, tripGlance } from "@/utils/tripItinerary";
 import "../../views/TripDetail.css";
 import ShareSheet from "@/components/ShareSheet";
-import HeartIcon from "@/components/ui/HeartIcon";
 import ToggleSwitch from "@/components/ui/ToggleSwitch";
 import DesktopNav from "./DesktopNav";
 import DesktopBatchesSheet from "./DesktopBatchesSheet";
@@ -91,7 +90,6 @@ export interface DesktopTripDetailProps {
 export default function DesktopTripDetail({ data, slug }: DesktopTripDetailProps) {
   const nav = useAppNav();
 
-  const [wishlisted, setWishlisted] = useState(false);
   // Private (customised) trips: "Enquire Now" opens the contact form, then
   // the CTA stays disabled as "Enquiry Submitted".
   const [enquireOpen, setEnquireOpen] = useState(false);
@@ -217,10 +215,10 @@ export default function DesktopTripDetail({ data, slug }: DesktopTripDetailProps
   );
   const moreHref = `/search?destination=${encodeURIComponent(productDest)}`;
 
-  // Trip start / Trip End (Figma 10703:19899) — first and last itinerary
-  // stop until products carry real pickup/drop points (SCHEMA_TODO.md #4).
-  const tripStart = anchors[0]?.city ?? "";
-  const tripEnd = anchors[anchors.length - 1]?.city ?? "";
+  // Trip start / Trip End (Figma 10703:19899) — the product's real
+  // pickup/drop point (deriveTripEnds in productDetailMapper).
+  const tripStart = data.pickUp;
+  const tripEnd = data.drop;
 
   const transfers = useMemo(() => itineraryTransfers(data), [data]);
   const itineraryNodes = data.itinerary.map((day, index) => (
@@ -491,15 +489,6 @@ export default function DesktopTripDetail({ data, slug }: DesktopTripDetailProps
         {/* Actions + sticky booking card (Figma 10703:20180) */}
         <aside className={`dtdp-book${tabsStuck ? " tabs-stuck" : ""}`}>
           <div className="dtdp-book-actions">
-            <button
-              className={`dtdp-wish${wishlisted ? " dtdp-wish--saved" : ""}`}
-              type="button"
-              aria-label={wishlisted ? "Remove from wishlist" : "Add to wishlist"}
-              aria-pressed={wishlisted}
-              onClick={() => setWishlisted((w) => !w)}
-            >
-              {wishlisted ? <HeartIcon filled /> : <img loading="lazy" src={`${PDP}btn-wishlist.svg`} width={40} height={40} alt="" aria-hidden />}
-            </button>
             <button className="dtdp-pill-action" type="button" aria-pressed={inCompare} onClick={toggleCompare}>
               <img loading="lazy" src="/figma/trip-hero/icon-compare.svg" className="dtdp-pill-icon--tint" alt="" width={14} height={14} aria-hidden />
               <span>{inCompare ? "Remove from Compare" : "Add to Compare"}</span>

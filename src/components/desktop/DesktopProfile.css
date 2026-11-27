@@ -19,13 +19,13 @@
 .dpr {
   width: 100%;
   min-height: 100vh;
-  background: #fff;
+  background: #f5f5f5;
   font-family: var(--font);
   display: flex;
   flex-direction: column;
 }
 
-/* ── Header ─────────────────────────────────────────────────────────── */
+/* ── Header (Figma 9070:24311) ──────────────────────────────────────── */
 .dpr-header {
   position: sticky;
   top: 0;
@@ -34,95 +34,121 @@
   align-items: center;
   gap: 20px;
   height: 70px;
-  padding: 0 max(80px, calc((100% - 1120px) / 2));
+  /* Same left inset as the main site header (.dnav__bar) */
+  padding: 12px 40px;
   background: #fff;
   border-bottom: 1px solid #f0f0f0;
   flex-shrink: 0;
 }
 
-.dpr-header-back {
-  width: 24px;
-  height: 24px;
-  padding: 0;
-  border: none;
-  background: none;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.dpr-header-logo {
+  display: inline-flex;
   flex-shrink: 0;
 }
 
-.dpr-header-back img {
-  width: 100%;
-  height: 100%;
+/* Standard header logo size (same as .dnav__logo); the image is a 3x
+   export so the WANDERON wordmark renders crisply */
+.dpr-header-logo img {
+  display: block;
+  width: 50px;
+  height: 50px;
 }
 
 .dpr-header-title {
+  flex: 1;
+  min-width: 0;
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 24px;
   color: #3d3d3d;
 }
 
-/* Cross — exits the account area back to the last main-site page */
-.dpr-header-close {
-  margin-left: auto;
-  width: 32px;
-  height: 32px;
-  padding: 4px;
-  border: none;
-  border-radius: 50%;
-  background: none;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.dpr-header-close:hover {
-  background: #f5f5f5;
-}
-
-/* ── Two-column body ────────────────────────────────────────────────── */
+/* ── Two-column body: white rail flush left, content on grey ────────── */
 .dpr-body {
   flex: 1;
   display: flex;
-  align-items: flex-start;
-  gap: 21px;
-  padding: 44px max(80px, calc((100% - 1120px) / 2)) 80px;
+  align-items: stretch;
+  /* Room for the fixed rail */
+  padding-left: 339px;
 }
 
-/* ── Left rail ──────────────────────────────────────────────────────── */
-.dpr-rail {
-  width: 338px;
-  flex-shrink: 0;
+/* The footer belongs to the content side, clear of the fixed rail */
+.dpr:has(.dpr-rail) > .dpr-footer {
+  margin-left: 339px;
+}
+
+/* Right-hand content of every account page */
+.dpr-body > :not(.dpr-rail) {
+  padding: 20px 40px 80px;
+  max-width: calc(839px + 80px);
+  margin: 0 auto;
+}
+
+/* Content column wrapper (panel + sign-off) used by component-panel pages */
+.dpr-content {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 20px;
 }
 
-/* Horizontal user card (Figma 6454:9450) */
+/* Panels size to their content so the sign-off follows straight after */
+.dpr-content > * {
+  flex: none;
+}
+
+/* Breadcrumb trail above each account page's content */
+/* (panels space it with their own gap; the plain content wrapper needs one) */
+.dpr-content > .dpr-crumbs {
+  margin-bottom: 16px;
+}
+
+/* Grey sign-off sits at the foot of the content column, aligned with it */
+.dpr-body .pwm {
+  padding: 40px 0 0;
+}
+
+/* ── Left rail (Figma 7334:26898) ───────────────────────────────────── */
+.dpr-rail {
+  /* Pinned to the viewport under the header: only the content column moves
+     when the page scrolls. If the window is too short for the whole menu,
+     the rail scrolls on its own without chaining the scroll into the page. */
+  position: fixed;
+  z-index: 20;
+  top: 70px;
+  bottom: 0;
+  left: 0;
+  width: 339px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px 0;
+  background: #fff;
+}
+
+/* User card (Figma 7334:26899) */
 .dpr-user {
   display: flex;
   align-items: center;
   gap: 20px;
-  width: 100%;
-  padding: 10px 20px;
+  height: 59px;
+  margin: 0 14px;
+  padding: 0 20px;
   border-radius: 12px;
   background: #fff;
-  filter: drop-shadow(0 0 10px rgba(0, 0, 0, 0.04));
 }
 
 .dpr-avatar {
   width: 60px;
   height: 60px;
-  border-radius: 50%;
+  border-radius: 60px;
   background: #f8f0d3;
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
 }
 
 .dpr-avatar span {
@@ -133,39 +159,84 @@
   color: #755d05;
 }
 
-.dpr-name {
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 24px;
-  letter-spacing: 0.04px;
+.dpr-user-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
   color: #202020;
+  white-space: nowrap;
 }
 
+.dpr-name {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  letter-spacing: 0.08px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dpr-phone-masked {
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 24px;
+  letter-spacing: 0.06px;
+}
+
+/* Grouped menu (Figma 7334:26905) */
 .dpr-menu {
   display: flex;
   flex-direction: column;
-  padding: 10px 20px;
-  border-radius: 12px;
-  background: #fff;
-  box-shadow: 0 0 20px 2px rgba(0, 0, 0, 0.04);
+  gap: 3px;
+  padding: 10px 23px;
+}
+
+.dpr-menu-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.dpr-menu-title {
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 24px;
+  letter-spacing: 0.42px;
+  text-transform: uppercase;
+  color: rgba(117, 117, 117, 0.6);
+  white-space: nowrap;
 }
 
 .dpr-menu-row {
+  position: relative;
+  isolation: isolate;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
   width: 100%;
-  padding: 16px 0;
+  padding: 10px 0;
   border: none;
-  border-bottom: 1px solid #f2f2f2;
   background: none;
   cursor: pointer;
   text-align: left;
 }
 
-.dpr-menu-row:last-child {
-  border-bottom: none;
+/* Active / hover band spans the full rail width (Figma 9421:22098) */
+.dpr-menu-row::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  bottom: 0;
+  left: -23px;
+  right: -23px;
+  background: transparent;
+  transition: background 0.15s;
+}
+
+.dpr-menu-row:hover::before,
+.dpr-menu-row--active::before {
+  background: #f5f5f5;
 }
 
 .dpr-menu-left {
@@ -185,49 +256,11 @@
   font-weight: 400;
   line-height: 21px;
   color: #3d3d3d;
-  white-space: nowrap;
+  white-space: pre;
 }
 
 .dpr-menu-chevron {
   flex-shrink: 0;
-}
-
-.dpr-referral {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 8px;
-  border-radius: 8px;
-  background: #f5f5f5;
-}
-
-.dpr-referral img {
-  flex-shrink: 0;
-}
-
-.dpr-referral p {
-  flex: 1;
-  min-width: 0;
-  font-size: 12px;
-  font-weight: 400;
-  line-height: 16px;
-  letter-spacing: 0.048px;
-  color: #757575;
-}
-
-.dpr-logout {
-  height: 48px;
-  border: none;
-  border-radius: 12px;
-  background: #fff;
-  box-shadow: 0 0 20px 2px rgba(0, 0, 0, 0.04);
-  cursor: pointer;
-  font-family: var(--font);
-  font-size: 14px;
-  font-weight: 400;
-  line-height: 20px;
-  letter-spacing: 0.035px;
-  color: #202020;
 }
 
 /* ── Right column ───────────────────────────────────────────────────── */
@@ -238,6 +271,105 @@
   flex-direction: column;
   align-items: flex-end;
   gap: 20px;
+}
+
+/* Title + subtitle (Figma 6978:33644) */
+.dpr-main-heading {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dpr-main-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 24px;
+  letter-spacing: 0.1px;
+  color: #202020;
+}
+
+.dpr-main-subtitle {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 24px;
+  letter-spacing: 0.07px;
+  color: #757575;
+}
+
+/* "Confirm your email address" prompt (Figma 9979:18122) */
+.dpr-confirm {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.dpr-confirm-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.dpr-confirm-row > img {
+  flex-shrink: 0;
+}
+
+.dpr-confirm-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.dpr-confirm-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 24px;
+  color: #3d3d3d;
+}
+
+.dpr-confirm-sub {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 21px;
+  letter-spacing: 0.056px;
+  color: #757575;
+}
+
+.dpr-confirm-close {
+  flex-shrink: 0;
+  display: flex;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+.dpr-confirm-btn {
+  width: 100%;
+  height: 48px;
+  padding: 4px 10px;
+  border: none;
+  border-radius: 12px;
+  background: #f5f5f5;
+  cursor: pointer;
+  font-family: var(--font);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 21px;
+  color: #3d3d3d;
+}
+
+.dpr-confirm-btn:hover {
+  background: #ececec;
 }
 
 .dpr-card {
@@ -263,7 +395,7 @@
 
 .dpr-card-head span {
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 18.2px;
   color: #202020;
 }
@@ -313,13 +445,7 @@
 
 .dpr-input::placeholder {
   color: #ababab;
-  font-size: 14px;
-}
-
-.dpr-input--medium {
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 16px;
+  font-size: 10px;
 }
 
 .dpr-flabel {
@@ -328,9 +454,9 @@
   top: 50%;
   transform: translateY(-50%);
   padding: 0;
-  font-size: 14px;
+  font-size: 10px;
   font-weight: 400;
-  line-height: 21px;
+  line-height: 14px;
   color: #ababab;
   pointer-events: none;
   transition: all 0.15s ease;
@@ -382,8 +508,8 @@
   top: 50%;
   transform: translateY(-50%);
   padding: 0;
-  font-size: 14px;
-  line-height: 21px;
+  font-size: 10px;
+  line-height: 14px;
   left: 12px;
 }
 
@@ -401,6 +527,11 @@
   display: flex;
   gap: 6px;
   width: 100%;
+}
+
+.dpr-row--phones .dpr-phone {
+  flex: 1;
+  min-width: 0;
 }
 
 .dpr-phone-code {
@@ -431,33 +562,6 @@
   min-width: 0;
 }
 
-/* Address */
-.dpr-addr {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  width: 100%;
-}
-
-.dpr-addr-note {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.dpr-addr-note img {
-  flex-shrink: 0;
-}
-
-.dpr-addr-note p {
-  flex: 1;
-  min-width: 0;
-  font-size: 10px;
-  font-weight: 400;
-  line-height: 12px;
-  color: #757575;
-}
-
 /* Save button */
 .dpr-save {
   width: 180px;
@@ -468,7 +572,7 @@
   cursor: pointer;
   font-family: var(--font);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 21px;
   color: #ffffff;
 }

@@ -1,0 +1,172 @@
+/* Booking detail → Co-Travellers tab (Figma 11988:35267) */
+
+.dbt {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 0 16px;
+  font-family: var(--font);
+}
+
+.dbt-self {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.dbt-self-q {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 21px;
+  color: #3d3d3d;
+}
+
+.dbt-tip {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: #fff9e7;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.048px;
+  color: #a27e17;
+}
+.dbt-tip img {
+  flex-shrink: 0;
+}
+
+/* Service card */
+.dbt-card {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 20px 16px;
+  border-radius: 12px;
+  background: #fff;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.06));
+}
+.dbt-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.dbt-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 2px 12px;
+  border-radius: 46px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 21px;
+  color: #3d3d3d;
+  white-space: nowrap;
+}
+.dbt-chip--peach {
+  background: #fef1e9;
+}
+.dbt-chip--lavender {
+  background: #f1ebff;
+}
+.dbt-chip--aqua {
+  background: #ebfcff;
+}
+.dbt-status {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 20px;
+  letter-spacing: 0.25px;
+  color: #757575;
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+
+/* Added traveller row (Figma 11988:35909) */
+.dbt-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.dbt-traveller {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid #e6e6e6;
+  border-radius: 12px;
+  background: #fff;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+}
+.dbt-traveller:hover {
+  border-color: #c7c7c7;
+}
+.dbt-traveller img {
+  flex-shrink: 0;
+}
+.dbt-traveller-name {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 18.2px;
+  color: #3d3d3d;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dbt-primary {
+  padding: 2px 8px;
+  border-radius: 30px;
+  background: #ebfcff;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 14px;
+  color: #015f74;
+}
+.dbt-delete {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.dbt-delete img {
+  display: block;
+}
+
+/* Add Traveller (Figma 11988:35905) */
+.dbt-add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 44px;
+  padding: 4px 10px;
+  border: 1px solid #f0f0f0;
+  border-radius: 12px;
+  background: #fff;
+  filter: drop-shadow(0 0 10px rgba(0, 0, 0, 0.04));
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 21px;
+  color: #3d3d3d;
+}
+.dbt-add:hover {
+  border-color: #d9d9d9;
+}

@@ -1,5 +1,8 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
+import { useBooking } from "@/context/BookingContext";
+import { getBookings, type BookingSummary } from "@/repositories";
+import BurgerMenu from "@/components/BurgerMenu";
 import { useAppNav } from "@/hooks/useAppNav";
 import PageSkeleton from "@/components/Skeleton";
 import { useIsDesktop } from "@/hooks/useIsDesktop";
@@ -7,19 +10,28 @@ import DesktopProfile from "@/components/desktop/DesktopProfile";
 import { exitToMainPage } from "@/utils/lastMainPage";
 import "./Profile.css";
 
-const P = "/figma/profile/";
-const DP = "/figma/desktop-profile/";
+const P = "/figma/account/";
 
 interface MenuItem {
   label: string;
   icon: string;
   onClick?: () => void;
+  /** Logout uses a slightly darker chevron (Figma 10059:19432). */
+  chevron?: string;
 }
 
+interface MenuGroup {
+  title: string;
+  items: MenuItem[];
+}
+
+/** Mobile Account page — Figma 10059:19252. */
 export default function Profile() {
   const { isLoggedIn, authReady, user, logout } = useAuth();
+  const { statusOf } = useBooking();
   const nav = useAppNav();
   const isDesktop = useIsDesktop();
+  const [menuOpen, setMenuOpen] = useState(false);
 
   // Gate: once auth is verified, if not logged in, open login and go home.
   useEffect(() => {
@@ -45,68 +57,103 @@ export default function Profile() {
   const displayName = name ?? `${countryCode} ${phone}`.trim();
   const initial = (name ?? "S").charAt(0).toUpperCase();
 
+  // Next trip that is still on (not cancelled / being cancelled).
+  const upcoming = getBookings().find(
+    (b) => b.category === "upcoming" && statusOf(b.ref) === "active"
+  );
+
+  const openBooking = (b: BookingSummary) => {
+    const [pickUpDate, dropDate] = b.dateRange.split(" - ").map((s) => s.trim());
+    nav.push(`/bookings/${b.ref}`, {
+      state: {
+        from: "list",
+        ref: b.ref,
+        tripTitle: b.tripTitle,
+        tripName: b.tripTitle,
+        travelers: b.travelers,
+        startDate: b.dateRange,
+        durationLabel: b.durationLabel,
+        pickUp: b.pickUp,
+        drop: b.drop,
+        pickUpDate: pickUpDate || b.dateRange,
+        dropDate: dropDate || "",
+        amountPaid: b.amountPaid,
+        dueBalance: b.dueBalance,
+      },
+    });
+  };
+
   const handleLogout = () => {
     logout();
     nav.push("/");
   };
 
-  const group1: MenuItem[] = [
-    { label: "My Profile", icon: `${DP}icon-profile.svg`, onClick: () => nav.push("/my-profile") },
-    { label: "My bookings", icon: `${DP}icon-bookings.svg`, onClick: () => nav.push("/bookings") },
-    { label: "Feedback", icon: `${DP}icon-feedback.svg`, onClick: () => nav.push("/feedback") },
-    { label: "Payments", icon: `${DP}icon-payments.svg`, onClick: () => nav.push("/payments") },
-    { label: "Referrals", icon: `${DP}icon-referrals.svg` },
-    { label: "Add Friends & Family", icon: `${DP}icon-friends.svg` },
-    { label: "Notifications", icon: `${DP}icon-notifications.svg`, onClick: () => nav.push("/notifications") },
-  ];
-
-  const group2: MenuItem[] = [
-    { label: "My Preferences", icon: `${DP}icon-preferences.svg` },
+  const groups: MenuGroup[] = [
     {
-      label: "Help  & Support",
-      icon: `${DP}icon-help.svg`,
-      onClick: () => nav.push("/support"),
+      title: "Trips & Bookings",
+      items: [
+        { label: "My bookings", icon: `${P}icon-bookings.svg`, onClick: () => nav.push("/bookings") },
+      ],
+    },
+    {
+      title: "Money & Rewards",
+      items: [
+        { label: "Wallet", icon: `${P}icon-wallet.svg`, onClick: () => nav.push("/wallet") },
+        { label: "Coupon", icon: `${P}icon-coupon.svg`, onClick: () => nav.push("/coupons") },
+        { label: "Referrals", icon: `${P}icon-referrals.svg`, onClick: () => nav.push("/referrals") },
+      ],
+    },
+    {
+      title: "Saved & Engagement",
+      items: [
+        { label: "Co-travellers", icon: `${P}icon-wallet.svg`, onClick: () => nav.push("/co-travellers") },
+        { label: "Notifications", icon: `${P}icon-coupon.svg`, onClick: () => nav.push("/notifications") },
+      ],
+    },
+    {
+      title: "Account & Support",
+      items: [
+        { label: "Help  & Support", icon: `${P}icon-help.svg`, onClick: () => nav.push("/support") },
+        { label: "Settings", icon: `${P}icon-settings.svg`, onClick: () => nav.push("/settings") },
+        {
+          label: "Logout",
+          icon: `${P}icon-logout.svg`,
+          onClick: handleLogout,
+          chevron: `${P}icon-chevron-logout.svg`,
+        },
+      ],
     },
   ];
 
-  const renderRow = (item: MenuItem) => (
-    <button key={item.label} type="button" className="prf-row" onClick={item.onClick}>
-      <span className="prf-row-left">
-        <img src={item.icon} width={20} height={20} alt="" aria-hidden loading="lazy" />
-        <span className="prf-row-label">{item.label}</span>
-      </span>
-      <img className="prf-row-chevron" src={`${P}v2-icon-chevron.svg`} width={16} height={16} alt="" aria-hidden loading="lazy" />
-    </button>
-  );
-
   return (
     <div className="prf-page">
-      {/* ── Header ── */}
+      {/* ── Header (Figma 10059:19318) ── */}
       <header className="prf-header">
-        <div className="prf-header-left">
-          <button
-            className="prf-header-back"
-            type="button"
-            onClick={() => exitToMainPage(nav)}
-            aria-label="Go back"
-          >
-            <img loading="lazy" src={`${P}v2-icon-arrow-back.svg`} width={24} height={24} alt="" aria-hidden />
-          </button>
-          <span className="prf-header-title">Profile</span>
-        </div>
+        <button
+          className="prf-header-left"
+          type="button"
+          onClick={() => exitToMainPage(nav)}
+          aria-label="Go back"
+        >
+          <img src={`${P}icon-arrow-back.svg`} width={24} height={24} alt="" aria-hidden />
+          <span className="prf-header-title">Account</span>
+        </button>
         <div className="prf-header-right">
-          <button className="prf-header-bell" type="button" aria-label="Notifications">
-            <img loading="lazy" src={`${P}v2-icon-bell.svg`} width={36} height={36} alt="" aria-hidden />
+          <button
+            className="prf-header-bell"
+            type="button"
+            aria-label="Notifications"
+            onClick={() => nav.push("/notifications")}
+          >
+            <img src={`${P}icon-bell.svg`} width={36} height={36} alt="" aria-hidden />
           </button>
           <button
-            className="prf-header-close"
+            className="prf-header-burger"
             type="button"
-            aria-label="Back to website"
-            onClick={() => exitToMainPage(nav)}
+            aria-label="Open menu"
+            onClick={() => setMenuOpen(true)}
           >
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
-              <path d="M6 6l12 12M18 6 6 18" stroke="#202020" strokeWidth="1.8" strokeLinecap="round" />
-            </svg>
+            <img src={`${P}icon-burger.svg`} width={33} height={18} alt="" aria-hidden />
           </button>
         </div>
       </header>
@@ -116,50 +163,104 @@ export default function Profile() {
         <div className="prf-greeting">
           <div className="prf-avatar">
             <span className="prf-avatar-initial">{initial}</span>
+            <button
+              className="prf-avatar-edit"
+              type="button"
+              aria-label="Edit profile"
+              onClick={() => nav.push("/my-profile")}
+            >
+              <img src={`${P}icon-edit.svg`} width={24} height={24} alt="" aria-hidden />
+            </button>
           </div>
           <p className="prf-name">Hi! {displayName}</p>
         </div>
 
-        {/* ── Wallet + Coupons ── */}
+        {/* ── Wallet + Coupons (Figma 10224:6417) ── */}
         <div className="prf-stats">
           <div className="prf-stat">
             <div className="prf-stat-img prf-stat-img--wallet">
               <img src={`${P}stat-wallet.png`} alt="" aria-hidden loading="lazy" />
             </div>
-            <p className="prf-stat-value">&#8377;0</p>
-            <p className="prf-stat-label">WanderOn wallet</p>
+            <div className="prf-stat-text">
+              <p className="prf-stat-value">&#8377;0</p>
+              <p className="prf-stat-label">WanderOn wallet</p>
+              <p className="prf-stat-note">Expires 27 Dec 2027</p>
+            </div>
           </div>
           <div className="prf-stat">
             <div className="prf-stat-img prf-stat-img--gift">
               <img src={`${P}stat-gift.png`} alt="" aria-hidden loading="lazy" />
             </div>
-            <p className="prf-stat-value">2 new</p>
-            <p className="prf-stat-label">Your coupons</p>
-          </div>
-        </div>
-
-        {/* ── Menu + referral + support ── */}
-        <div className="prf-main">
-          <div className="prf-menu">
-            <div className="prf-menu-group">{group1.map(renderRow)}</div>
-
-            <div className="prf-menu-group">{group2.map(renderRow)}</div>
-
-            {/* Referral banner */}
-            <div className="prf-referral">
-              <img src={`${P}v2-icon-refer.svg`} width={16} height={16} alt="" aria-hidden loading="lazy" />
-              <p className="prf-referral-text">
-                Get &#8377;500 OFF every time your invitee does their first booking.
-              </p>
+            <div className="prf-stat-text">
+              <p className="prf-stat-value">2 New</p>
+              <p className="prf-stat-label">Your Coupon</p>
+              <p className="prf-stat-note">Applied at checkout</p>
             </div>
           </div>
+        </div>
 
-          {/* Log out */}
-          <button className="prf-support" type="button" onClick={handleLogout}>
-            Log out
-          </button>
+        {/* ── Upcoming trip (Figma 10059:19278) ── */}
+        {upcoming && (
+          <section className="prf-trip">
+            <img className="prf-trip-art" src={`${P}upcoming-art.png`} alt="" aria-hidden loading="lazy" />
+            <div className="prf-trip-head">
+              <p className="prf-trip-kicker">Upcoming Trip</p>
+              <button
+                className="prf-trip-open"
+                type="button"
+                aria-label="Open booking"
+                onClick={() => openBooking(upcoming)}
+              >
+                <img src={`${P}icon-arrow-outward.svg`} width={24} height={24} alt="" aria-hidden />
+              </button>
+            </div>
+            <div className="prf-trip-body">
+              <div className="prf-trip-info">
+                <p className="prf-trip-title">{upcoming.tripTitle}</p>
+                <p className="prf-trip-meta">
+                  <img src={`${P}icon-calendar.svg`} width={16} height={16} alt="" aria-hidden />
+                  <span>
+                    {upcoming.dateRange.replace(" - ", " – ")} · {upcoming.travelers} travellers
+                  </span>
+                </p>
+              </div>
+              <button className="prf-trip-pay" type="button" onClick={() => openBooking(upcoming)}>
+                Pay Due &#8377;{upcoming.dueBalance}/-
+              </button>
+            </div>
+          </section>
+        )}
+
+        {/* ── Grouped menu ── */}
+        <div className="prf-menu">
+          {groups.map((g) => (
+            <div className="prf-menu-group" key={g.title}>
+              <p className="prf-menu-title">{g.title}</p>
+              <div className="prf-menu-list">
+                {g.items.map((item) => (
+                  <button key={item.label} type="button" className="prf-row" onClick={item.onClick}>
+                    <span className="prf-row-left">
+                      <img src={item.icon} width={20} height={20} alt="" aria-hidden loading="lazy" />
+                      <span className="prf-row-label">{item.label}</span>
+                    </span>
+                    <img
+                      className="prf-row-chevron"
+                      src={item.chevron ?? `${P}icon-chevron.svg`}
+                      width={16}
+                      height={16}
+                      alt=""
+                      aria-hidden
+                      loading="lazy"
+                    />
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
         </div>
       </div>
+
+      <BurgerMenu isOpen={menuOpen} onClose={() => setMenuOpen(false)} />
     </div>
   );
 }

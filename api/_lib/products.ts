@@ -64,6 +64,22 @@ function closeMatch(needle: string, haystack: string[]): boolean {
   });
 }
 
+/** Whether a trip belongs to a destination ("Ladakh", "sri-lanka", "india"):
+ *  the listing's destination filter, also used to find which home-page
+ *  destinations have private trips. */
+export function matchesDestination(doc: ProductDoc, destination: string): boolean {
+  const searchable = [
+    doc.title,
+    doc.destination?.title,
+    doc.destination?.slug,
+    // Region-level menu slugs ("india", "south-east-asia", "asia").
+    doc.region,
+    doc.destination?.isInternational === false ? "India" : null,
+    ...(doc.subDestinations ?? []),
+  ].filter((s): s is string => typeof s === "string");
+  return closeMatch(destination, searchable);
+}
+
 function parseCsv(value: string | null | undefined): string[] {
   return value ? value.split(",").map((s) => s.trim()).filter(Boolean) : [];
 }
@@ -210,18 +226,7 @@ export function filterSortPaginate(all: ProductDoc[], query: ProductListQuery): 
   }
 
   if (destinations.length) {
-    filtered = filtered.filter((doc) => {
-      const searchable = [
-        doc.title,
-        doc.destination?.title,
-        doc.destination?.slug,
-        // Region-level menu slugs ("india", "south-east-asia", "asia").
-        doc.region,
-        doc.destination?.isInternational === false ? "India" : null,
-        ...(doc.subDestinations ?? []),
-      ].filter((s): s is string => typeof s === "string");
-      return destinations.some((d) => closeMatch(d, searchable));
-    });
+    filtered = filtered.filter((doc) => destinations.some((d) => matchesDestination(doc, d)));
   }
 
   const categoryMatchers = categories.map(categoryMatcher).filter((m): m is CategoryMatcher => m !== null);

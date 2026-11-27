@@ -47,6 +47,84 @@ function deriveStays(accommodation: unknown): { city: string; nights: number }[]
   return stays;
 }
 
+/** Accommodation "cities" that aren't places: the departure-day marker and
+ *  overnight-journey nights (bus/train/flight between stops). */
+export function isPlaceholderCity(city: string): boolean {
+  const c = city.trim().toLowerCase();
+  return c === "end" || c === "departure" || c.startsWith("overnight");
+}
+
+/** "3N Paris" / "Phuket (2N)" / "Srinagar drop" / "Colombo." -> "paris"… —
+ *  just for comparing route stops, never displayed. */
+function placeKey(place: string): string {
+  return place
+    .toLowerCase()
+    .replace(/^\s*\d+\s*n\s+/, "")
+    .replace(/\(\s*\d+\s*n\s*\)/g, "")
+    .replace(/\bdrop\b|\bpick\s*-?up\b/g, "")
+    .replace(/[^a-z]/g, "");
+}
+
+function cleanPlace(place: string): string {
+  return place
+    .replace(/^\s*\d+\s*N\s+/i, "")
+    .replace(/\(\s*\d+\s*N\s*\)/gi, "")
+    .replace(/\s+drop\s*$/i, "")
+    .replace(/[\s.]+$/, "")
+    .trim();
+}
+
+function strings(raw: unknown): string[] {
+  return Array.isArray(raw)
+    ? raw.filter((s): s is string => typeof s === "string" && s.trim() !== "").map((s) => s.trim())
+    : [];
+}
+
+/** Trip Start / Trip End: always a real pickup/drop place, never an
+ *  "Overnight" journey night or the "end" marker.
+ *
+ *  - Start: the product's pickup point (`departureCityOptions[0]`, e.g.
+ *    "Bagdogra Airport"), else the first route stop / stay city.
+ *  - End, round trip (route starts and ends at the same place): the same
+ *    pickup point — that's where the group is dropped back.
+ *  - End, one-way: the last route stop when it's a real stop (a stay or
+ *    transfer point, or reached by a closing overnight journey — Manali →
+ *    Delhi by night bus); otherwise the last stay city, since the route's
+ *    tail can be a sightseeing spot (Phi Phi Island, Cu Chi Tunnels). */
+export function deriveTripEnds(doc: ProductDetail): { start: string; end: string } {
+  const route = strings(doc.itineraryRoute);
+  const departure = strings(doc.departureCityOptions)[0] ?? "";
+  const accCities = (Array.isArray(doc.dayWiseAccommodation) ? doc.dayWiseAccommodation : [])
+    .filter(isRecord)
+    .map((a) => (typeof a.city === "string" ? a.city.trim() : ""))
+    .filter(Boolean);
+  const stays = accCities.filter((c) => !isPlaceholderCity(c));
+  const endsOnOvernight = (() => {
+    const real = accCities.filter((c) => !isEndMarker(c));
+    const last = real[real.length - 1];
+    return !!last && isPlaceholderCity(last);
+  })();
+  const transferPlaces = (Array.isArray(doc.dayWiseTransfer) ? doc.dayWiseTransfer : [])
+    .filter(isRecord)
+    .flatMap((t) => [t.pickUp, t.dropOff])
+    .filter((p): p is string => typeof p === "string" && p.trim() !== "");
+
+  const firstRoute = route[0] ? cleanPlace(route[0]) : "";
+  const lastRoute = route.length ? cleanPlace(route[route.length - 1]) : "";
+  const firstStay = stays[0] ? cleanPlace(stays[0]) : "";
+  const lastStay = stays.length ? cleanPlace(stays[stays.length - 1]) : "";
+
+  const start = departure || firstRoute || firstStay;
+
+  const isLoop = route.length > 1 && placeKey(route[0]) === placeKey(route[route.length - 1]);
+  if (isLoop) return { start, end: start };
+
+  const known = new Set([...stays, ...transferPlaces].map(placeKey));
+  const lastRouteIsStop = !!lastRoute && !/^overnight/i.test(lastRoute) && (known.has(placeKey(lastRoute)) || endsOnOvernight);
+  const end = (lastRouteIsStop ? lastRoute : lastStay) || lastRoute || start;
+  return { start, end };
+}
+
 function mapItinerary(doc: ProductDetail): DayItinerary[] {
   const accByDay = new Map<number, Record<string, unknown>>();
   for (const entry of Array.isArray(doc.dayWiseAccommodation) ? doc.dayWiseAccommodation : []) {
@@ -105,6 +183,7 @@ export function mergeProductData(doc: ProductDetail): ProductData {
   const captain = isRecord(doc.tripCaptainHost) ? doc.tripCaptainHost : null;
   const itinerary = mapItinerary(doc);
   const batches = Array.isArray(doc.batches) ? doc.batches : [];
+  const ends = deriveTripEnds(doc);
 
   return {
     ...STATIC_DATA,
@@ -124,6 +203,8 @@ export function mergeProductData(doc: ProductDetail): ProductData {
     cityStrip: stays.length ? stays.map((s) => `${s.nights}N ${s.city}`) : STATIC_DATA.cityStrip,
     motherItinerary: stays.length ? stays.map((s) => s.city) : STATIC_DATA.motherItinerary,
     motherNights: stays.length ? stays.map((s) => s.nights) : STATIC_DATA.motherNights,
+    pickUp: ends.start || STATIC_DATA.pickUp,
+    drop: ends.end || STATIC_DATA.drop,
     transferLegs: mapTransferLegs(doc.dayWiseTransfer),
     socialTags: mapSocialTags(doc.socialTag),
     isCustomised: isCustomisedPackage(doc.packageType),

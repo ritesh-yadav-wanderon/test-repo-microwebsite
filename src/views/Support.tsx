@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { useAppNav } from "@/hooks/useAppNav";
 import { useIsDesktop } from "@/hooks/useIsDesktop";
-import { ProfileRail, ProfileHeader } from "@/components/desktop/DesktopProfile";
+import { ProfileRail, ProfileHeader, AccountBreadcrumbs } from "@/components/desktop/DesktopProfile";
 import { exitToMainPage } from "@/utils/lastMainPage";
 import { readJSON, STORAGE_KEYS, writeJSON } from "@/repositories";
 import EndMark from "@/components/ui/EndMark";
@@ -169,13 +169,13 @@ function DesktopSupport() {
         <ProfileRail />
 
         <div className="sup-panel">
+          <AccountBreadcrumbs />
           <TabBar state={state} className="sup-tabs" />
           <TicketPanel state={state} />
+          {/* Grey sign-off closes the content column, not the page */}
+          <EndMark variant="watermark" />
         </div>
       </div>
-
-      {/* Grey sign-off — page level, aligned with the content gutter */}
-      <EndMark variant="watermark" />
 
       <footer className="dpr-footer">
         <p>&copy; WANDERON EXPERIENCES PVT LTD, All rights reserved.</p>

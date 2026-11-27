@@ -1,0 +1,30 @@
+/* Shared breadcrumb trail (matches .dtdp-crumbs on the desktop trip page) */
+.bcr {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 21px;
+  color: #757575;
+}
+.bcr-home {
+  display: inline-flex;
+}
+.bcr-home img {
+  display: block;
+}
+.bcr-link {
+  color: #757575;
+  text-decoration: underline;
+}
+.bcr-link:hover {
+  color: #3d3d3d;
+}
+.bcr-sep {
+  color: #757575;
+}
+.bcr-current {
+  color: #3d3d3d;
+}

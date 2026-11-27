@@ -45,9 +45,11 @@
   overflow: hidden;
 }
 
-/* Nav item — shared by NavLink and button */
+/* Nav item — shared by NavLink and button. Figma 650:101: equal 86px
+   items overlapping by 8px; flex share keeps them fitting narrow screens. */
 .bn-item {
   flex: 1 1 0;
+  margin-right: -8px;
   min-width: 0;
   height: 100%;
   display: flex;
@@ -61,20 +63,13 @@
   border: none;
   cursor: pointer;
   position: relative;
-  border-radius: 56px;
+  border-radius: 1000px;
   transition: background 0.15s ease;
 }
 
 /* Active route highlight */
 .bn-item--active {
   background: #f5f4f4;
-  border-radius: 51px;
-}
-
-/* Weekend trips' label is the longest — Figma pins this one item to a wider
-   fixed width instead of the equal flex share the other three get. */
-.bn-item--weekend {
-  flex: 0 0 85px;
 }
 
 /* Icon wrapper */
@@ -94,12 +89,18 @@
   object-fit: contain;
 }
 
+/* Active tab: heavier-stroke icon twin + bold label. */
+.bn-ico .bn-ico-img--active,
+.bn-item--active .bn-ico .bn-ico-img { display: none; }
+.bn-item--active .bn-ico .bn-ico-img--active { display: block; }
+.bn-item--active .bn-label { font-size: 12px; font-weight: 500; }
+
 /* Label */
 .bn-label {
   font-family: var(--font);
-  font-size: 12px;
+  font-size: 10px;
   font-weight: 400;
-  line-height: 12px;
+  line-height: 16px;
   color: #4d4d4d;
   white-space: nowrap;
 }
@@ -145,18 +146,32 @@
   display: block;
 }
 
-/* ── Promo tile — decorative, not a nav link (Figma's own reference markup
-   doesn't wrap it in a clickable element either). ── */
+/* ── Promo tile (Figma 1314:10622) — decorative, not a nav link. The
+   flag sways from its top-centre hanger on a 2s loop (Figma motion on
+   1178:400: ±~2° rotate with a slight squash/stretch). ── */
 .bn-promo {
   flex-shrink: 0;
   width: 47px;
-  height: 41px;
-  border-radius: 6px;
-  overflow: hidden;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
 }
 .bn-promo img {
   width: 100%;
-  height: 100%;
+  aspect-ratio: 47 / 41;
   object-fit: cover;
   display: block;
+  transform-origin: 50% 4.878%;
+  animation: bn-flag-sway 2s ease-in-out infinite;
+}
+@keyframes bn-flag-sway {
+  0%, 50%, 100% { transform: rotate(0) scale(1, 1); }
+  12.5%, 62.5% { transform: rotate(0.038397rad) scale(0.965, 1.012); }
+  25%, 75% { transform: rotate(0) scale(0.99, 1); }
+  37.5%, 87.5% { transform: rotate(-0.029671rad) scale(1.015, 0.99); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bn-promo img { animation: none; }
 }

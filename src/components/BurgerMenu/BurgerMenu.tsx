@@ -2,6 +2,8 @@ import { useState, useEffect } from "react";
 import { useAppNav } from "@/hooks/useAppNav";
 import { DEST_REGIONS } from "@/repositories";
 import { useAuth } from "@/context/AuthContext";
+import { useIsDesktop } from "@/hooks/useIsDesktop";
+import { openLoginSheet } from "@/utils/login";
 import Sheet from "@/components/ui/Sheet";
 import "./BurgerMenu.css";
 import CtaButton from "@/components/ui/CtaButton";
@@ -19,7 +21,6 @@ const NAV_ITEMS = [
   { label: "Upcoming Community Trips", icon: `${M}icon-community.svg`,    to: "/trips",         subView: null },
   { label: "Bike Trips",               icon: `${M}icon-bike.svg`,         to: null,             subView: "bike-trips" as const },
   { label: "Categories",              icon: `${M}icon-categories.svg`,   to: null,             subView: "categories" as const },
-  { label: "Wishlist",                icon: "/figma/desktop-profile/icon-wishlist.svg", to: "/wishlist", subView: null },
   { label: "Compare",                 icon: "/figma/nav2/icon-compare.svg",             to: "/compare",  subView: null },
   { label: "Events",                  icon: `${M}icon-events.svg`,       to: "/events",        subView: null },
   { label: "MICE",                    icon: `${M}icon-mice.svg`,         to: "/mice",          subView: null },
@@ -67,6 +68,7 @@ type SubView = "bike-trips" | "about" | "categories" | "destinations" | null;
 export default function BurgerMenu({ isOpen, onClose }: BurgerMenuProps) {
   const nav = useAppNav();
   const { isLoggedIn, logout } = useAuth();
+  const isDesktop = useIsDesktop();
   const [subView, setSubView] = useState<SubView>(null);
   const [expandedRegion, setExpandedRegion] = useState<string>("india");
 
@@ -168,7 +170,15 @@ export default function BurgerMenu({ isOpen, onClose }: BurgerMenuProps) {
             </button>
           </>
         ) : (
-          <CtaButton className="bm-cta" onClick={() => { onClose(); window.dispatchEvent(new Event("wanderon:open-login")); }}>
+          <CtaButton
+            className="bm-cta"
+            onClick={() => {
+              onClose();
+              // Menu logins land in the account area: My Bookings on desktop,
+              // the Account menu on mobile.
+              openLoginSheet(isDesktop ? "/bookings" : "/profile");
+            }}
+          >
             <img loading="lazy" src={`${M}person.svg`} width={11} height={11} alt="" aria-hidden />
             <span>Log In or Sign Up</span>
           </CtaButton>
@@ -326,11 +336,10 @@ export default function BurgerMenu({ isOpen, onClose }: BurgerMenuProps) {
                       )}
                     </button>
                   ))}
-                  {region.seeMore && (
-                    <button className="bm-sub-item" type="button" onClick={() => go(`/search?destination=${region.slug}`)}>
-                      <span className="bm-dest-see-more">see more destinations</span>
-                    </button>
-                  )}
+                  {/* Every region ends with a link to all of its trips. */}
+                  <button className="bm-sub-item" type="button" onClick={() => go(`/search?destination=${region.slug}`)}>
+                    <span className="bm-dest-see-more">see all {region.label} trips</span>
+                  </button>
                 </div>
               ) : (
                 <button

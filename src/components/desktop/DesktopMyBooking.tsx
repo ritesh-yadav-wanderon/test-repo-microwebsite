@@ -1,75 +1,121 @@
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { useAppNav } from "@/hooks/useAppNav";
 import type { CoTravellerData } from "@/components/CoTravellerSheet";
+import { useBookingTravellers, toCoTravellerData } from "@/hooks/useBookingTravellers";
+import DesktopBookingTravellers, { type BookingService } from "./DesktopBookingTravellers";
 import CancelBookingSheet from "@/components/CancelBookingSheet";
 import EndMark from "@/components/ui/EndMark";
-import { useBooking } from "@/context/BookingContext";
-import { BILL_ITEMS, updateBookingDraft } from "@/repositories";
-import { startTripPayment } from "@/repositories";
-import "./DesktopMyBooking.css";
 import CtaButton from "@/components/ui/CtaButton";
+import { useBooking } from "@/context/BookingContext";
+import {
+  getBookingKind,
+  getFlightBookings,
+  getVisaBookings,
+  type BookingKind,
+} from "@/repositories";
+import BookingSummary, { type BookingSummaryProps } from "./DesktopMyBookingSummary";
+import TravellerForm, {
+  EMPTY_TRAVELLER,
+  missingTravellerFields,
+  travellerName,
+} from "./DesktopMyBookingForm";
+import "./DesktopMyBooking.css";
 
-const A = "/figma/booking/";
-const MB = "/figma/my-booking/";
-const PROF = "/figma/my-profile/";
-const PAY = "/figma/payments/";
-const CT = "/figma/co-travellers/";
-/* Trip thumbnail from the Figma design (6219:25591) */
-const TRIP_THUMB = "/figma/my-booking/trip-thumb.png";
+const D = "/figma/desktop-booking-detail/";
+const BACK = "/figma/desktop-account/icon-arrow-back.svg";
+const EDIT = "/figma/account/icon-edit.svg";
 
 const CITIES = ["3N Paris", "3N Amsterdam", "2N Berlin", "2N Prague"];
 
-/** Sample primary-traveller values — same prefills the mobile KYC form uses. */
-const PRIMARY_ROWS: Array<[string, string | string[]]> = [
-  ["Name", "Mr. Shivam Trivedi"],
-  ["Gender", "Male"],
-  ["WhatsApp Number", "+91-9401269681"],
-  ["Alternate Number", "-"],
-  ["Email ID", "shivam.trivedi@wanderon.in"],
-  ["Address", ["Building No. - 436, Phase- 4, Sector- 18", "Gurugram, Haryana, 122017"]],
-  ["Aadhaar Number", "6785 XXXX XXXX"],
-  ["Passport Number", "P3XXXXXXX"],
-  ["Passport Valid upto", "01-01-2036"],
+/** Room allocations for a group trip (Figma 11988:35267). */
+const TRIP_SERVICES: BookingService[] = [
+  { id: "private-double", label: "Private Room (Double Sharing)", tone: "peach", slots: 2 },
+  { id: "triple-female", label: "Sharing — Triple (Female)", tone: "lavender", slots: 1 },
+  { id: "double-male", label: "Sharing — Double (Male)", tone: "aqua", slots: 2 },
 ];
+const TRANSPORT_OPTIONS = ["Seat in coach", "Private cab", "Self arranged"];
+const FLIGHT_OPTIONS = ["Flight from Delhi to Paris", "Flight from Mumbai to Paris", "Not required"];
 
-const TRANSACTIONS: { ref: string; amount: string; date: string }[] = [
-  { ref: "50100200913470", amount: "\u20B9 4,00,000", date: "1 APR 2025" },
-  { ref: "50100200913470", amount: "\u20B9 4,00,000", date: "1 APR 2025" },
-];
+/* ── Local fixtures (values from the Figma frames) ───────────────────── */
 
-const EMPTY_CO: CoTravellerData = {
-  firstName: "",
-  middleName: "",
-  lastName: "",
-  gender: "",
-  dob: "",
-  whatsapp: "",
-  altNumber: "",
-  email: "",
-  addr1: "",
-  addr2: "",
-  country: "",
-  pincode: "",
-  city: "",
-  stateName: "",
-  aadhaar: "",
-  passportNo: "",
-  passportValid: "",
+interface BillLine {
+  label: string;
+  value: string;
+}
+
+interface KindBill {
+  items: BillLine[];
+  totalBill: string;
+  walletUsed: string;
+}
+
+/** Trip / visa bill (6219:25681). */
+const PACKAGE_BILL: KindBill = {
+  items: [
+    { label: "Hotel - Double Sharing", value: "₹2,72,999/- x 2" },
+    { label: "Hotel - Single Sharing", value: "₹3,52,999/- x 2" },
+    { label: "Total Cost", value: "₹12,65,996/-" },
+    { label: "Deductions", value: "-₹13,000/-" },
+    { label: "Flight - Round Trip", value: "₹60,000/- x 4" },
+    { label: "GST @ 5%", value: "₹62,650/-" },
+    { label: "TCS @ 3%", value: "₹39,470/-" },
+  ],
+  totalBill: "₹12,78,535/-",
+  walletUsed: "-₹5000/-",
 };
 
-/** Personal fields validated by the inline desktop co-traveller form. */
-const CO_REQUIRED: (keyof CoTravellerData)[] = [
-  "firstName",
-  "gender",
-  "dob",
-  "whatsapp",
-  "email",
-  "addr1",
-  "country",
-  "pincode",
-  "city",
-  "stateName",
+/** Flight-only bill (10110:45527). */
+const FLIGHT_BILL: KindBill = {
+  items: [
+    { label: "Flight", value: "₹20,000/- x 2" },
+    { label: "GST @ 18%", value: "₹7,200/-" },
+    { label: "TCS @ 3%", value: "₹1,416/-" },
+  ],
+  totalBill: "₹48,616/-",
+  walletUsed: "-₹5000/-",
+};
+
+/** Visa bookings don't carry a traveller count in the shared fixture. */
+const VISA_TRAVELLERS = 4;
+
+const PRIMARY_INITIAL: CoTravellerData = {
+  ...EMPTY_TRAVELLER,
+  firstName: "Shivam",
+  lastName: "Trivedi",
+  gender: "male",
+  dob: "12-04-1996",
+  whatsapp: "9401269681",
+  email: "shivam.trivedi@wanderon.in",
+  addr1: "Building No. - 436",
+  addr2: "Phase- 4, Sector- 18",
+  country: "India",
+  pincode: "122017",
+  city: "Gurugram",
+  stateName: "Haryana",
+  aadhaar: "6785 XXXX XXXX",
+  passportNo: "P3XXXXXXX",
+  passportValid: "01-01-2036",
+};
+
+
+const TRANSACTIONS = [
+  { ref: "50100200913470", amount: "₹ 4,00,000", date: "1 APR 2025", mode: "UPI", status: "Successful" },
+  { ref: "50100200913471", amount: "₹ 4,00,000", date: "1 APR 2025", mode: "Net Banking", status: "Successful" },
 ];
+
+const GST = { number: "01236363569", business: "WanderOn Experiences Pvt. ltd." };
+
+/** Contacts shown on the cancellation-requested card (9070:24120). */
+const CANCEL_CONTACT = {
+  primary: { name: "Mr Badal Ranjan", phone: "+91-8696381684", email: "badal@wanderon.in" },
+  co: [
+    { name: "Mr Ritesh Yadav - 28(M)", phone: "+91-8696381684", email: "ritesh.yadav@wanderon.in" },
+    { name: "Mr Rajnikant Kori - 26(M)", phone: "+91-9562458965", email: "rajnikant@wanderon.in" },
+    { name: "Ms Isha Sharma - 22(F)", phone: "+91-8569745687", email: "isha@wanderon.in" },
+  ],
+};
+
+const SUPPORT_PHONE = "+919090403075";
 
 type TabKey = "kyc" | "co" | "payments";
 
@@ -77,7 +123,7 @@ export interface DesktopMyBookingData {
   tripTitle: string;
   tripName: string;
   travellerName: string;
-  /** Mobile number + email stored on the booking — required to pay. */
+  /** Mobile number + email stored on the booking. */
   phone: string;
   email: string;
   travelers: number;
@@ -98,555 +144,513 @@ interface DesktopMyBookingProps {
   fromList?: boolean;
 }
 
-/** Desktop booking detail — "My Bookings / <ref>" (Figma 6219:25591). */
-export default function DesktopMyBooking({
-  data,
-  refId,
-  initialTab,
-  fromList,
-}: DesktopMyBookingProps) {
+const HEADER_LABEL: Record<BookingKind, string> = {
+  trip: "My Bookings",
+  visa: "Visa",
+  flight: "Flight",
+};
+
+const DOWNLOAD_LABEL: Partial<Record<BookingKind, string>> = {
+  trip: "Download Itinerary",
+  visa: "Download Your Visa",
+};
+
+/**
+ * Desktop booking detail — one layout for trip / visa / flight bookings.
+ * Trip: 6219:25591 · 9070:23382 · 6237:27697 · 9070:23180
+ * Visa: 10071:40884 · 10071:41172 · 10071:41033 · 10071:41313
+ * Flight: 10110:45079 · 10110:45374 · 11029:76689 · 10110:45225 · 10110:45527
+ */
+export default function DesktopMyBooking({ data, refId, initialTab }: DesktopMyBookingProps) {
   const nav = useAppNav();
-  const { statusOf, requestCancellation } = useBooking();
-  const bookingStatus = statusOf(refId);
+  const { statusOf, requestCancellation, withdrawCancellation } = useBooking();
+  const cancelled = statusOf(refId) === "cancellation_requested";
 
+  // ── Kind-specific data ──
+  const kind = getBookingKind(refId);
+  const visa = kind === "visa" ? getVisaBookings().find((b) => b.ref === refId) : undefined;
+  const flight = kind === "flight" ? getFlightBookings().find((b) => b.ref === refId) : undefined;
+  const summary: BookingSummaryProps = visa
+    ? { kind: "visa", visa }
+    : flight
+      ? { kind: "flight", flight }
+      : {
+          kind: "trip",
+          trip: {
+            tripTitle: data.tripTitle,
+            pickUp: data.pickUp,
+            drop: data.drop,
+            pickUpDate: data.pickUpDate,
+            dropDate: data.dropDate,
+            durationLabel: data.durationLabel,
+            cities: CITIES,
+          },
+        };
+  const amountPaid = visa?.amountPaid ?? flight?.amountPaid ?? data.amountPaid;
+  const dueBalance = visa?.dueBalance ?? flight?.dueBalance ?? data.dueBalance;
+  const travelers = visa ? VISA_TRAVELLERS : (flight?.travelers ?? data.travelers);
+  const bill = kind === "flight" ? FLIGHT_BILL : PACKAGE_BILL;
+  const hasDue = Number(String(dueBalance).replace(/[^\d]/g, "")) > 0;
+  const title = visa?.visaTitle ?? flight?.routeTitle ?? data.tripTitle;
+
+  // ── UI state ──
   const [tab, setTab] = useState<TabKey>(initialTab ?? "kyc");
-  const [coTravellers, setCoTravellers] = useState<CoTravellerData[]>([]);
-  const [coFormOpen, setCoFormOpen] = useState(true);
-  const [coForm, setCoForm] = useState<CoTravellerData>(EMPTY_CO);
-  const [coErrors, setCoErrors] = useState<Set<string>>(new Set());
   const [cancelOpen, setCancelOpen] = useState(false);
-  const [payLoading, setPayLoading] = useState(false);
-  const [payError, setPayError] = useState<string | null>(null);
+  const [txnsOpen, setTxnsOpen] = useState(true);
+  const [openTxn, setOpenTxn] = useState<number | null>(null);
+  const [shared, setShared] = useState(false);
 
-  const coPending = Math.max(0, data.travelers - 1 - coTravellers.length);
+  // Primary traveller KYC (read-only ↔ edit).
+  const [primary, setPrimary] = useState<CoTravellerData>(PRIMARY_INITIAL);
+  const [primaryDraft, setPrimaryDraft] = useState<CoTravellerData | null>(null);
+  const [primaryErrors, setPrimaryErrors] = useState<Set<string>>(new Set());
 
-  const setCo =
-    (key: keyof CoTravellerData) =>
-    (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
-      setCoForm((f) => ({ ...f, [key]: e.target.value }));
+  // Co-travellers allocated per service (saved in the browser per booking);
+  // flattened for the cancellation flow.
+  const { byService } = useBookingTravellers(refId);
+  const coList: CoTravellerData[] = Object.values(byService).flat().map(toCoTravellerData);
+  const services: BookingService[] = flight
+    ? [{ id: "flight", label: `Flight — ${flight.fromCode} to ${flight.toCode}`, tone: "aqua", slots: travelers }]
+    : visa
+      ? [{ id: "visa", label: visa.visaTitle, tone: "lavender", slots: travelers }]
+      : TRIP_SERVICES;
 
-  const coErrCls = (key: string) => (coErrors.has(key) ? " dmb-input--error" : "");
+  const primaryName = `${primary.gender === "female" ? "Ms." : "Mr."} ${travellerName(primary)}`;
+  const addressLines = [
+    [primary.addr1, primary.addr2].filter(Boolean).join(", "),
+    [primary.city, primary.stateName, primary.pincode].filter(Boolean).join(", "),
+  ].filter(Boolean);
+  const genderLabel = primary.gender ? primary.gender[0].toUpperCase() + primary.gender.slice(1) : "-";
 
-  const saveCoTraveller = () => {
-    const missing = new Set(CO_REQUIRED.filter((k) => !coForm[k] || !coForm[k].trim()));
-    setCoErrors(missing);
-    if (missing.size > 0) {
-      const first = CO_REQUIRED.find((k) => missing.has(k));
-      if (first) document.getElementById(`dmb-co-${first}`)?.focus();
-      return;
-    }
-    const remaining = coPending - 1;
-    setCoTravellers((list) => [...list, coForm]);
-    setCoForm(EMPTY_CO);
-    // Keep the form open while travellers are still pending.
-    setCoFormOpen(remaining > 0);
-  };
-
-  const cancelCoForm = () => {
-    setCoForm(EMPTY_CO);
-    setCoErrors(new Set());
-    setCoFormOpen(false);
-  };
-  const dueNum = Number(String(data.dueBalance).replace(/[^\d]/g, ""));
-  const hasDue = dueNum > 0;
-
-  // Per design feedback, the desktop back button always lands on the profile page.
   const goBack = () => nav.push("/profile");
 
   const goToCancellation = () =>
     nav.push(`/bookings/${refId}/cancellation`, {
       state: {
-        tripTitle: data.tripTitle,
-        tripDuration: `${data.pickUpDate} - ${data.dropDate} | ${data.durationLabel}`,
-        pickUp: data.pickUp,
-        pickUpDate: data.pickUpDate,
-        drop: data.drop,
-        dropDate: data.dropDate,
-        travelers: data.travelers,
-        amountPaid: data.amountPaid,
-        dueBalance: data.dueBalance,
-        coTravellers,
+        tripTitle: title,
+        tripDuration: visa
+          ? `${visa.dateRange} | ${visa.visaDuration}`
+          : flight
+            ? `${flight.departDate} | ${flight.fromCode} - ${flight.toCode}`
+            : `${data.pickUpDate} - ${data.dropDate} | ${data.durationLabel}`,
+        pickUp: flight?.fromAirport ?? data.pickUp,
+        pickUpDate: flight?.departDate ?? data.pickUpDate,
+        drop: flight?.toAirport ?? data.drop,
+        dropDate: flight?.arriveDate ?? data.dropDate,
+        travelers,
+        amountPaid,
+        dueBalance,
+        primaryContact: {
+          name: primaryName,
+          phone: `+91-${primary.whatsapp}`,
+          email: primary.email,
+        },
+        coTravellers: coList,
       },
     });
 
-  /** Pay the full due balance straight through Razorpay (no bottom sheet). */
-  const payDueBalance = () => {
-    if (!hasDue || payLoading) return;
-    setPayError(null);
-    startTripPayment({
-      orderId: refId,
-      amount: dueNum,
-      description: data.tripName,
-      prefill: { name: data.travellerName, email: data.email, contact: data.phone },
-      setLoading: setPayLoading,
-      onSuccess: (result) => {
-        const r = (result || {}) as { amountPaid?: string; dueBalance?: string };
-        const now = new Date();
-        const paidAt =
-          now.toLocaleDateString("en-GB", { day: "numeric", month: "short" }) +
-          ", " +
-          now.toLocaleTimeString("en-US", {
-            hour: "numeric",
-            minute: "2-digit",
-            hour12: true,
-          });
-        // Persist the payment result — same fix as useBookingForm's initial
-        // checkout: a refresh on the success/booking-detail page must see
-        // real data, not fall back to a fixture.
-        updateBookingDraft(refId, {
-          status: "paid",
-          amountPaid: r.amountPaid ?? data.dueBalance,
-          dueBalance: r.dueBalance ?? "0",
-          paymentMethod: "UPI",
-          paidAt,
-        });
-        // Buttonless confirmation, then back to the Payments tab of this page.
-        nav.replace(`/bookings/${refId}/success`, {
-          state: {
-            ref: refId,
-            travellerName: data.travellerName,
-            amountPaid: r.amountPaid ?? data.dueBalance,
-            dueBalance: r.dueBalance ?? "0",
-            paymentMethod: "UPI",
-            paidAt,
-            tripTitle: data.tripTitle,
-            startDate: data.pickUpDate,
-            durationLabel: data.durationLabel,
-            travelers: data.travelers,
-            showCta: false,
-            nextPath: `/bookings/${refId}`,
-            nextState: {
-              ...data,
-              ref: refId,
-              dueBalance: r.dueBalance ?? "0",
-              initialTab: "payments",
-              from: fromList ? "list" : undefined,
-            },
-          },
-        });
-      },
-      onError: (err) => setPayError(err.message),
+  const payDueBalance = () =>
+    nav.push(`/bookings/${refId}/pay`, {
+      state: { ref: refId, kind, title, amountPaid, dueBalance, travelers },
     });
+
+  const shareInvite = async () => {
+    const url = window.location.href;
+    const text = `Join me on "${title}" — add your details for booking ${refId}.`;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: "WanderOn booking", text, url });
+        return;
+      }
+      await navigator.clipboard.writeText(`${text} ${url}`);
+      setShared(true);
+      window.setTimeout(() => setShared(false), 2000);
+    } catch {
+      /* user dismissed the share sheet */
+    }
   };
+
+  // ── Primary KYC edit ──
+  const startPrimaryEdit = () => {
+    setPrimaryDraft(primary);
+    setPrimaryErrors(new Set());
+  };
+  const savePrimary = () => {
+    if (!primaryDraft) return;
+    const missing = missingTravellerFields(primaryDraft, ["aadhaar", "passportNo"]);
+    setPrimaryErrors(missing);
+    if (missing.size > 0) return;
+    setPrimary(primaryDraft);
+    setPrimaryDraft(null);
+  };
+
+  /* ── Shared pieces ─────────────────────────────────────────────────── */
+
+  const summaryCard = (body?: React.ReactNode, extraClass = "") => (
+    <section className={`dmb-card${extraClass}`}>
+      <BookingSummary {...summary} />
+      {kind !== "trip" && body && <img className="dmb-rule" src={`${D}summary-rule.svg`} alt="" aria-hidden />}
+      {body}
+    </section>
+  );
+
+  const detailRows = (rows: Array<[string, string | string[]]>) => (
+    <div className="dmb-rows">
+      {rows.map(([label, value]) => (
+        <div className={`dmb-row${Array.isArray(value) ? " dmb-row--top" : ""}`} key={label}>
+          <span className="dmb-row-label">{label}</span>
+          {Array.isArray(value) ? (
+            <span className="dmb-row-value dmb-row-value--multi">
+              {value.map((line) => (
+                <span key={line}>{line}</span>
+              ))}
+            </span>
+          ) : (
+            <span className="dmb-row-value">{value}</span>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+
+  const actions = (
+    <>
+      {DOWNLOAD_LABEL[kind] && (
+        <button className="dmb-download" type="button" onClick={() => window.print()}>
+          {DOWNLOAD_LABEL[kind]}
+        </button>
+      )}
+      <div className="dmb-action-row">
+        <button className="dmb-action" type="button" onClick={() => setCancelOpen(true)}>
+          <img src={`${D}icon-bag-inactive.svg`} width={16} height={16} alt="" aria-hidden />
+          <span>Cancel Booking</span>
+        </button>
+        <button className="dmb-action" type="button" onClick={() => nav.push("/support")}>
+          FAQ
+        </button>
+      </div>
+    </>
+  );
+
+  const kycTab = (
+    <>
+      {summaryCard(
+        <div className="dmb-section">
+          <div className="dmb-section-head">
+            <span className="dmb-section-title">Primary Traveller</span>
+            {!primaryDraft && (
+              <button className="dmb-edit" type="button" aria-label="Edit KYC details" onClick={startPrimaryEdit}>
+                <img src={EDIT} width={24} height={24} alt="" aria-hidden />
+              </button>
+            )}
+          </div>
+          {primaryDraft ? (
+            <TravellerForm
+              idPrefix="dmb-kyc"
+              value={primaryDraft}
+              onChange={setPrimaryDraft}
+              errors={primaryErrors}
+              withIdentity
+              onCancel={() => setPrimaryDraft(null)}
+              onSave={savePrimary}
+            />
+          ) : (
+            detailRows([
+              ["Name", primaryName],
+              ["Gender", genderLabel],
+              ["WhatsApp Number", `+91-${primary.whatsapp}`],
+              ["Alternate Number", primary.altNumber ? `+91-${primary.altNumber}` : "-"],
+              ["Email ID", primary.email],
+              ["Address", addressLines],
+              ["Aadhaar Number", primary.aadhaar || "-"],
+              ["Passport Number", primary.passportNo || "-"],
+              ["Passport Valid Upto", primary.passportValid || "-"],
+            ])
+          )}
+        </div>,
+      )}
+      {actions}
+    </>
+  );
+
+  const paymentsTab = (
+    <>
+      {summaryCard(
+        <div className="dmb-section">
+          <span className="dmb-section-title">Billing Details</span>
+          {detailRows([
+            ["Name", primaryName],
+            ["Mobile Number", `+91-${primary.whatsapp}`],
+            ["Email ID", primary.email],
+            ["Address", addressLines],
+          ])}
+          <span className="dmb-section-title dmb-section-title--gst">GST Details</span>
+          <div className="dmb-rows dmb-rows--gst">
+            <div className="dmb-row">
+              <span className="dmb-row-label">GST Number</span>
+              <span className="dmb-row-value">{GST.number}</span>
+            </div>
+            <div className="dmb-row">
+              <span className="dmb-row-label">Business Name</span>
+              <span className="dmb-row-value">{GST.business}</span>
+            </div>
+          </div>
+        </div>,
+      )}
+      <section className="dmb-card">
+        <button
+          className="dmb-txn-head"
+          type="button"
+          aria-expanded={txnsOpen}
+          onClick={() => setTxnsOpen((o) => !o)}
+        >
+          <img src={`${D}icon-bank.svg`} width={16} height={16} alt="" aria-hidden />
+          <span>Transactions</span>
+          <img
+            className={`dmb-txn-caret${txnsOpen ? " dmb-txn-caret--open" : ""}`}
+            src={`${D}icon-txn-drop.svg`}
+            width={24}
+            height={14}
+            alt=""
+            aria-hidden
+          />
+        </button>
+        {txnsOpen && (
+          <div className="dmb-txns">
+            {TRANSACTIONS.map((t, i) => (
+              <button
+                className="dmb-txn"
+                type="button"
+                key={t.ref}
+                aria-expanded={openTxn === i}
+                onClick={() => setOpenTxn((o) => (o === i ? null : i))}
+              >
+                <span className="dmb-txn-top">
+                  <span className="dmb-txn-ref">Reference No. {t.ref}</span>
+                  <span className="dmb-txn-amount">
+                    {t.amount}
+                    <img
+                      className={`dmb-txn-caret${openTxn === i ? " dmb-txn-caret--open" : ""}`}
+                      src={`${D}icon-txn-drop.svg`}
+                      width={24}
+                      height={14}
+                      alt=""
+                      aria-hidden
+                    />
+                  </span>
+                </span>
+                <span className="dmb-txn-date">{t.date}</span>
+                {openTxn === i && (
+                  <span className="dmb-txn-detail">
+                    <span>Payment Mode: {t.mode}</span>
+                    <span>Status: {t.status}</span>
+                  </span>
+                )}
+              </button>
+            ))}
+          </div>
+        )}
+      </section>
+      {actions}
+    </>
+  );
+
+  const cancelledView = (
+    <>
+      <section className="dmb-card dmb-card--cancelled">
+        <BookingSummary {...summary} />
+        <div className="dmb-cancel-banner" role="status">
+          Cancellation Requested!
+        </div>
+      </section>
+      <section className="dmb-card dmb-contacts">
+        <div className="dmb-contact-group">
+          <span className="dmb-contact-title">Primary Contact:</span>
+          <span>{CANCEL_CONTACT.primary.name}</span>
+          <span className="dmb-contact-split">
+            <span>{CANCEL_CONTACT.primary.phone}</span>
+            <span>{CANCEL_CONTACT.primary.email}</span>
+          </span>
+        </div>
+        <div className="dmb-contact-group">
+          <span className="dmb-contact-title">Co-Travelers:&nbsp; {travelers}</span>
+          {CANCEL_CONTACT.co.map((c, i) => (
+            <Fragment key={c.email}>
+              {i > 0 && <img className="dmb-contact-rule" src={`${D}line-grey.svg`} alt="" aria-hidden />}
+              <span className="dmb-contact-person">
+                <span>{c.name}</span>
+                <span className="dmb-contact-split">
+                  <span>{c.phone}</span>
+                  <span>{c.email}</span>
+                </span>
+              </span>
+            </Fragment>
+          ))}
+        </div>
+      </section>
+    </>
+  );
+
+  const billCard = (
+    <div className="dmb-bill">
+      <span className="dmb-bill-pill">
+        <img src={`${D}icon-receipt.svg`} width={16} height={16} alt="" aria-hidden />
+        Bill Summary
+      </span>
+      <div className="dmb-bill-body">
+        <div className="dmb-bill-lines">
+          {bill.items.map((it) => (
+            <div className="dmb-bill-line" key={it.label}>
+              <span>{it.label}</span>
+              <span>{it.value}</span>
+            </div>
+          ))}
+        </div>
+        <img className="dmb-dash" src={`${D}dash-line.svg`} alt="" aria-hidden />
+        <div className="dmb-bill-line dmb-bill-line--short">
+          <span>Total Bill</span>
+          <span>{bill.totalBill}</span>
+        </div>
+        <img className="dmb-dash" src={`${D}dash-line.svg`} alt="" aria-hidden />
+        <div className="dmb-bill-line">
+          <span>WanderOn Wallet Used</span>
+          <span>{bill.walletUsed}</span>
+        </div>
+        <div className="dmb-bill-total">
+          <span>Amount Paid:</span>
+          <span>&#8377;{amountPaid}/-</span>
+        </div>
+        <div className="dmb-bill-total">
+          <span>Balance Due:</span>
+          <span>&#8377;{dueBalance}/-</span>
+        </div>
+        {!cancelled && hasDue && (
+          <>
+            <img className="dmb-dash" src={`${D}dash-line.svg`} alt="" aria-hidden />
+            <div className="dmb-topay">
+              <span>To Pay</span>
+              <span className="dmb-topay-amt">
+                <span>&#8377;{dueBalance}/-</span>
+                <small>+ Convenience fee</small>
+              </span>
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
 
   return (
     <div className="dmb">
-      {/* ── Header ─────────────────────────────────────────── */}
       <header className="dmb-header">
         <button className="dmb-header-back" type="button" aria-label="Back" onClick={goBack}>
-          <img loading="lazy" src={`${A}icon-arrow-back.svg`} width={24} height={24} alt="" aria-hidden />
+          <img src={BACK} width={19} height={38} alt="" aria-hidden />
         </button>
-        <span className="dmb-header-title">My Bookings / {refId}</span>
+        <span className="dmb-header-title">
+          {HEADER_LABEL[kind]} / {refId}
+        </span>
       </header>
 
-      <div className="dmb-body">
-        {/* ── Left column ──────────────────────────────────── */}
+      <div className={`dmb-body${cancelled && kind !== "trip" ? " dmb-body--wide" : ""}`}>
         <div className="dmb-main">
-          <nav className="dmb-tabs" aria-label="Booking sections">
-            {(
-              [
-                { key: "kyc", label: "KYC Details" },
-                { key: "co", label: "Co-Travellers" },
-                { key: "payments", label: "Payments Details" },
-              ] as { key: TabKey; label: string }[]
-            ).map((t) => (
-              <button
-                key={t.key}
-                type="button"
-                className={`dmb-tab${tab === t.key ? " dmb-tab--active" : ""}`}
-                onClick={() => setTab(t.key)}
-              >
-                {t.label}
-              </button>
-            ))}
-          </nav>
-
-          {/* Trip + primary traveller card is shared by the KYC and Payments tabs */}
-          {(tab === "kyc" || tab === "payments") && (
-            <section className="dmb-card">
-              {/* Trip package summary */}
-              <div className="dmb-package">
-                <img className="dmb-package-thumb" src={TRIP_THUMB} alt="" loading="lazy" />
-                <div className="dmb-package-info">
-                  <p className="dmb-package-name">{data.tripTitle}</p>
-
-                  <div className="dmb-package-duration">
-                    <div className="dmb-dur-label">
-                      <img loading="lazy" src={`${A}icon-calendar.svg`} width={16} height={16} alt="" aria-hidden />
-                      <span>Trip Duration:</span>
-                    </div>
-                    <div className="dmb-dur-values">
-                      <span>
-                        {data.pickUpDate} - {data.dropDate}
-                      </span>
-                      <span>{data.durationLabel}</span>
-                    </div>
-                  </div>
-
-                  <div className="dmb-package-pd">
-                    <div className="dmb-pd-col">
-                      <div className="dmb-pd-label">
-                        <img loading="lazy" src={`${A}icon-location.svg`} width={11} height={12} alt="" aria-hidden />
-                        <span>Pick Up</span>
-                      </div>
-                      <p className="dmb-pd-place">{data.pickUp}</p>
-                    </div>
-                    <div className="dmb-pd-col dmb-pd-col--right">
-                      <div className="dmb-pd-label">
-                        <img loading="lazy" src={`${A}icon-location.svg`} width={11} height={12} alt="" aria-hidden />
-                        <span>Drop</span>
-                      </div>
-                      <p className="dmb-pd-place">{data.drop}</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="dmb-cities">
-                {CITIES.map((c, i) => (
-                  <span className="dmb-city" key={c}>
-                    {i > 0 && <span className="dmb-city-dot" aria-hidden />}
-                    {c}
-                  </span>
-                ))}
-              </div>
-
-              {/* Primary traveller (read-only) */}
-              <div className="dmb-primary">
-                <div className="dmb-primary-head">
-                  <span className="dmb-primary-title">Primary Traveller</span>
-                  <button className="dmb-primary-edit" type="button" aria-label="Edit KYC details">
-                    <img loading="lazy" src={`${PROF}icon-edit.svg`} width={24} height={24} alt="" aria-hidden />
-                  </button>
-                </div>
-
-                <div className="dmb-rows">
-                  {PRIMARY_ROWS.map(([label, value]) => (
-                    <div className="dmb-row" key={label}>
-                      <span className="dmb-row-label">{label}</span>
-                      {Array.isArray(value) ? (
-                        <span className="dmb-row-value dmb-row-value--multiline">
-                          {value.map((line) => (
-                            <span key={line}>{line}</span>
-                          ))}
-                        </span>
-                      ) : (
-                        <span className="dmb-row-value">{value}</span>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </section>
-          )}
-
-          {tab === "co" && (
+          {cancelled ? (
+            cancelledView
+          ) : (
             <>
-              <section className="dmb-card dmb-card--co">
-                <div className="dmb-co-head">
-                  <span className="dmb-co-chip">Co-Travellers</span>
-                  <span className="dmb-co-pending">{coPending} pending</span>
-                </div>
-
-                {coFormOpen && (
-                  <div className="dmb-co-formtitle">
-                    <img loading="lazy" src={`${A}icon-person2.svg`} width={20} height={20} alt="" aria-hidden />
-                    <span>Co-Traveller{coTravellers.length + 1}: Personal Details</span>
-                  </div>
-                )}
-
-                {coTravellers.map((c, i) => (
-                  <div className="dmb-co-item" key={i}>
-                    <span>{[c.firstName, c.middleName, c.lastName].filter(Boolean).join(" ")}</span>
-                    <img loading="lazy" src={`${CT}icon-view.svg`} width={20} height={20} alt="" aria-hidden />
-                  </div>
-                ))}
-
-                {coFormOpen && (
-                  <>
-                    <div className="dmb-co-form">
-                      <div className="dmb-form-row2">
-                        <div className="dmb-field">
-                          <input id="dmb-co-firstName" className={`dmb-input${coErrCls("firstName")}`} placeholder=" " value={coForm.firstName} onChange={setCo("firstName")} />
-                          <label htmlFor="dmb-co-firstName" className="dmb-flabel">First Name*</label>
-                        </div>
-                        <div className="dmb-field">
-                          <input id="dmb-co-middleName" className="dmb-input" placeholder=" " value={coForm.middleName} onChange={setCo("middleName")} />
-                          <label htmlFor="dmb-co-middleName" className="dmb-flabel">Middle Name</label>
-                        </div>
-                      </div>
-
-                      <div className="dmb-field">
-                        <input id="dmb-co-lastName" className="dmb-input" placeholder=" " value={coForm.lastName} onChange={setCo("lastName")} />
-                        <label htmlFor="dmb-co-lastName" className="dmb-flabel">Last Name</label>
-                      </div>
-
-                      <div className="dmb-form-row2">
-                        <div className="dmb-field">
-                          <select id="dmb-co-gender" className={`dmb-input dmb-select${coErrCls("gender")}`} value={coForm.gender} onChange={setCo("gender")} required>
-                            <option value="" disabled hidden></option>
-                            <option value="female">Female</option>
-                            <option value="male">Male</option>
-                            <option value="other">Other</option>
-                          </select>
-                          <label htmlFor="dmb-co-gender" className="dmb-flabel">Gender*</label>
-                          <span className="dmb-field-icon" aria-hidden>
-                            <img loading="lazy" src={`${A}icon-arrow-drop.svg`} width={24} height={24} alt="" />
-                          </span>
-                        </div>
-                        <div className="dmb-field">
-                          <input id="dmb-co-dob" className={`dmb-input${coErrCls("dob")}`} placeholder="DD-MM-YYYY" value={coForm.dob} onChange={setCo("dob")} />
-                          <label htmlFor="dmb-co-dob" className="dmb-flabel dmb-flabel--fixed">Date Of Birth*</label>
-                          <span className="dmb-field-icon" aria-hidden>
-                            <img loading="lazy" src={`${A}icon-calendar-field.svg`} width={16} height={16} alt="" />
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="dmb-phone">
-                        <button className="dmb-phone-code" type="button">
-                          <span>IN +91</span>
-                          <img loading="lazy" src={`${A}icon-chevron-down.svg`} width={8} height={6} alt="" aria-hidden />
-                        </button>
-                        <div className="dmb-field dmb-field--grow">
-                          <input id="dmb-co-whatsapp" className={`dmb-input${coErrCls("whatsapp")}`} inputMode="tel" placeholder=" " value={coForm.whatsapp} onChange={setCo("whatsapp")} />
-                          <label htmlFor="dmb-co-whatsapp" className="dmb-flabel">WhatsApp Number*</label>
-                          <span className="dmb-field-icon" aria-hidden>
-                            <img loading="lazy" src={`${MB}icon-whatsapp-check.svg`} width={16} height={16} alt="" />
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="dmb-phone">
-                        <button className="dmb-phone-code" type="button">
-                          <span>IN +91</span>
-                          <img loading="lazy" src={`${A}icon-chevron-down.svg`} width={8} height={6} alt="" aria-hidden />
-                        </button>
-                        <div className="dmb-field dmb-field--grow">
-                          <input id="dmb-co-altNumber" className="dmb-input" inputMode="tel" placeholder=" " value={coForm.altNumber} onChange={setCo("altNumber")} />
-                          <label htmlFor="dmb-co-altNumber" className="dmb-flabel">Alternate Number (optional)</label>
-                        </div>
-                      </div>
-
-                      <div className="dmb-field">
-                        <input id="dmb-co-email" className={`dmb-input${coErrCls("email")}`} type="email" placeholder=" " value={coForm.email} onChange={setCo("email")} />
-                        <label htmlFor="dmb-co-email" className="dmb-flabel">Email address*</label>
-                      </div>
-
-                      <div className="dmb-field-group">
-                        <div className="dmb-field">
-                          <input id="dmb-co-addr1" className={`dmb-input${coErrCls("addr1")}`} placeholder=" " value={coForm.addr1} onChange={setCo("addr1")} />
-                          <label htmlFor="dmb-co-addr1" className="dmb-flabel">Address Line 1</label>
-                        </div>
-                        <div className="dmb-form-hint">
-                          <img loading="lazy" src={`${A}icon-info-grey.svg`} width={13} height={13} alt="" aria-hidden />
-                          <span>Address is required for invoice generation.</span>
-                        </div>
-                      </div>
-
-                      <div className="dmb-field">
-                        <input id="dmb-co-addr2" className="dmb-input" placeholder=" " value={coForm.addr2} onChange={setCo("addr2")} />
-                        <label htmlFor="dmb-co-addr2" className="dmb-flabel">Address Line 2</label>
-                      </div>
-
-                      <div className="dmb-form-row2">
-                        <div className="dmb-field">
-                          <input id="dmb-co-country" className={`dmb-input${coErrCls("country")}`} placeholder=" " value={coForm.country} onChange={setCo("country")} />
-                          <label htmlFor="dmb-co-country" className="dmb-flabel">Country*</label>
-                        </div>
-                        <div className="dmb-field">
-                          <input id="dmb-co-pincode" className={`dmb-input${coErrCls("pincode")}`} placeholder=" " value={coForm.pincode} onChange={setCo("pincode")} />
-                          <label htmlFor="dmb-co-pincode" className="dmb-flabel">Pin Code*</label>
-                        </div>
-                      </div>
-
-                      <div className="dmb-form-row2">
-                        <div className="dmb-field">
-                          <input id="dmb-co-city" className={`dmb-input${coErrCls("city")}`} placeholder=" " value={coForm.city} onChange={setCo("city")} />
-                          <label htmlFor="dmb-co-city" className="dmb-flabel">City*</label>
-                        </div>
-                        <div className="dmb-field">
-                          <input id="dmb-co-stateName" className={`dmb-input${coErrCls("stateName")}`} placeholder=" " value={coForm.stateName} onChange={setCo("stateName")} />
-                          <label htmlFor="dmb-co-stateName" className="dmb-flabel">State*</label>
-                        </div>
-                      </div>
-                    </div>
-
-                    {coErrors.size > 0 && (
-                      <p className="dmb-form-error" role="alert">
-                        Please fill the highlighted required fields.
-                      </p>
-                    )}
-
-                    <div className="dmb-co-cta">
-                      <button className="dmb-co-cancel" type="button" onClick={cancelCoForm}>
-                        Cancel
-                      </button>
-                      <CtaButton className="dmb-co-save" onClick={saveCoTraveller}>
-                        Save Details
-                      </CtaButton>
-                    </div>
-                  </>
-                )}
-              </section>
-
-              <button
-                className="dmb-co-add"
-                type="button"
-                onClick={() => setCoFormOpen(true)}
-              >
-                <img loading="lazy" src={`${CT}icon-plus.svg`} width={20} height={20} alt="" aria-hidden />
-                <span>Add Co-Traveller</span>
-              </button>
-            </>
-          )}
-
-          {tab === "payments" && (
-            <section className="dmb-card dmb-card--payments">
-              <div className="dmb-pay-section-head">
-                <img loading="lazy" src={`${PAY}icon-account-balance.svg`} width={16} height={16} alt="" aria-hidden />
-                <span>Transactions</span>
-              </div>
-              <div className="dmb-txns">
-                {TRANSACTIONS.map((t, i) => (
-                  <button className="dmb-txn" type="button" key={i}>
-                    <div className="dmb-txn-top">
-                      <span className="dmb-txn-ref">Reference No. {t.ref}</span>
-                      <span className="dmb-txn-amount">
-                        {t.amount}
-                        <img loading="lazy" src={`${A}icon-arrow-drop.svg`} width={24} height={14} alt="" aria-hidden />
-                      </span>
-                    </div>
-                    <span className="dmb-txn-date">{t.date}</span>
+              <nav className="dmb-tabs" aria-label="Booking sections">
+                {(
+                  [
+                    { key: "kyc", label: "KYC Details" },
+                    { key: "co", label: "Co-Travellers" },
+                    { key: "payments", label: "Payments Details" },
+                  ] as { key: TabKey; label: string }[]
+                ).map((t) => (
+                  <button
+                    key={t.key}
+                    type="button"
+                    className={`dmb-tab${tab === t.key ? " dmb-tab--active" : ""}`}
+                    aria-current={tab === t.key ? "page" : undefined}
+                    onClick={() => setTab(t.key)}
+                  >
+                    {t.label}
                   </button>
                 ))}
-              </div>
-
-              <div className="dmb-pay-section-head dmb-pay-section-head--plain">
-                <span>GST Details</span>
-              </div>
-              <div className="dmb-rows">
-                <div className="dmb-row">
-                  <span className="dmb-row-label">GST Number</span>
-                  <span className="dmb-row-value">01236363569</span>
-                </div>
-                <div className="dmb-row">
-                  <span className="dmb-row-label">Business Name</span>
-                  <span className="dmb-row-value">WanderOn Experiences Pvt. ltd.</span>
-                </div>
-              </div>
-            </section>
+              </nav>
+              {tab === "kyc" && kycTab}
+              {tab === "co" && (
+                <DesktopBookingTravellers
+                  bookingRef={refId}
+                  services={services}
+                  transportOptions={TRANSPORT_OPTIONS}
+                  flightOptions={
+                    flight
+                      ? [`Flight from Delhi to Paris (${flight.fromCode} → ${flight.toCode})`, "Not required"]
+                      : FLIGHT_OPTIONS
+                  }
+                  passportMinDate="2027-01-03"
+                  passportMinLabel="3rd January 2027"
+                  passportRequired
+                />
+              )}
+              {tab === "payments" && paymentsTab}
+            </>
           )}
         </div>
 
-        {/* ── Right rail (sticky) ──────────────────────────── */}
         <aside className="dmb-rail">
-          <div className="dmb-bill-card">
-            <div className="dmb-bill-pill">
-              <img loading="lazy" src={`${A}icon-receipt.svg`} width={16} height={16} alt="" aria-hidden />
-              <span>Bill Summary</span>
-            </div>
-
-            <div className="dmb-bill-rows">
-              {BILL_ITEMS.map((it) => (
-                <div className="dmb-bill-row" key={it.label}>
-                  <span>{it.label}</span>
-                  <span>{it.value}</span>
-                </div>
-              ))}
-            </div>
-
-            <div className="dmb-bill-divider" aria-hidden />
-
-            <div className="dmb-bill-totals">
-              <div className="dmb-bill-total-row">
-                <span>Amount Paid:</span>
-                <span>&#8377;{data.amountPaid}/-</span>
-              </div>
-              <div className="dmb-bill-total-row">
-                <span>Balance Due:</span>
-                <span>&#8377;{data.dueBalance}/-</span>
-              </div>
-            </div>
-
-            {hasDue && (
-              <>
-                {payError && (
-                  <p className="dmb-pay-error" role="alert">
-                    {payError}
-                  </p>
-                )}
-                <div className="dmb-bill-cta">
-                  <div className="dmb-bill-price-col">
-                    <span className="dmb-bill-price">&#8377;{data.dueBalance}/-</span>
-                    <button className="dmb-bill-fee" type="button">
-                      <span>+</span>
-                      <img loading="lazy" src={`${A}icon-info-sm.svg`} width={16} height={16} alt="" aria-hidden />
-                      <span>Convenience fee</span>
-                    </button>
-                  </div>
-                  <CtaButton
-                    className="dmb-bill-pay"
-                    disabled={payLoading}
-                    onClick={payDueBalance}
-                  >
-                    {payLoading ? "Processing…" : "Pay Due Balance"}
-                  </CtaButton>
-                </div>
-              </>
-            )}
-          </div>
-
-          {/* Rail extras per design: KYC shows the action buttons, Co-Travellers
-              the share pill; Payments has the bill card only. */}
-          {tab === "co" && (
+          {billCard}
+          {cancelled ? (
             <>
-              <div className="dmb-share-pill">
+              <div className="dmb-charges">
+                <p className="dmb-charges-title">Cancellation Charges</p>
+                <p>Cancellation charges and final settlement will be updated after we process you request.</p>
+              </div>
+              <button className="dmb-withdraw" type="button" onClick={() => withdrawCancellation(refId)}>
+                Withdraw Cancellation Request
+              </button>
+              <div className="dmb-help">
+                <span>Need help with you booking?</span>
+                <div className="dmb-help-btns">
+                  <a className="dmb-help-btn" href={`tel:${SUPPORT_PHONE}`} aria-label="Call support">
+                    <img src={`${D}icon-call.svg`} width={18} height={18} alt="" aria-hidden />
+                  </a>
+                  <a
+                    className="dmb-help-btn dmb-help-btn--wa"
+                    href={`https://wa.me/${SUPPORT_PHONE.slice(1)}?text=${encodeURIComponent(`Hi, I need help with my booking ${refId}`)}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label="WhatsApp support"
+                  >
+                    <img src={`${D}icon-whatsapp.svg`} width={18} height={18} alt="" aria-hidden />
+                  </a>
+                </div>
+              </div>
+            </>
+          ) : (
+            <>
+              {hasDue && (
+                <CtaButton className="dmb-pay" onClick={payDueBalance}>
+                  Pay Due Balance
+                </CtaButton>
+              )}
+              <div className="dmb-share">
                 <span className="dmb-share-label">Get Your Co-Travelers Onboard!</span>
-                <button className="dmb-share-btn" type="button">
-                  <img loading="lazy" src={`${CT}icon-people-add.svg`} width={20} height={20} alt="" aria-hidden />
-                  <span>Share</span>
+                <button className="dmb-share-btn" type="button" onClick={shareInvite}>
+                  <img src={`${D}icon-people-add.svg`} width={20} height={20} alt="" aria-hidden />
+                  <span>{shared ? "Copied!" : "Share"}</span>
                 </button>
               </div>
-              <div className="dmb-squad-note">
+              <div className="dmb-squad">
                 <p>Get your squad ready!</p>
                 <p>Invite your co-travelers to onboard.</p>
               </div>
             </>
           )}
-          {tab === "kyc" && (
-          <div className="dmb-actions">
-            <div className="dmb-action-row">
-              <button className="dmb-action-btn" type="button">Things to Carry</button>
-              <button className="dmb-action-btn" type="button">FAQ</button>
-            </div>
-            {bookingStatus === "cancellation_requested" ? (
-              <button
-                className="dmb-action-btn dmb-action-btn--full dmb-action-btn--pending"
-                type="button"
-                onClick={goToCancellation}
-              >
-                View Cancellation Request
-              </button>
-            ) : (
-              <button
-                className="dmb-action-btn dmb-action-btn--full"
-                type="button"
-                onClick={() => setCancelOpen(true)}
-              >
-                <img loading="lazy" src={`${A}icon-bag-inactive.svg`} width={16} height={16} alt="" aria-hidden />
-                <span>Cancel Booking</span>
-              </button>
-            )}
-          </div>
-          )}
         </aside>
       </div>
 
-      {/* Grey sign-off — page level, aligned with the content gutter */}
       <EndMark variant="watermark" />
 
-      {/* ── Footer ───────────────────────────────────────────── */}
       <footer className="dmb-footer">
         <p>&copy; WANDERON EXPERIENCES PVT LTD, All rights reserved.</p>
       </footer>

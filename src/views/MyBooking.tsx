@@ -9,6 +9,7 @@ import CancelBookingSheet from "@/components/CancelBookingSheet";
 import PaymentSheet from "@/components/PaymentSheet";
 import DesktopMyBooking from "@/components/desktop/DesktopMyBooking";
 import { useIsDesktop } from "@/hooks/useIsDesktop";
+import { useCoTravellers } from "@/hooks/useCoTravellers";
 import { useBooking } from "@/context/BookingContext";
 import { BILL_ITEMS, TOTAL_TRIP_COST, updateBookingDraft, type BookingDraft } from "@/repositories";
 import { scrollAppToTop } from "@/utils/scroll";
@@ -152,6 +153,8 @@ export function MyBookingView({ refParam, navState, initialData }: MyBookingView
 
   // Co-travellers list + add sheet.
   const [coTravellers, setCoTravellers] = useState<CoTravellerData[]>([]);
+  // Travellers added here are also saved to the account's Co-travellers list.
+  const { saveFromBooking } = useCoTravellers();
   const [coSheetOpen, setCoSheetOpen] = useState(false);
   const coPending = Math.max(0, data.travelers - 1 - coTravellers.length);
 
@@ -758,6 +761,7 @@ export function MyBookingView({ refParam, navState, initialData }: MyBookingView
         onClose={() => setCoSheetOpen(false)}
         onSave={(traveller) => {
           setCoTravellers((list) => [...list, traveller]);
+          saveFromBooking(traveller);
           setCoSheetOpen(false);
         }}
       />

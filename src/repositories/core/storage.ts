@@ -4,9 +4,10 @@
 
 export const STORAGE_KEYS = {
   user: "wanderon_user",
-  wishlist: "wanderon_wishlist",
   compare: "wanderon_compare",
   bookingStatus: "wanderon_booking_status",
+  coTravellers: "wanderon_co_travellers",
+  bookingTravellers: "wanderon_booking_travellers",
   tickets: "wanderon_tickets",
   recentDestinations: "wanderon:recent-destinations",
   lastMainPage: "wanderon_last_main_page",

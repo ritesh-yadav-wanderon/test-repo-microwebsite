@@ -14,4 +14,4 @@ export {
   type TripCardShimmerVariant,
 } from "./TripCardShimmer";
 export { default as EndMark, type EndMarkProps, type EndMarkVariant } from "./EndMark";
-export { default as HeartIcon } from "./HeartIcon";
+export { default as Breadcrumbs } from "./Breadcrumbs";

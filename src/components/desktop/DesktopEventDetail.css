@@ -105,10 +105,6 @@
   padding: 0;
 }
 
-.depd__chip--active img {
-  filter: invert(48%) sepia(60%) saturate(2600%) hue-rotate(325deg);
-}
-
 /* ── Two-column body ── */
 .depd__body {
   display: flex;

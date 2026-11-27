@@ -181,7 +181,6 @@ export default function PageSkeleton({ variant = "generic" }: PageSkeletonProps)
             ))}
           </div>
           <div className="psk-phero-bar">
-            <span className="sk psk-phero-wish" />
             <span className="sk psk-phero-pill" />
             <span className="sk psk-phero-pill" />
           </div>

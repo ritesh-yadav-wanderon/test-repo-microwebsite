@@ -19,11 +19,13 @@ interface Props {
   trips: TripGroup[];
   loading: boolean;
   source: ApiSource | null;
+  /** Private-trip mode: only these destinations are shown (null = all). */
+  onlyDestinations?: string[] | null;
 }
 
 /** Desktop (≥1024px) homepage — Figma frame 3394:11762. Rendered by Home
  *  instead of the mobile tree; the mobile layout is untouched. */
-export default function DesktopHome({ trips, loading }: Props) {
+export default function DesktopHome({ trips, loading, onlyDestinations }: Props) {
   const [category, setCategory] = useState(1);
   // Private-trip mode: no category tabs, trips section is "Top picked choices".
   const { isPrivate } = useTripMode();
@@ -33,7 +35,7 @@ export default function DesktopHome({ trips, loading }: Props) {
       <DesktopNav />
       <DesktopHero />
       {!isPrivate && <DesktopCategoryTabs active={category} onChange={setCategory} />}
-      <DesktopDestinations />
+      <DesktopDestinations only={onlyDestinations} />
       <DesktopTrips trips={trips} loading={loading} title={isPrivate ? "Top picked choices" : undefined} />
       <DesktopWhyChooseUs />
       <DesktopOriginals />

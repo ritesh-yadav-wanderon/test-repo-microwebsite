@@ -1,9 +1,7 @@
 import { memo } from "react";
 import { useAppNav } from "@/hooks/useAppNav";
 import type { Trip } from "@/types";
-import { useWishlist } from "@/context/WishlistContext";
 import { IMAGE_WIDTHS, sizedImageUrl } from "@/repositories";
-import HeartIcon from "@/components/ui/HeartIcon";
 import { tripHref } from "@/utils/tripUrl";
 import { isPrivateTrip, PRIVATE_DATES_LABEL } from "@/utils/tripType";
 
@@ -23,8 +21,6 @@ export interface DesktopTripCardProps {
 /** Trip card used by the desktop carousels (Figma 3394:11786). */
 const DesktopTripCard = memo(function DesktopTripCard({ trip, onMoreDates }: DesktopTripCardProps) {
   const nav = useAppNav();
-  const { isWishlisted, toggle: toggleWishlist } = useWishlist();
-  const wishlisted = isWishlisted(trip.slug);
   const batches = trip.batches ?? [];
   const shown = batches.slice(0, 2).map(fmtDate).join(", ");
   const extra = Math.max(batches.length - 2, 0);
@@ -42,24 +38,6 @@ const DesktopTripCard = memo(function DesktopTripCard({ trip, onMoreDates }: Des
           alt={trip.title}
           loading="lazy"
         />
-        <button
-          className={`dtrips__wishlist${wishlisted ? " dtrips__wishlist--saved" : ""}`}
-          aria-label={wishlisted ? "Remove from wishlist" : "Add to wishlist"}
-          aria-pressed={wishlisted}
-          onClick={(e) => {
-            e.stopPropagation();
-            toggleWishlist({
-              slug: trip.slug,
-              title: trip.title,
-              image: trip.image || `${T}/trip-1.jpg`,
-              price: String(trip.startingPrice ?? ""),
-              duration: trip.duration ? `${trip.duration.nights}N/${trip.duration.days}D` : undefined,
-              route: trip.pickDropPoint,
-            });
-          }}
-        >
-          <HeartIcon filled={wishlisted} />
-        </button>
       </div>
       <h3 className="dtrips__card-title">{trip.title}</h3>
       {trip.duration && (

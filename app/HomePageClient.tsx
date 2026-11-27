@@ -12,6 +12,8 @@ export interface HomePageClientProps {
   /** Page 1 for the trip mode the server rendered (cookie), so the first
    *  paint needs no client fetch. */
   initialData: ProductListResult;
+  /** Destinations with at least one private trip (null = unknown). */
+  privateDestinations: string[] | null;
 }
 
 /** Wrapper for the homepage. Page 1 arrives server-fetched (app/page.tsx);
@@ -19,7 +21,7 @@ export interface HomePageClientProps {
  *
  *  Header/OnScrollTopNav are SiteChrome's job (mounted globally in
  *  layout.tsx) — Home itself never renders them directly. */
-export default function HomePageClient({ initialData }: HomePageClientProps) {
+export default function HomePageClient({ initialData, privateDestinations }: HomePageClientProps) {
   const isDesktop = useIsDesktop();
   const tripType = useTripTypeParam();
   const { items, loading } = useProductList({ tripType }, true, initialData);
@@ -29,5 +31,5 @@ export default function HomePageClient({ initialData }: HomePageClientProps) {
   );
   const source: ApiSource | null = loading ? null : items.length ? "live" : "sample";
 
-  return <HomeView trips={trips} loading={loading} source={source} isDesktop={isDesktop} />;
+  return <HomeView trips={trips} loading={loading} source={source} isDesktop={isDesktop} privateDestinations={privateDestinations} />;
 }

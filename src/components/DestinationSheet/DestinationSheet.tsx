@@ -16,14 +16,23 @@ interface DestinationSheetProps {
   onSelect?: (dest: DestinationSelection) => void;
   /** Region slug expanded when the sheet opens (defaults to "india"). */
   initialRegion?: string;
+  /** Limit the list to India ("domestic") or everything else
+   *  ("international"). Omitted = all regions. */
+  scope?: "domestic" | "international";
 }
+
+const DOMESTIC_REGION = "india";
 
 export default function DestinationSheet({
   isOpen,
   onClose,
   onSelect,
   initialRegion = "india",
+  scope,
 }: DestinationSheetProps) {
+  const regions = scope
+    ? DEST_REGIONS.filter((r) => (r.slug === DOMESTIC_REGION) === (scope === "domestic"))
+    : DEST_REGIONS;
   const [expandedRegion, setExpandedRegion] = useState<string>(initialRegion);
 
   useEffect(() => {
@@ -55,7 +64,7 @@ export default function DestinationSheet({
 
       {/* Destination accordion — same design as the burger menu */}
       <div className="dsh-content">
-        {DEST_REGIONS.map((region, i) => (
+        {regions.map((region, i) => (
           <div key={region.slug} className="dsh-region">
             {expandedRegion === region.slug ? (
               <div className="dsh-expanded">
@@ -86,15 +95,14 @@ export default function DestinationSheet({
                     )}
                   </button>
                 ))}
-                {region.seeMore && (
-                  <button
-                    className="dsh-item"
-                    type="button"
-                    onClick={() => pick({ label: region.allLabel, slug: region.slug })}
-                  >
-                    <span className="dsh-see-more">see more destinations</span>
-                  </button>
-                )}
+                {/* Every region ends with a link to all of its trips. */}
+                <button
+                  className="dsh-item"
+                  type="button"
+                  onClick={() => pick({ label: region.allLabel, slug: region.slug })}
+                >
+                  <span className="dsh-see-more">see all {region.label} trips</span>
+                </button>
               </div>
             ) : (
               <button
@@ -106,7 +114,7 @@ export default function DestinationSheet({
                 <img loading="lazy" src={`${M}icon-arrow-forward.svg`} width={16} height={16} alt="" aria-hidden />
               </button>
             )}
-            {i < DEST_REGIONS.length - 1 && <div className="dsh-sep" />}
+            {i < regions.length - 1 && <div className="dsh-sep" />}
           </div>
         ))}
       </div>

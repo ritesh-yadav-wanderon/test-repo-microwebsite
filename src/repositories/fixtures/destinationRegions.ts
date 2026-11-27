@@ -9,13 +9,12 @@ export interface DestRegion {
   slug: string;
   allLabel: string;
   items: DestItem[];
-  seeMore?: boolean;
 }
 
 /** Destination regions shared by the burger menu and the enquiry contact form. */
 export const DEST_REGIONS: DestRegion[] = [
   {
-    label: "India", slug: "india", allLabel: "All trips in India", seeMore: true,
+    label: "India", slug: "india", allLabel: "All trips in India",
     items: [
       { label: "Ladakh",            slug: "ladakh",            trending: true  },
       { label: "Spiti",             slug: "spiti",             trending: true  },

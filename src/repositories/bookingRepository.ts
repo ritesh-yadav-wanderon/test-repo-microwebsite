@@ -3,12 +3,24 @@
 // booking-draft server persistence (the fix for "refresh loses booking data").
 
 import { readJSON, STORAGE_KEYS, writeJSON } from "./core/storage";
-import { SAMPLE_BOOKINGS, BOOKINGS_TABS } from "./fixtures/bookings";
+import {
+  SAMPLE_BOOKINGS,
+  BOOKINGS_TABS,
+  SAMPLE_VISA_BOOKINGS,
+  SAMPLE_FLIGHT_BOOKINGS,
+  type BookingKind,
+} from "./fixtures/bookings";
 import { BILL_ITEMS, TOTAL_TRIP_COST } from "./fixtures/bookingBill";
 import { ENDPOINTS } from "./core/config";
 import { getJSON, postJSON, patchJSON, isRecord } from "./core/http";
 
-export type { BookingSummary, BookingsTabKey } from "./fixtures/bookings";
+export type {
+  BookingSummary,
+  BookingsTabKey,
+  BookingKind,
+  VisaBooking,
+  FlightBooking,
+} from "./fixtures/bookings";
 export type { BillItem } from "./fixtures/bookingBill";
 export { BOOKINGS_TABS, BILL_ITEMS, TOTAL_TRIP_COST };
 
@@ -35,6 +47,21 @@ export const BOOKING_DEFAULTS = {
 
 export function getBookings() {
   return SAMPLE_BOOKINGS;
+}
+
+export function getVisaBookings() {
+  return SAMPLE_VISA_BOOKINGS;
+}
+
+export function getFlightBookings() {
+  return SAMPLE_FLIGHT_BOOKINGS;
+}
+
+/** Which detail layout a booking ref uses; unknown refs are trips. */
+export function getBookingKind(ref: string): BookingKind {
+  if (SAMPLE_VISA_BOOKINGS.some((b) => b.ref === ref)) return "visa";
+  if (SAMPLE_FLIGHT_BOOKINGS.some((b) => b.ref === ref)) return "flight";
+  return "trip";
 }
 
 /** Illustrative bill breakdown for the payments and cancellation screens. */

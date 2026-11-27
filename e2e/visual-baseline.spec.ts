@@ -105,7 +105,6 @@ const PAGES: {
   // logged-out redirect.
   { name: "profile", path: "/profile", seedLocalStorage: { wanderon_user: FAKE_USER } },
   { name: "compare", path: "/compare" },
-  { name: "wishlist", path: "/wishlist" },
   { name: "support", path: "/support" },
   // Desktop-only — on mobile this redirects straight to the trip page, so
   // the mobile baseline pins down that redirected destination, not a blank

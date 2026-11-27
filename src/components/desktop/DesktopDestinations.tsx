@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { useAppNav } from "@/hooks/useAppNav";
-import { getMonuments } from "@/repositories";
+import { getMonuments, type MonumentDestination } from "@/repositories";
 import "./DesktopDestinations.css";
 
 const BASE = "/figma/desktop";
@@ -11,13 +11,17 @@ const INTERNATIONAL = getMonuments("international", "desktop");
 const DOMESTIC = getMonuments("domestic", "desktop");
 
 /** "Destinations for the Wanderon community" monuments carousel (Figma 4715:22657). */
-export default function DesktopDestinations() {
+function pick(list: MonumentDestination[], only?: string[] | null) {
+  return only ? list.filter((d) => only.includes(d.name)) : list;
+}
+
+export default function DesktopDestinations({ only }: { only?: string[] | null } = {}) {
   const nav = useAppNav();
   const [tab, setTab] = useState<"international" | "domestic">("international");
   const trackRef = useRef<HTMLDivElement>(null);
   const [progress, setProgress] = useState(0);
 
-  const destinations = tab === "international" ? INTERNATIONAL : DOMESTIC;
+  const destinations = pick(tab === "international" ? INTERNATIONAL : DOMESTIC, only);
 
   const switchTab = (next: "international" | "domestic") => {
     setTab(next);

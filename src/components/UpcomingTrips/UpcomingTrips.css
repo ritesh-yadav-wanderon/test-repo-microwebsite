@@ -122,24 +122,6 @@
   background: #efefef;
 }
 
-/* Wishlist — 30×28 top-right */
-.up-card-wishlist {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  width: 30px;
-  height: 28px;
-  padding: 0;
-  border: none;
-  background: transparent;
-  cursor: pointer;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.up-card-wishlist img { display: block; }
-
 /* Card info */
 .up-card-info {
   display: flex;

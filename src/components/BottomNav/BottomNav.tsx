@@ -34,6 +34,9 @@ function isActivePath(pathname: string, search: string | null, to: string, end?:
   return pathname === to || pathname.startsWith(`${to}/`);
 }
 
+const WEEKEND_TO = "/search?category=weekend-trips";
+const EVENTS_TO = "/events";
+
 // Navigation re-renders NavItem via useAppNav(), so no subscription is needed.
 const subscribeNoop = () => () => {};
 
@@ -74,6 +77,18 @@ function NavItem({
   );
 }
 
+/** Nav icon with a heavier-stroke twin (`-active.svg`) swapped in by CSS on
+ *  the active item, so the selected tab reads clearly. */
+function NavIcon({ name }: { name: string }) {
+  const P = "/figma/nav2/";
+  return (
+    <span className="bn-ico">
+      <img className="bn-ico-img" src={`${P}${name}.svg`} width={20} height={20} alt="" aria-hidden loading="eager" />
+      <img className="bn-ico-img bn-ico-img--active" src={`${P}${name}-active.svg`} width={20} height={20} alt="" aria-hidden loading="eager" />
+    </span>
+  );
+}
+
 /** Trip-type switcher (Figma 8264:7794) — replaces the previous Events/
  *  Compare/Trips/Account/Chat tab set. Account moved into BurgerMenu's
  *  "My Account" CTA; Compare moved into BurgerMenu's nav list; Chat is now
@@ -84,7 +99,11 @@ export default function BottomNav({ variant = "light" }: BottomNavProps) {
   const nav = useAppNav();
   const { isPrivate, setPrivate } = useTripMode();
   // Private and Group trips both open the home page, in their own trip mode.
-  const onHome = nav.pathname === "/";
+  // Outside the Weekend/Events tabs the current trip mode stays highlighted
+  // on every page (destination, trip, search…), not just on the home page.
+  const search = useSyncExternalStore(subscribeNoop, () => window.location.search, () => null);
+  const onOtherTab =
+    isActivePath(nav.pathname, search, WEEKEND_TO) || isActivePath(nav.pathname, null, EVENTS_TO);
 
   return (
     <nav className={`bottom-nav${dark ? " bottom-nav--dark" : ""}`} aria-label="Primary">
@@ -104,24 +123,20 @@ export default function BottomNav({ variant = "light" }: BottomNavProps) {
           to="/"
           className="bn-item"
           ariaLabel="Private trips"
-          isActive={onHome && isPrivate}
+          isActive={!onOtherTab && isPrivate}
           onNavigate={() => setPrivate(true)}
         >
-          <span className="bn-ico">
-            <img src={`${P}icon-private-trips.svg`} width={20} height={20} alt="" aria-hidden loading="eager" />
-          </span>
+          <NavIcon name="icon-private-trips" />
           <span className="bn-label">Private trips</span>
         </NavItem>
 
         <NavItem
-          to="/search?category=weekend-trips"
-          className="bn-item bn-item--weekend"
+          to={WEEKEND_TO}
+          className="bn-item"
           ariaLabel="Weekend trips"
           onNavigate={() => setPrivate(false)}
         >
-          <span className="bn-ico">
-            <img src={`${P}icon-weekend-trips.svg`} width={20} height={20} alt="" aria-hidden loading="eager" />
-          </span>
+          <NavIcon name="icon-weekend-trips" />
           <span className="bn-label">Weekend trips</span>
         </NavItem>
 
@@ -130,19 +145,15 @@ export default function BottomNav({ variant = "light" }: BottomNavProps) {
           end
           className="bn-item"
           ariaLabel="Group trips"
-          isActive={onHome && !isPrivate}
+          isActive={!onOtherTab && !isPrivate}
           onNavigate={() => setPrivate(false)}
         >
-          <span className="bn-ico">
-            <img src={`${P}icon-group-trips.svg`} width={20} height={20} alt="" aria-hidden loading="eager" />
-          </span>
+          <NavIcon name="icon-group-trips" />
           <span className="bn-label">Group trips</span>
         </NavItem>
 
-        <NavItem to="/events" className="bn-item" ariaLabel="Events">
-          <span className="bn-ico">
-            <img src={`${P}icon-events.svg`} width={20} height={20} alt="" aria-hidden loading="eager" />
-          </span>
+        <NavItem to={EVENTS_TO} className="bn-item" ariaLabel="Events">
+          <NavIcon name="icon-events" />
           <span className="bn-label">Events</span>
         </NavItem>
 

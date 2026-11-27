@@ -26,7 +26,6 @@ export function EventDetailView() {
   const isDesktop = useIsDesktop();
   const [menuOpen, setMenuOpen] = useState(false);
   const [tab, setTab] = useState<Tab>("about");
-  const [saved, setSaved] = useState(false);
   const [compared, setCompared] = useState(false);
   const [playing, setPlaying] = useState(true);
   const [loading, setLoading] = useState(true);
@@ -113,15 +112,6 @@ export function EventDetailView() {
 
         {/* Hero action chips */}
         <div className="epd-hero-actions">
-          <button
-            className={`epd-chip epd-chip--icon${saved ? " epd-chip--active" : ""}`}
-            type="button"
-            aria-label="Add to wishlist"
-            aria-pressed={saved}
-            onClick={() => setSaved((s) => !s)}
-          >
-            <img loading="lazy" src={`${A}heart.svg`} alt="" className="epd-chip-heart" aria-hidden />
-          </button>
           <button className="epd-chip" type="button" onClick={() => setCompared((c) => !c)}>
             <img loading="lazy" src="/figma/nav2/events/compare.svg" alt="" className="epd-chip-ico" aria-hidden />
             <span>{compared ? "Remove from Compare" : "Add to Compare"}</span>

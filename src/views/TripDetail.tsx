@@ -19,7 +19,6 @@ import { TripCardItem, ViewMoreCard } from "@/components/UpcomingTrips/TripCardI
 import { useIsDesktop } from "@/hooks/useIsDesktop";
 import DesktopTripDetail from "@/components/desktop/DesktopTripDetail";
 import ItineraryCustomiser from "@/components/ItineraryCustomiser";
-import HeartIcon from "@/components/ui/HeartIcon";
 import ToggleSwitch from "@/components/ui/ToggleSwitch";
 import { getScrollTop, onAppScroll } from "@/utils/scroll";
 import CtaButton from "@/components/ui/CtaButton";
@@ -152,7 +151,6 @@ export function TripDetailView({ slug: routeSlug, initialData, navState }: TripD
       price: trip.priceLabel,
     });
 
-  const [wishlisted, setWishlisted] = useState(false);
   const [activeTab, setActiveTab] = useState(0);
   // "Trip at a Glance" (default) and "Itinerary" are two views of the same
   // slot; the remaining tabs are scroll anchors into the sections below.
@@ -310,15 +308,6 @@ export function TripDetailView({ slug: routeSlug, initialData, navState }: TripD
         {/* Bottom action bar (Figma 4518:31828) */}
         <div className="tdp2-hero-bar">
           <button
-            className={`tdp2-hero-btn-wish${wishlisted ? " tdp2-hero-btn-wish--saved" : ""}`}
-            type="button"
-            aria-label={wishlisted ? "Remove from wishlist" : "Add to wishlist"}
-            aria-pressed={wishlisted}
-            onClick={() => setWishlisted((w) => !w)}
-          >
-            <HeartIcon filled={wishlisted} />
-          </button>
-          <button
             className="tdp2-hero-btn-pill"
             type="button"
             aria-pressed={inCompare}
@@ -380,17 +369,17 @@ export function TripDetailView({ slug: routeSlug, initialData, navState }: TripD
           </div>
         )}
 
-        {/* Trip Start / Trip End (Figma 9462:24999) — first/last itinerary
-            stop until products carry pickup/drop points (SCHEMA_TODO.md #4). */}
-        {anchors.length > 0 && (
+        {/* Trip Start / Trip End (Figma 9462:24999) — the product's real
+            pickup/drop point (deriveTripEnds in productDetailMapper). */}
+        {data.pickUp && data.drop && (
           <div className="tdp2-ends">
             <div className="tdp2-end">
               <span className="tdp2-end-label">Trip Start</span>
-              <span className="tdp2-end-place">{anchors[0].city}</span>
+              <span className="tdp2-end-place">{data.pickUp}</span>
             </div>
             <div className="tdp2-end">
               <span className="tdp2-end-label">Trip End</span>
-              <span className="tdp2-end-place">{anchors[anchors.length - 1].city}</span>
+              <span className="tdp2-end-place">{data.drop}</span>
             </div>
             <img src="/figma/trip-glance/icon-trip-ends.svg" className="tdp2-ends-icon" width={30} height={30} alt="" aria-hidden />
           </div>

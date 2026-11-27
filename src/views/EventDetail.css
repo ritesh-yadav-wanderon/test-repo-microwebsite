@@ -121,13 +121,6 @@
   height: 14px;
   flex-shrink: 0;
 }
-.epd-chip-heart {
-  width: 14px;
-  height: 12px;
-}
-.epd-chip--active {
-  background: rgba(255, 255, 255, 0.25);
-}
 .epd-chip-play {
   width: 26px;
   height: 26px;

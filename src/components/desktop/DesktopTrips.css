@@ -67,36 +67,6 @@
   object-fit: cover;
 }
 
-/* Frosted pill wishlist — Figma 7844:9982 */
-.dtrips__wishlist {
-  position: absolute;
-  top: 11.76px;
-  right: 11.76px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 37px;
-  height: 34.65px;
-  padding: 0;
-  border: none;
-  border-radius: 30px;
-  background: rgba(0, 0, 0, 0.12);
-  color: #fff;
-  cursor: pointer;
-}
-
-.dtrips__wishlist svg {
-  display: block;
-  width: 17px;
-  height: 15px;
-}
-
-/* Saved: the solid glyph in plain white, no outline. */
-.dtrips__wishlist--saved {
-  background: rgba(0, 0, 0, 0.4);
-  color: #fff;
-}
-
 .dtrips__card-title {
   font-size: 17px;
   font-weight: 600;

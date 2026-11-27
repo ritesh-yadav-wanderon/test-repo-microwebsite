@@ -2,9 +2,7 @@ import { memo } from "react";
 import AppLink from "@/components/ui/AppLink";
 import { useAppNav } from "@/hooks/useAppNav";
 import type { Trip } from "@/types";
-import { useWishlist } from "@/context/WishlistContext";
 import { IMAGE_WIDTHS, sizedImageUrl } from "@/repositories";
-import HeartIcon from "@/components/ui/HeartIcon";
 import { tripHref } from "@/utils/tripUrl";
 import { isPrivateTrip, PRIVATE_DATES_LABEL } from "@/utils/tripType";
 import "./UpcomingTrips.css";
@@ -46,8 +44,6 @@ export const TripCardItem = memo(function TripCardItem({ trip, batchesText, href
   href?: string;
   onMoreDates?: (trip: Trip) => void;
 }) {
-  const { isWishlisted, toggle: toggleWishlist } = useWishlist();
-  const wishlisted = isWishlisted(trip.slug);
   const dur = trip.duration ? `${trip.duration.nights}N/${trip.duration.days}D` : "";
   const parts = batchesText
     ? { dates: batchesText, more: undefined as string | undefined }
@@ -60,24 +56,6 @@ export const TripCardItem = memo(function TripCardItem({ trip, batchesText, href
           ? <img src={sizedImageUrl(trip.image, IMAGE_WIDTHS.thumb)} alt={trip.title} className="tdp2-more-cv2-img" loading="lazy" />
           : <div className="tdp2-more-cv2-img" style={{ background: "#d6d6d6" }} />
         }
-        <button
-          className={`tdp2-more-cv2-wish${wishlisted ? " tdp2-more-cv2-wish--on" : ""}`}
-          type="button"
-          aria-label={wishlisted ? "Remove from wishlist" : "Add to wishlist"}
-          onClick={e => {
-            e.preventDefault();
-            toggleWishlist({
-              slug: trip.slug,
-              title: trip.title,
-              image: trip.image || `${T}trip-1.jpg`,
-              price: String(trip.startingPrice ?? ""),
-              duration: dur || undefined,
-              route: trip.pickDropPoint,
-            });
-          }}
-        >
-          <HeartIcon filled={wishlisted} />
-        </button>
       </div>
       <div className="tdp2-more-cv2-info">
         <p className="tdp2-more-cv2-title">{trip.title}</p>

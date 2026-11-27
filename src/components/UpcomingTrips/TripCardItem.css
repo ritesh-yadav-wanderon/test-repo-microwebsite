@@ -34,36 +34,6 @@
   height: 100%;
 }
 
-.tdp2-more-cv2-wish {
-  position: absolute;
-  top: 9.5px;
-  right: 9.5px;
-  width: 30px;
-  height: 28px;
-  padding: 8px;
-  border: none;
-  background: rgba(0, 0, 0, 0.12);
-  border-radius: 30px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #fff;
-  cursor: pointer;
-  box-sizing: border-box;
-}
-
-.tdp2-more-cv2-wish svg {
-  display: block;
-  width: 14px;
-  height: 12px;
-}
-
-/* Saved: the solid glyph in plain white, no outline. */
-.tdp2-more-cv2-wish--on {
-  background: rgba(0, 0, 0, 0.4);
-  color: #fff;
-}
-
 .tdp2-more-cv2-info {
   display: flex;
   flex-direction: column;

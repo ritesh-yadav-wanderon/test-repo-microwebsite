@@ -2,8 +2,6 @@ import { memo } from "react";
 import { useAppNav } from "@/hooks/useAppNav";
 import type { Trip } from "@/types";
 import { useCompare } from "@/context/CompareContext";
-import { useWishlist } from "@/context/WishlistContext";
-import HeartIcon from "@/components/ui/HeartIcon";
 import "./TripCard.css";
 import CtaButton from "@/components/ui/CtaButton";
 import { tripHref } from "@/utils/tripUrl";
@@ -58,7 +56,6 @@ export interface TripCardProps {
 function TripCard({ trip, onSeeAllDates, eager, showFeatures = true }: TripCardProps) {
   const nav = useAppNav();
   const { isInCompare, toggle } = useCompare();
-  const { isWishlisted, toggle: toggleWishlist } = useWishlist();
   const {
     title,
     image,
@@ -68,20 +65,6 @@ function TripCard({ trip, onSeeAllDates, eager, showFeatures = true }: TripCardP
     recommended,
     batches = [],
   } = trip;
-
-  const wishlisted = isWishlisted(trip.slug);
-  const toggleWish = () =>
-    toggleWishlist({
-      slug: trip.slug,
-      title,
-      image,
-      price: String(startingPrice ?? ""),
-      duration:
-        duration?.nights && duration?.days
-          ? `${duration.nights}N/${duration.days}D`
-          : STATIC_DURATION,
-      route: trip.pickDropPoint,
-    });
 
   const inCompare = isInCompare(trip.slug);
   const toggleCompare = () =>
@@ -127,15 +110,6 @@ function TripCard({ trip, onSeeAllDates, eager, showFeatures = true }: TripCardP
         <img className="tc-img" src={image} alt={title} loading={eager ? "eager" : "lazy"} />
 
         <div className="tc-media-top">
-          <button
-            className={`tc-wish${wishlisted ? " tc-wish--saved" : ""}`}
-            type="button"
-            aria-label={wishlisted ? "Remove from wishlist" : "Add to wishlist"}
-            aria-pressed={wishlisted}
-            onClick={toggleWish}
-          >
-            <HeartIcon filled={wishlisted} />
-          </button>
           <button
             className="tc-compare"
             type="button"

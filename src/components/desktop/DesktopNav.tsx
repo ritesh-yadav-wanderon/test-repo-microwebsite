@@ -63,7 +63,6 @@ const BURGER_ITEMS = [
   { label: "Community Trips", icon: "menu-community.svg",  to: "/trips" },
   { label: "Bike Trips",      icon: "menu-bike.svg",       to: "/search" },
   { label: "Categories",      icon: "menu-categories.svg", to: "/search" },
-  { label: "Wishlist",        icon: "/figma/desktop-profile/icon-wishlist.svg", to: "/wishlist" },
   { label: "Blogs",           icon: "menu-blogs.svg",      to: "/blog" },
 ];
 
@@ -275,7 +274,7 @@ export default function DesktopNav({ alwaysShowSearch = false, alwaysSolid = fal
             onClick={() => {
               setBurgerOpen(false);
               if (isLoggedIn) logout();
-              else openLoginSheet();
+              else openLoginSheet("/bookings"); // menu logins land on My Bookings
             }}
           >
             <img src={`${BASE}/menu-logout.svg`} width={16} height={16} alt="" aria-hidden />

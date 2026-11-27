@@ -1,0 +1,572 @@
+/* Payments / Pay Pending Dues — Figma 7196:31721 */
+
+.pdu-page {
+  font-family: var(--font);
+  color: #202020;
+  box-sizing: border-box;
+}
+.pdu-page *,
+.pdu-page *::before,
+.pdu-page *::after {
+  box-sizing: border-box;
+}
+.pdu-page p,
+.pdu-page h2 {
+  margin: 0;
+}
+
+/* ── Desktop shell ─────────────────────────────────────────── */
+/* Break out of the 460px mobile app-shell and hide mobile chrome (same
+   pattern as DesktopProfile.css). */
+@media (min-width: 1024px) {
+  .app-shell:has(.pdu-page--desktop) {
+    max-width: none;
+    box-shadow: none;
+    background: #fff;
+  }
+  .app-shell:has(.pdu-page--desktop) .site-header,
+  .app-shell:has(.pdu-page--desktop) .ostn,
+  .app-shell:has(.pdu-page--desktop) .bottom-nav {
+    display: none;
+  }
+}
+.pdu-page--desktop {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  /* left column grey, right column white (Figma 7196:31728 / 10071:42579) */
+  background: linear-gradient(to right, #f5f5f5 50%, #fff 50%);
+}
+.pdu-dheader {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: #fff;
+  border-bottom: 1px solid #f0f0f0;
+}
+.pdu-dheader-inner {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+  max-width: 1280px;
+  height: 70px;
+  margin: 0 auto;
+  padding: 12px 80px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  text-align: left;
+  font-family: var(--font);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  color: #3d3d3d;
+}
+.pdu-dheader-inner img {
+  display: block;
+  flex-shrink: 0;
+}
+.pdu-dbody {
+  flex: 1;
+  display: flex;
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+.pdu-dcol {
+  flex: 1 0 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  padding: 20px 40px 40px;
+}
+.pdu-dcol--left {
+  background: #f5f5f5;
+}
+.pdu-dcol--right {
+  background: #fff;
+}
+.pdu-dcol--right .pdu-pay {
+  width: 100%;
+  max-width: 530px;
+}
+
+/* ── Cards ─────────────────────────────────────────────────── */
+.pdu-card {
+  width: 100%;
+  background: #fff;
+  border-radius: 12px;
+}
+
+/* Trip card (Figma 10915:20766) */
+.pdu-trip {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 20px 16px;
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+}
+.pdu-trip-top {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+.pdu-trip-thumb {
+  flex-shrink: 0;
+  width: 140px;
+  height: 140px;
+  border: 6px solid #fff;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+  overflow: hidden;
+}
+.pdu-trip-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 6px;
+}
+.pdu-trip-info {
+  flex: 1 0 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.pdu-trip-title {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 21px;
+  color: #202020;
+}
+.pdu-trip-dur {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.pdu-trip-label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  line-height: 16px;
+  color: #757575;
+  white-space: nowrap;
+}
+.pdu-trip-label img {
+  display: block;
+  flex-shrink: 0;
+}
+.pdu-trip-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 16px;
+  color: #202020;
+}
+.pdu-trip-places {
+  display: flex;
+  align-items: center;
+}
+.pdu-trip-place {
+  flex: 1 0 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.pdu-trip-place--end {
+  align-items: flex-end;
+  text-align: right;
+}
+.pdu-trip-val {
+  font-size: 12px;
+  line-height: 16px;
+  color: #202020;
+}
+.pdu-cities {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: #f2f2f2;
+}
+.pdu-city {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  line-height: 16.5px;
+  color: #002a33;
+  white-space: nowrap;
+}
+.pdu-city img {
+  display: block;
+}
+
+/* Pills (Figma 10915:21039 / 10110:45047) */
+.pdu-pill {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 6px 12px 6px 10px;
+  border-radius: 30px;
+  background: #e4f1e0;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 15.6px;
+  color: #435c3d;
+  white-space: nowrap;
+}
+.pdu-pill img {
+  display: block;
+}
+
+/* Bill lines */
+.pdu-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0.035px;
+  color: #575757;
+}
+.pdu-line > span:last-child {
+  white-space: nowrap;
+}
+.pdu-line--strong {
+  font-weight: 500;
+  line-height: 21px;
+  letter-spacing: 0;
+  color: #3d3d3d;
+}
+.pdu-dash {
+  display: block;
+  width: 100%;
+  height: 1px;
+}
+
+/* Order summary (Figma 10915:21037) */
+.pdu-order {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 12px;
+  box-shadow: 0 4px 23.15px rgba(0, 0, 0, 0.07);
+}
+.pdu-order-body {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.pdu-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.pdu-lines .pdu-line {
+  height: 16px;
+}
+.pdu-order-totals {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: -4px;
+}
+
+/* ── Payment panel (Figma 10071:42580) ─────────────────────── */
+.pdu-pay {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.pdu-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 12px;
+  border-radius: 16px;
+  box-shadow: 0 1px 3px rgba(14, 14, 14, 0.06);
+}
+.pdu-sum-block {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.pdu-sum-trip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  letter-spacing: 0.035px;
+  color: #3d3d3d;
+}
+.pdu-sum-trip-name {
+  max-width: 370px;
+}
+.pdu-sum-trip > span:last-child {
+  white-space: nowrap;
+}
+.pdu-topay {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #333;
+}
+.pdu-topay-label {
+  flex: 1;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  letter-spacing: 0.04px;
+}
+.pdu-topay-val {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  white-space: nowrap;
+}
+.pdu-topay-amt {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  letter-spacing: 0.04px;
+}
+.pdu-topay-fee {
+  font-size: 12px;
+  line-height: 16px;
+  color: #818181;
+}
+
+/* Use Wallet (Figma 9419:21574) */
+.pdu-wallet {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 65px;
+  padding: 12px;
+  border: 1px solid #f2f2f2;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 4px 17.2px rgba(14, 14, 14, 0.02);
+  cursor: pointer;
+  font-family: var(--font);
+  text-align: left;
+}
+.pdu-wallet-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.pdu-wallet-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 21px;
+  color: #3d3d3d;
+}
+.pdu-wallet-icon {
+  position: relative;
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  overflow: hidden;
+}
+/* Figma crops the wallet artwork inside its 20px frame (11835:16310). */
+.pdu-wallet-icon img {
+  position: absolute;
+  left: -30.91%;
+  top: -11.2%;
+  width: 160%;
+  height: 122.4%;
+  max-width: none;
+}
+.pdu-wallet-bal {
+  font-size: 12px;
+  line-height: 16px;
+  color: #575757;
+}
+.pdu-check {
+  position: relative;
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+}
+.pdu-check img {
+  display: block;
+}
+/* The checked glyph draws an 18px box inside a 24px frame — scale so the box
+   matches the 20px unchecked box. */
+.pdu-check-on {
+  position: absolute;
+  width: 26.67px;
+  height: 26.67px;
+  left: -3.33px;
+  top: -3.33px;
+}
+
+/* Amount field (Figma 10071:42632) */
+.pdu-amount-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.pdu-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 56px;
+  padding: 4px 12px 0;
+  border: 1px solid #3ca124;
+  border-radius: 8px;
+  background: #fff;
+}
+.pdu-field--error {
+  border-color: #900;
+}
+.pdu-field-label {
+  position: absolute;
+  left: 12px;
+  top: -10px;
+  padding: 2px 4px;
+  background: #fff;
+  font-size: 12px;
+  line-height: 16px;
+  color: #ababab;
+}
+.pdu-field-rupee {
+  font-size: 16px;
+  line-height: 24px;
+  color: #3d3d3d;
+}
+.pdu-field-input {
+  flex: 1;
+  min-width: 0;
+  height: 24px;
+  padding: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 24px;
+  color: #3d3d3d;
+}
+.pdu-field-edit {
+  display: flex;
+  flex-shrink: 0;
+  margin-left: 8px;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+.pdu-field-edit img {
+  display: block;
+}
+.pdu-hint {
+  font-size: 10px;
+  line-height: 14px;
+  color: #900;
+}
+.pdu-paynow {
+  height: 48px;
+  width: 100%;
+  padding: 4px 30px;
+  border: none;
+  border-radius: 30px;
+  background-image: linear-gradient(10.42deg, #0093b0 16.5%, #667eff 83.5%);
+  box-shadow: inset 0 0 1.713px rgba(0, 0, 0, 0.25), 0 0.571px 0.714px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+  font-family: var(--font);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 21px;
+  color: #fff;
+}
+.pdu-paynow:active {
+  opacity: 0.9;
+}
+.pdu-confirm {
+  padding: 12px;
+  border-radius: 8px;
+  background: #e4f1e0;
+  font-size: 13px;
+  line-height: 18px;
+  color: #2f5a25;
+}
+
+/* ── Mobile ────────────────────────────────────────────────── */
+.pdu-page--mobile {
+  min-height: 100dvh;
+  max-width: var(--app-width);
+  margin: 0 auto;
+  background: #f5f5f5;
+}
+.pdu-mheader {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 64px;
+  padding: 20px 16px;
+  background: #fff;
+  border-bottom: 1px solid #e5e5e5;
+}
+.pdu-mheader-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+.pdu-mheader-left img {
+  display: block;
+  flex-shrink: 0;
+}
+.pdu-mheader-title {
+  font-family: var(--font);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 24px;
+  letter-spacing: 0.08px;
+  color: #202020;
+  white-space: nowrap;
+}
+.pdu-mbody {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px 16px 32px;
+}
+.pdu-page--mobile .pdu-trip-thumb {
+  width: 96px;
+  height: 96px;
+}
+.pdu-page--mobile .pdu-sum-trip-name {
+  max-width: none;
+}

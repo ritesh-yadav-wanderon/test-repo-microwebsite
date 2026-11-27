@@ -52,9 +52,15 @@ interface Props {
   onCategoryChange: (idx: number) => void;
   /** Hide the category tab bar (private-trip mode). */
   hideCategories?: boolean;
+  /** Private-trip mode: only these destinations are shown (null = all). */
+  onlyDestinations?: string[] | null;
 }
 
-export default function DestinationStrip({ activeCategory, onCategoryChange, hideCategories = false }: Props) {
+export default function DestinationStrip({ activeCategory, onCategoryChange, hideCategories = false, onlyDestinations }: Props) {
+  const pick = (list: MonumentDestination[]) =>
+    onlyDestinations ? list.filter((d) => onlyDestinations.includes(d.name)) : list;
+  const domestic = pick(DOMESTIC);
+  const international = pick(INTERNATIONAL);
   const nav = useAppNav();
   const sentinelRef = useRef<HTMLDivElement>(null);
   const navRef = useRef<HTMLElement>(null);
@@ -138,6 +144,7 @@ export default function DestinationStrip({ activeCategory, onCategoryChange, hid
       )}
 
       {/* Domestic */}
+      {domestic.length > 0 && (
       <div className="dest-block">
         <button className="dest-block-header" type="button" onClick={() => openDestSheet("india")}>
           <span className="dest-block-title">Domestic Destinations</span>
@@ -146,11 +153,13 @@ export default function DestinationStrip({ activeCategory, onCategoryChange, hid
           </div>
         </button>
         <div className="dest-grid">
-          {DOMESTIC.map((d) => <DestItem key={d.name} dest={d} />)}
+          {domestic.map((d) => <DestItem key={d.name} dest={d} />)}
         </div>
       </div>
+      )}
 
       {/* International */}
+      {international.length > 0 && (
       <div className="dest-block">
         <button className="dest-block-header" type="button" onClick={() => openDestSheet("europe")}>
           <span className="dest-block-title">International Destinations</span>
@@ -159,9 +168,10 @@ export default function DestinationStrip({ activeCategory, onCategoryChange, hid
           </div>
         </button>
         <div className="dest-grid">
-          {INTERNATIONAL.map((d) => <DestItem key={d.name} dest={d} />)}
+          {international.map((d) => <DestItem key={d.name} dest={d} />)}
         </div>
       </div>
+      )}
 
     </div>
 
@@ -171,6 +181,7 @@ export default function DestinationStrip({ activeCategory, onCategoryChange, hid
       isOpen={destSheetOpen}
       onClose={() => setDestSheetOpen(false)}
       initialRegion={destSheetRegion}
+      scope={destSheetRegion === "india" ? "domestic" : "international"}
       onSelect={(dest) => nav.push(`/search?destination=${dest.slug}`)}
     />
     </>

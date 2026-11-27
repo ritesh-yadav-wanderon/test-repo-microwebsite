@@ -21,11 +21,12 @@ export interface TiFitRowProps {
 
 /** "Who is this trip for" footprint rating row. */
 export default function TiFitRow({ label, rating }: TiFitRowProps) {
-  const icon = FIT_ICONS[fitKey(label)];
+  // Labels without their own icon fall back to the culture icon.
+  const icon = FIT_ICONS[fitKey(label)] ?? FIT_ICONS.cityculture;
   return (
     <div className="tdp2-ti-fit-row">
       <div className="tdp2-ti-fit-label">
-        {icon && <img src={icon} alt="" className="tdp2-ti-fit-icon" aria-hidden loading="lazy" />}
+        <img src={icon} alt="" className="tdp2-ti-fit-icon" aria-hidden loading="lazy" />
         <span className="tdp2-ti-fit-text">{label}</span>
       </div>
       <div className="tdp2-ti-fit-prints">

@@ -1,0 +1,319 @@
+/* Referral page — Figma 6964:32065 (panel 6964:32166) */
+
+.rfr-panel {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  font-family: var(--font);
+}
+
+.rfr-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.rfr-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 24px;
+  letter-spacing: 0.1px;
+  color: #202020;
+}
+.rfr-subtitle {
+  margin: 0;
+  font-size: 14px;
+  line-height: 24px;
+  letter-spacing: 0.07px;
+  color: #757575;
+}
+
+.rfr-card {
+  background: #fff;
+  border: 1px solid #f5f5f5;
+  border-radius: 8px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+  box-sizing: border-box;
+}
+
+/* ── Stat cards (6964:32175) ── */
+.rfr-stats {
+  display: flex;
+  gap: 18px;
+}
+.rfr-stat {
+  flex: 1 0 0;
+  min-width: 0;
+  height: 91px;
+  padding: 12px;
+  display: flex;
+  align-items: center;
+}
+.rfr-stat-img {
+  flex-shrink: 0;
+  width: 71px;
+  height: 71px;
+  object-fit: cover;
+  display: block;
+}
+.rfr-stat-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  text-transform: uppercase;
+}
+.rfr-stat-label {
+  height: 15px;
+  display: flex;
+  align-items: center;
+  font-size: 12px;
+  line-height: 24px;
+  letter-spacing: 0.42px;
+  color: #757575;
+}
+.rfr-stat-value {
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 24px;
+  letter-spacing: 0.63px;
+  color: #3d3d3d;
+}
+.rfr-stat--rewards {
+  padding: 12px 22px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 7px;
+}
+.rfr-stat-note {
+  height: 15px;
+  display: flex;
+  align-items: center;
+  font-size: 12px;
+  line-height: 24px;
+  letter-spacing: 0.42px;
+  color: #757575;
+}
+
+/* ── Share link card (6964:32320) ── */
+.rfr-share {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.rfr-share-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.rfr-share-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 21px;
+  text-transform: capitalize;
+  color: #3d3d3d;
+}
+.rfr-share-desc {
+  margin: 0;
+  font-size: 14px;
+  line-height: 21px;
+  color: #3d3d3d;
+}
+.rfr-share-row {
+  display: flex;
+  gap: 16px;
+}
+.rfr-link {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: #f9fafa;
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 21px;
+  color: #3d3d3d;
+  box-sizing: border-box;
+  outline: none;
+}
+.rfr-link:focus {
+  border-color: #015f74;
+}
+.rfr-copy {
+  flex-shrink: 0;
+  width: 133px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: none;
+  border-radius: 8px;
+  background: #121212;
+  color: #fff;
+  font-family: var(--font);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 21px;
+  cursor: pointer;
+}
+.rfr-copy img {
+  display: block;
+}
+.rfr-copy:hover {
+  background: #2a2a2a;
+}
+
+/* ── Referral Rewards list (9070:24415) ── */
+.rfr-rewards {
+  border-radius: 12px;
+  padding: 18px 0;
+}
+.rfr-rewards-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 20px 20px;
+  border-bottom: 1px solid #e6e6e6;
+}
+.rfr-rewards-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  color: #3d3d3d;
+}
+.rfr-rewards-note {
+  font-size: 14px;
+  line-height: 21px;
+  letter-spacing: 0.49px;
+  color: #757575;
+  white-space: nowrap;
+}
+.rfr-rewards-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.rfr-reward {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 20px 20px 16px;
+  border-bottom: 1px solid #e6e6e6;
+}
+.rfr-reward:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+.rfr-reward-left {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.rfr-reward-avatar {
+  flex-shrink: 0;
+  width: 29px;
+  height: 29px;
+  border-radius: 50%;
+  background: #f8f8f8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.rfr-reward-avatar img {
+  display: block;
+}
+.rfr-reward-detail {
+  font-size: 14px;
+  line-height: 24px;
+  color: #757575;
+}
+.rfr-reward-amt {
+  flex-shrink: 0;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  color: #316868;
+  white-space: nowrap;
+}
+
+/* ── Mobile standalone (<1024px) ── */
+.rfr-m {
+  min-height: 100dvh;
+  max-width: var(--app-width);
+  margin: 0 auto;
+  background: #f5f5f5;
+  font-family: var(--font);
+}
+.rfr-m-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  padding: 20px 16px;
+  box-sizing: border-box;
+  background: #fff;
+  border-bottom: 1px solid #e5e5e5;
+}
+.rfr-m-back {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+.rfr-m-back img {
+  display: block;
+  flex-shrink: 0;
+}
+.rfr-m-title {
+  font-size: 16px;
+  line-height: 24px;
+  letter-spacing: 0.08px;
+  color: #202020;
+}
+.rfr-m .rfr-panel {
+  padding: 16px 16px 40px;
+}
+.rfr-m .rfr-stats {
+  gap: 12px;
+}
+.rfr-m .rfr-stat {
+  padding: 12px 8px;
+}
+.rfr-m .rfr-stat-img {
+  width: 52px;
+  height: 52px;
+}
+.rfr-m .rfr-stat-label {
+  height: auto;
+  font-size: 11px;
+  line-height: 15px;
+  letter-spacing: 0.2px;
+}
+.rfr-m .rfr-stat--rewards {
+  padding: 12px 16px;
+}
+.rfr-m .rfr-copy {
+  width: 104px;
+}
+.rfr-m .rfr-reward-detail {
+  font-size: 12px;
+  line-height: 18px;
+}

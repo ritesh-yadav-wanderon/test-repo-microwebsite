@@ -1,4 +1,5 @@
 import { getProductListServer } from "../../_lib/productListServer";
+import { getIsPrivateMode } from "../../_lib/tripMode";
 import DestinationPageClient from "./DestinationPageClient";
 
 // Live per-destination trip data — must not be statically prerendered.
@@ -10,7 +11,10 @@ export default async function DestinationPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const { items } = await getProductListServer({ destination: slug });
+  // Private-trip mode lists only that destination's private trips (the home
+  // page only links destinations that have some).
+  const isPrivate = await getIsPrivateMode();
+  const { items } = await getProductListServer({ destination: slug, tripType: isPrivate ? "private" : undefined });
 
   return <DestinationPageClient slug={slug} destTrips={items} />;
 }

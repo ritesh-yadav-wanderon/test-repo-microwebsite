@@ -1,0 +1,28 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="448.126" height="227.393" viewBox="0 0 448.126 227.393" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="Subtract" filter="url(#filter0_d_0_26)">
+<use xlink:href="#stroke0_0_26" fill="white"/>
+<use xlink:href="#stroke0_0_26" fill="url(#paint0_linear_0_26)"/>
+<mask id="stroke1_0_26" fill="white">
+<use xlink:href="#stroke0_0_26"/>
+</mask>
+<path d="M421.565 10.4658C429.403 10.4658 435.757 16.1962 435.757 23.2651V99.3729C435.757 101.475 434.048 103.149 431.958 103.377C426.583 103.965 421.565 105.96 421.565 110.727C421.565 115.494 426.583 117.489 431.958 118.077C434.048 118.305 435.757 119.979 435.757 122.081V200.322C435.757 207.391 429.403 213.121 421.565 213.121H26.5604C18.7225 213.121 12.3687 207.391 12.3687 200.322L12.3687 122.081C12.3687 119.979 14.0781 118.305 16.1675 118.077C21.5432 117.489 26.5604 115.494 26.5604 110.727C26.5604 105.96 21.5432 103.965 16.1675 103.377C14.0781 103.149 12.3687 101.475 12.3687 99.3729L12.3687 23.2651C12.3687 16.1962 18.7225 10.4658 26.5604 10.4658H421.565Z" stroke-width="1.90287" stroke="#A2D9E3" mask="url(#stroke1_0_26)"/>
+</g>
+<defs>
+<filter id="filter0_d_0_26" x="2.38419e-07" y="7.15256e-07" width="448.126" height="227.393" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feMorphology radius="0.951435" operator="dilate" in="SourceAlpha" result="effect1_dropShadow_0_26"/>
+<feOffset dy="1.90287"/>
+<feGaussianBlur stdDeviation="5.70861"/>
+<feComposite in2="hardAlpha" operator="out"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.08 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_26"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_0_26" result="shape"/>
+</filter>
+<linearGradient id="paint0_linear_0_26" x1="50.6227" y1="10.4658" x2="365.914" y2="254.016" gradientUnits="userSpaceOnUse">
+<stop stop-color="#CEF7FF"/>
+<stop offset="1" stop-color="#F8F6E6" stop-opacity="0.95"/>
+</linearGradient>
+<path id="stroke0_0_26" d="M421.565 10.4658C429.403 10.4658 435.757 16.1962 435.757 23.2651V99.3729C435.757 101.475 434.048 103.149 431.958 103.377C426.583 103.965 421.565 105.96 421.565 110.727C421.565 115.494 426.583 117.489 431.958 118.077C434.048 118.305 435.757 119.979 435.757 122.081V200.322C435.757 207.391 429.403 213.121 421.565 213.121H26.5604C18.7225 213.121 12.3687 207.391 12.3687 200.322L12.3687 122.081C12.3687 119.979 14.0781 118.305 16.1675 118.077C21.5432 117.489 26.5604 115.494 26.5604 110.727C26.5604 105.96 21.5432 103.965 16.1675 103.377C14.0781 103.149 12.3687 101.475 12.3687 99.3729L12.3687 23.2651C12.3687 16.1962 18.7225 10.4658 26.5604 10.4658H421.565Z"/>
+</defs>
+</svg>

@@ -49,32 +49,6 @@
   height: 32px;
 }
 
-.tc-wish {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border: none;
-  border-radius: 30px;
-  background: rgba(0, 0, 0, 0.4);
-  color: #fff;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition: color 0.15s ease;
-}
-.tc-wish svg {
-  display: block;
-  width: 14px;
-  height: 12px;
-}
-/* Saved: the solid glyph in plain white, no outline. */
-.tc-wish--saved {
-  color: #fff;
-}
-
 .tc-compare {
   display: inline-flex;
   align-items: center;

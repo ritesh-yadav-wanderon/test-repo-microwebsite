@@ -1,29 +1,62 @@
-/* Desktop "My Bookings" — profile shell + bookings panel (Figma 3996:12266).
+/* Desktop "My Bookings" — Trips panel (Figma 7334:26994).
    The page shell (header, rail, footer, app-shell breakout) comes from
    DesktopProfile.css via the shared .dpr classes. */
 
-/* ── Right panel ────────────────────────────────────────────────────── */
 .dmbl-panel {
   flex: 1;
   min-width: 0;
+  width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 30px;
+  gap: 20px;
 }
 
-/* ── Tabs ───────────────────────────────────────────────────────────── */
-.dmbl-tabs {
+/* ── Title + category tabs ──────────────────────────────────────────── */
+.dmbl-top {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dmbl-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dmbl-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 24px;
+  letter-spacing: 0.1px;
+  color: #202020;
+}
+
+.dmbl-subtitle {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 24px;
+  letter-spacing: 0.07px;
+  color: #757575;
+}
+
+.dmbl-cats {
   display: flex;
   width: 100%;
-  border-bottom: 1px solid rgba(117, 117, 117, 0.3);
+  border-bottom: 1px solid #d9d9d9;
+  border-radius: 12px 12px 0 0;
+  box-shadow: 0 6px 20px 0 rgba(0, 0, 0, 0.04);
+  overflow: hidden;
 }
 
-.dmbl-tab {
+.dmbl-cat {
   flex: 1;
   min-width: 0;
   height: 40px;
   padding: 10px 0;
   border: none;
+  border-bottom: 2px solid transparent;
   background: none;
   cursor: pointer;
   font-family: var(--font);
@@ -31,84 +64,103 @@
   font-weight: 400;
   line-height: 19.6px;
   color: #4e4e4e;
+  white-space: nowrap;
 }
 
-.dmbl-tab--active {
-  font-weight: 600;
+.dmbl-cat--active {
+  font-weight: 500;
   line-height: 18.2px;
   color: #015f74;
-  box-shadow: inset 0 -2px 0 #015f74;
+  border-bottom-color: #015f74;
+}
+
+/* ── Status chips (Figma 7334:27000) ────────────────────────────────── */
+.dmbl-chips {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.dmbl-chip {
+  height: 28px;
+  padding: 2px 18px;
+  border: 1px solid #757575;
+  border-radius: 8px;
+  background: none;
+  cursor: pointer;
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 15.6px;
+  color: #757575;
+  white-space: nowrap;
+}
+
+.dmbl-chip--active {
+  border-color: #017f98;
+  background: #017f98;
+  font-weight: 500;
+  color: #fbfbfb;
 }
 
 /* ── Cards grid ─────────────────────────────────────────────────────── */
 .dmbl-grid {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 410px));
   gap: 20px;
-  justify-content: center;
-  align-items: stretch;
   width: 100%;
 }
 
-/* Shadow lives on the wrapper so it follows the ticket-notch mask below. */
-.dmbl-card-wrap {
-  display: flex;
-  filter: drop-shadow(0 0 10px rgba(0, 0, 0, 0.08));
-}
-
 .dmbl-card {
-  /* Side notches align with the divider under the trip title:
-     12 pad + 16 head + 8 gap + 1 rule + 8 gap + 40 trip + 8 gap */
-  --notch-y: 93px;
-  width: 358px;
-  padding: 12px 16px;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
   gap: 8px;
-  border: none;
+  padding: 16px;
   border-radius: 12px;
   background: #fff;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.08));
   cursor: pointer;
   text-align: left;
   font-family: var(--font);
-  -webkit-mask:
-    radial-gradient(circle at 0 var(--notch-y), transparent 8px, #000 8.5px) 0 0 / 51% 100% no-repeat,
-    radial-gradient(circle at 100% var(--notch-y), transparent 8px, #000 8.5px) 100% 0 / 51% 100% no-repeat;
-  mask:
-    radial-gradient(circle at 0 var(--notch-y), transparent 8px, #000 8.5px) 0 0 / 51% 100% no-repeat,
-    radial-gradient(circle at 100% var(--notch-y), transparent 8px, #000 8.5px) 100% 0 / 51% 100% no-repeat;
+}
+
+.dmbl-card--done {
+  background: #e0e0e0;
+}
+
+.dmbl-card:focus-visible {
+  outline: 2px solid #015f74;
+  outline-offset: 2px;
 }
 
 .dmbl-card-head {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 10px;
-  width: 100%;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 16px;
   color: #202020;
+  white-space: nowrap;
 }
 
 .dmbl-card-rule {
+  display: block;
   width: 100%;
   height: 1px;
-  background: #f0f0f0;
 }
 
 .dmbl-card-trip {
   display: flex;
   align-items: center;
   gap: 8px;
-  width: 100%;
 }
 
 .dmbl-card-thumb {
-  width: 40px;
-  height: 40px;
-  border-radius: 6px;
+  width: 60px;
+  height: 60px;
+  border-radius: 12px;
   object-fit: cover;
   flex-shrink: 0;
 }
@@ -116,8 +168,9 @@
 .dmbl-card-title {
   flex: 1;
   min-width: 0;
-  font-size: 10px;
-  font-weight: 600;
+  max-width: 278px;
+  font-size: 12px;
+  font-weight: 500;
   line-height: 14px;
   color: #4e4e4e;
 }
@@ -127,12 +180,12 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  width: 100%;
   margin-top: 4px;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 400;
   line-height: 14px;
   color: #4e4e4e;
+  white-space: nowrap;
 }
 
 .dmbl-card-duration {
@@ -146,14 +199,14 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  width: 100%;
   margin-top: 4px;
 }
 
 .dmbl-card-place {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  min-width: 0;
 }
 
 .dmbl-card-place--right {
@@ -164,62 +217,74 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 400;
   line-height: 14px;
   color: #757575;
 }
 
 .dmbl-card-place-name {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 400;
   line-height: 14px;
   color: #4e4e4e;
 }
 
-.dmbl-status {
+/* ── Card footer: status + invoice ──────────────────────────────────── */
+.dmbl-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
   margin-top: 4px;
+}
+
+.dmbl-status {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
   padding: 4px 10px;
   border-radius: 30px;
   background: #ffebed;
-  font-size: 10px;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 500;
   color: #520008;
+  white-space: nowrap;
 }
 
-.dmbl-info-tag {
+.dmbl-status--cancel {
+  border-radius: 6px;
+}
+
+.dmbl-status--done {
+  height: 27px;
+  padding: 6px 12px 6px 10px;
+  background: #c7c7c7;
+  line-height: 21px;
+  color: #121212;
+}
+
+.dmbl-invoice {
   display: flex;
   align-items: center;
   gap: 8px;
-  width: 100%;
-  padding: 6px 8px;
-  border-radius: 8px;
-  background: #fff9e7;
-}
-
-.dmbl-info-tag img {
-  flex-shrink: 0;
-}
-
-.dmbl-info-tag p {
-  flex: 1;
-  min-width: 0;
-  font-size: 12px;
+  height: 38px;
+  padding: 0 12px;
+  border: none;
+  border-bottom: 1px solid #000;
+  background: none;
+  cursor: pointer;
+  font-family: var(--font);
+  font-size: 14px;
   font-weight: 400;
-  line-height: 16px;
-  letter-spacing: 0.048px;
-  color: #a27e17;
+  line-height: 24px;
+  color: #3d3d3d;
+  white-space: nowrap;
 }
 
-.dmbl-cancel-note {
-  width: 100%;
-  padding: 6px 8px;
-  border-radius: 6px;
-  background: #f4f1f2;
-  font-size: 12px;
-  font-weight: 400;
-  line-height: 16px;
-  color: #4e4e4e;
+.dmbl-invoice:disabled {
+  opacity: 0.3;
+  cursor: default;
 }
 
 .dmbl-empty {
@@ -244,4 +309,246 @@
   font-size: 12px;
   font-weight: 600;
   color: #4e4e4e;
+}
+
+/* ── Visa / Flights tabs (Figma 7349:19811, 7349:20359) ─────────────── */
+.dmbl-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+}
+
+.dmbl-visa,
+.dmbl-flight {
+  cursor: pointer;
+  text-align: left;
+  font-family: var(--font);
+  border-radius: 12px;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.06));
+}
+
+.dmbl-visa:focus-visible,
+.dmbl-flight:focus-visible {
+  outline: 2px solid #015f74;
+  outline-offset: 2px;
+}
+
+.dmbl-rc-foot {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.dmbl-paid {
+  display: inline-flex;
+  align-items: center;
+  height: 27px;
+  padding: 6px 12px 6px 10px;
+  border-radius: 30px;
+  background: #e4f1e0;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 21px;
+  color: #435c3d;
+  white-space: nowrap;
+}
+
+/* Visa card */
+.dmbl-visa {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 154px;
+  padding: 16px 26px;
+  border: 1px solid #f5f5f5;
+  background: #fbfbfb;
+}
+
+.dmbl-visa-top {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dmbl-visa-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  color: #3d3d3d;
+}
+
+.dmbl-visa-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+  color: #757575;
+  white-space: nowrap;
+}
+
+.dmbl-visa-meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.dmbl-visa-decision {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 16px;
+  color: #3d3d3d;
+}
+
+/* Flight card */
+.dmbl-flight {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 12px 20px;
+  background: #fff;
+}
+
+.dmbl-flight-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  color: #202020;
+  white-space: nowrap;
+}
+
+.dmbl-flight-head-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dmbl-flight-route {
+  display: inline-flex;
+  align-items: center;
+  font-size: 14px;
+  color: #3c3c3c;
+}
+
+.dmbl-flight-plane {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+}
+
+.dmbl-flight-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0 80px;
+}
+
+.dmbl-flight-codes {
+  display: flex;
+  align-items: center;
+}
+
+.dmbl-flight-end {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.dmbl-flight-code {
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 36px;
+  color: #3d3d3d;
+}
+
+.dmbl-flight-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 60px;
+  background: #eaeaea;
+}
+
+.dmbl-flight-line {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+}
+
+.dmbl-flight-line > img {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  width: 100%;
+  height: 1px;
+}
+
+.dmbl-flight-pill,
+.dmbl-flight-airport > span:first-child {
+  text-transform: capitalize;
+}
+
+.dmbl-flight-pill {
+  position: relative;
+  padding: 6px 16px;
+  border-radius: 46px;
+  background: #eaeaea;
+  font-size: 14px;
+  color: #3c3c3c;
+  white-space: nowrap;
+}
+
+.dmbl-flight-airports {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.dmbl-flight-airport {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 210px;
+  padding: 6px 0;
+  font-size: 14px;
+  color: #3c3c3c;
+}
+
+.dmbl-flight-airport--right {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.dmbl-flight-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: #fff9e7;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.048px;
+  color: #a27e17;
 }

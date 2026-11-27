@@ -229,6 +229,29 @@
 .mprf-edit-btn img { display: block; }
 
 /* ── Fields list ── */
+/* WhatsApp + alternate number share one row */
+.mprf-phones {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+/* Two numbers only fit side by side on wider screens (each needs its
+   country-code pill); phones keep them stacked. */
+@media (min-width: 760px) {
+  .mprf-phones {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+}
+
+/* First / middle / last name share one row */
+.mprf-name-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
 .mprf-fields {
   display: flex;
   flex-direction: column;
@@ -308,11 +331,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.mprf-input--medium {
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0;
-}
 .mprf-placeholder {
   font-size: 10px;
   color: #ababab;
@@ -364,50 +382,12 @@
   flex-shrink: 0;
 }
 
-/* ── Address wrapper ── */
-.mprf-addr-wrap {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  width: 100%;
-  flex-shrink: 0;
-}
-.mprf-addr-wrap .mprf-field-inner {
-  position: relative;
-  inset: auto;
-  height: 48px;
-}
-.mprf-addr-note {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.mprf-addr-note img { flex-shrink: 0; display: block; }
-.mprf-addr-note-text {
-  font-family: var(--font);
-  font-size: 10px;
-  font-weight: 400;
-  color: #757575;
-  margin: 0;
-  line-height: 12px;
-  flex: 1;
-}
-
 /* Address line 2 standalone */
 .mprf-fields > .mprf-field-inner {
   position: relative;
   inset: auto;
   height: 48px;
   width: 100%;
-  flex-shrink: 0;
-}
-
-/* ── Side-by-side row ── */
-.mprf-row {
-  display: flex;
-  gap: 16px;
-  width: 100%;
-  height: 48px;
   flex-shrink: 0;
 }
 

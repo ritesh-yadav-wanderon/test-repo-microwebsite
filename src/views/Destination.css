@@ -703,11 +703,15 @@
 .dp-trip-strip .up-header-row {
   padding: 0;
 }
+/* The scroller bleeds out of the wrapper's 16px margin to the screen edges
+   and puts it back as its own padding, so cards rest 16px in at either end
+   but scroll edge-to-edge instead of being clipped at the margin. */
 .dp-trip-strip .up-cards {
   gap: 16px;
-  padding-left: 0;
-  padding-right: 0;
-  scroll-padding-left: 0;
+  margin: 0 -16px;
+  padding-left: 16px;
+  padding-right: 16px;
+  scroll-padding-left: 16px;
 }
 
 /* Title row + Filters/"Show Highlights" row, 10px apart. */
