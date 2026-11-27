@@ -1,36 +1,160 @@
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState, type ReactNode } from "react";
 import { useAppNav } from "@/hooks/useAppNav";
 import { useBookingDraftData, draftToBookingView } from "@/hooks/useBookingDraftData";
 import EndMark from "@/components/ui/EndMark";
-import CoTravellerSheet, {
-  type CoTravellerData,
-} from "@/components/CoTravellerSheet";
-import CancelBookingSheet from "@/components/CancelBookingSheet";
-import PaymentSheet from "@/components/PaymentSheet";
-import DesktopMyBooking from "@/components/desktop/DesktopMyBooking";
-import { useIsDesktop } from "@/hooks/useIsDesktop";
-import { useCoTravellers } from "@/hooks/useCoTravellers";
-import { useBooking } from "@/context/BookingContext";
-import { BILL_ITEMS, TOTAL_TRIP_COST, updateBookingDraft, type BookingDraft } from "@/repositories";
-import { scrollAppToTop } from "@/utils/scroll";
-import "./MyBooking.css";
 import CtaButton from "@/components/ui/CtaButton";
+import MobileAccountHeader from "@/components/MobileAccountHeader";
+import CancelBookingSheet from "@/components/CancelBookingSheet";
+import CoTravellerModal, {
+  EMPTY_TRAVELLER,
+  type TravellerDetails,
+} from "@/components/CoTravellerModal/CoTravellerModal";
+import DesktopMyBooking from "@/components/desktop/DesktopMyBooking";
+import DesktopBookingTravellers, {
+  type BookingService,
+} from "@/components/desktop/DesktopBookingTravellers";
+import { useIsDesktop } from "@/hooks/useIsDesktop";
+import { useBookingTravellers, toCoTravellerData } from "@/hooks/useBookingTravellers";
+import { useBooking } from "@/context/BookingContext";
+import {
+  getBookingKind,
+  getFlightBookings,
+  getVisaBookings,
+  type BookingDraft,
+  type BookingKind,
+  type FlightBooking,
+  type VisaBooking,
+} from "@/repositories";
+import { FlightLeg } from "./MyBookings";
+import "./MyBookings.css";
+import "./MyBooking.css";
 
-const A = "/figma/booking/";
-const M = "/figma/my-booking/";
-const PROF = "/figma/my-profile/";
-const ITIN = "/figma/itin-section/";
-const CT = "/figma/co-travellers/";
-const PAY = "/figma/payments/";
-const TRIP_THUMB = "/figma/trip-hero/hero-bg.png";
+const MB = "/figma/m-bookings/";
+const DBD = "/figma/desktop-booking-detail/";
+const ICON = {
+  banner: "/figma/my-booking/trip-thumb.png",
+  location: "/figma/desktop-pdp/icon-location.svg",
+  dashLine: `${MB}dash-line.svg`,
+  cityDot: "/figma/pay-dues/dot.svg",
+  edit: "/figma/account/icon-edit.svg",
+  bag: `${DBD}icon-bag-inactive.svg`,
+  calendar: "/figma/payments/icon-calendar.svg",
+  plane: `${DBD}icon-travel.svg`,
+  dot: `${DBD}dot-4.svg`,
+  flightRule: `${MB}flight-rule.svg`,
+  info: "/figma/booking-travellers/icon-info.svg",
+  peopleAdd: `${DBD}icon-people-add.svg`,
+  receipt: `${MB}icon-receipt.svg`,
+  vrule: `${MB}vrule.svg`,
+  payRule: `${MB}pay-rule.svg`,
+  bank: `${DBD}icon-bank.svg`,
+  txnDrop: `${DBD}icon-txn-drop.svg`,
+  contactRule: `${MB}contact-rule.svg`,
+  call: `${DBD}icon-call.svg`,
+  whatsapp: `${DBD}icon-whatsapp.svg`,
+};
 
-/** Recorded transactions for this booking. */
-const TRANSACTIONS: { ref: string; amount: string; date: string }[] = [
-  { ref: "50100200913470", amount: "\u20B9 4,00,000", date: "1 APR 2025" },
-  { ref: "50100200913470", amount: "\u20B9 4,00,000", date: "1 APR 2025" },
+/* ── Booking-detail config (copied from DesktopMyBooking so both layouts
+      allocate travellers against the same services) ─────────────────────── */
+
+const CITIES = ["3N Paris", "3N Amsterdam", "2N Berlin", "2N Prague"];
+
+/** Room allocations for a group trip (Figma 11988:35267). */
+const TRIP_SERVICES: BookingService[] = [
+  { id: "private-double", label: "Private Room (Double Sharing)", tone: "peach", slots: 2 },
+  { id: "triple-female", label: "Sharing — Triple (Female)", tone: "lavender", slots: 1 },
+  { id: "double-male", label: "Sharing — Double (Male)", tone: "aqua", slots: 2 },
+];
+const TRANSPORT_OPTIONS = ["Seat in coach", "Private cab", "Self arranged"];
+const FLIGHT_OPTIONS = ["Flight from Delhi to Paris", "Flight from Mumbai to Paris", "Not required"];
+
+/** Visa bookings don't carry a traveller count in the shared fixture. */
+const VISA_TRAVELLERS = 4;
+
+interface BillLine {
+  label: string;
+  value: string;
+}
+
+/** Trip / visa bill (Figma 3715:6554). */
+const PACKAGE_BILL: { items: BillLine[]; total: string } = {
+  items: [
+    { label: "Hotel - Double Sharing", value: "₹2,72,999/- x 2" },
+    { label: "Hotel - Single Sharing", value: "₹3,52,999/- x 2" },
+    { label: "Total Cost", value: "₹12,65,996/-" },
+    { label: "Deductions", value: "-₹13,000/-" },
+    { label: "GST @ 5%", value: "₹62,650/-" },
+    { label: "TCS @ 3%", value: "₹39,470/-" },
+    { label: "Flight - Round Trip", value: "₹60,000/- x 4" },
+  ],
+  total: "₹15,95,116/-",
+};
+
+/** Flight-only bill (same lines as the desktop flight booking). */
+const FLIGHT_BILL: { items: BillLine[]; total: string } = {
+  items: [
+    { label: "Flight", value: "₹20,000/- x 2" },
+    { label: "GST @ 18%", value: "₹7,200/-" },
+    { label: "TCS @ 3%", value: "₹1,416/-" },
+  ],
+  total: "₹48,616/-",
+};
+
+const TRANSACTIONS = [
+  { ref: "50100200913470", amount: "₹ 4,00,000", date: "1 APR 2025", mode: "UPI", status: "Successful" },
+  { ref: "50100200913471", amount: "₹ 4,00,000", date: "1 APR 2025", mode: "Net Banking", status: "Successful" },
 ];
 
+const GST = { number: "01236363569", business: "WanderOn Experiences Pvt. ltd." };
+
+/** Contacts on the cancellation-requested screen (Figma 10224:19538). */
+const CANCEL_CONTACT = {
+  primary: { name: "Mr Badal Ranjan", phone: "+91-8696381684", email: "badal@wanderon.in" },
+  co: [
+    { name: "Mr Ritesh Yadav - 28(M)", phone: "+91-8696381684", email: "ritesh.yadav@wanderon.in" },
+    { name: "Mr Rajnikant Kori - 26(M)", phone: "+91-9562458965", email: "rajnikant@wanderon.in" },
+    { name: "Ms Isha Sharma - 22(F)", phone: "+91-8569745687", email: "isha@wanderon.in" },
+  ],
+};
+
+const SUPPORT_PHONE = "+919090403075";
+
+/** Primary traveller KYC shown read-only on the KYC tab (Figma 3626:10239). */
+interface PrimaryKyc extends TravellerDetails {
+  address: string[];
+  aadhaar: string;
+  passportNo: string;
+  passportValid: string;
+}
+
+const PRIMARY_INITIAL: PrimaryKyc = {
+  ...EMPTY_TRAVELLER,
+  firstName: "Shivam",
+  lastName: "Trivedi",
+  gender: "Male",
+  dob: "1996-04-12",
+  email: "shivam.trivedi@wanderon.in",
+  whatsapp: "9401269681",
+  address: ["Building No. - 436, Phase- 4, Sector- 18", "Gurugram, Haryana, 122017"],
+  aadhaar: "6785 XXXX XXXX",
+  passportNo: "P3XXXXXXX",
+  passportValid: "01-01-2036",
+};
+
 type TabKey = "kyc" | "co" | "payments";
+
+const TABS: { key: TabKey; label: string }[] = [
+  { key: "kyc", label: "KYC Details" },
+  { key: "co", label: "Co-Travellers" },
+  { key: "payments", label: "Payments Details" },
+];
+
+/** Header crumb per booking kind, e.g. "My Bookings / Visa WONV202610412". */
+const HEADER_PREFIX: Record<BookingKind, string> = {
+  trip: "My Bookings /",
+  visa: "My Bookings / Visa",
+  flight: "My Bookings / Flight",
+};
 
 interface BookingView {
   ref?: string;
@@ -64,7 +188,7 @@ const DEFAULTS: Required<Omit<BookingView, "justPaid" | "from" | "initialTab">> 
   travellerName: "Ruhani",
   phone: "9401269681",
   email: "shivam.trivedi@wanderon.in",
-  amountPaid: "4,78,535",
+  amountPaid: "8,00,000",
   paidAt: "10 Jun, 11:10 am",
   paymentMethod: "UPI",
   tripTitle:
@@ -80,22 +204,6 @@ const DEFAULTS: Required<Omit<BookingView, "justPaid" | "from" | "initialTab">> 
   dropDate: "3 Aug 2026",
 };
 
-/** Required KYC fields validated on save. */
-const REQUIRED_FIELDS = [
-  "firstName",
-  "gender",
-  "dob",
-  "whatsapp",
-  "email",
-  "addr1",
-  "country",
-  "pincode",
-  "city",
-  "stateName",
-  "aadhaar",
-  "passportNo",
-] as const;
-
 export interface MyBookingViewProps {
   /** Route :ref param — a prop (not react-router's useParams()) so this
    *  view is shared as-is with Next.js. */
@@ -110,7 +218,10 @@ export interface MyBookingViewProps {
 }
 
 /** Pure presentational shell — no react-router import — shared as-is with
- *  Next.js. Navigation goes through useAppNav() directly. */
+ *  Next.js. Navigation goes through useAppNav() directly.
+ *  Mobile: Figma 3626:10239 (KYC) · 3715:6667 (Co-Travellers) ·
+ *  3715:6331 (Payments) · 10224:19502 (cancellation requested); visa and
+ *  flight refs follow 10059:20432 / 10224:20753. */
 export function MyBookingView({ refParam, navState, initialData }: MyBookingViewProps) {
   const isDesktop = useIsDesktop();
   const nav = useAppNav();
@@ -120,48 +231,23 @@ export function MyBookingView({ refParam, navState, initialData }: MyBookingView
   // (same-tab nav state) already telling us what to show.
   const { draft } = useBookingDraftData(ref, !!navState, initialData);
   const data = { ...DEFAULTS, ...draftToBookingView(draft), ...state };
-  // Only show the "Pay Due Balance" bar when something is actually due.
-  const hasDue = Number(String(data.dueBalance).replace(/[^\d.]/g, "")) > 0;
 
-  const [tab, setTab] = useState<TabKey>(state.initialTab ?? "kyc");
+  const { statusOf, requestCancellation, withdrawCancellation } = useBooking();
+  const cancelled = statusOf(ref) === "cancellation_requested";
 
-  // Pay-due-balance sheet.
-  const [payOpen, setPayOpen] = useState(false);
-
-  // Prefilled KYC values (editable).
-  const [firstName, setFirstName] = useState(data.travellerName);
-  const [middleName, setMiddleName] = useState("");
-  const [lastName, setLastName] = useState("");
-  const [gender, setGender] = useState("male");
-  const [dob, setDob] = useState("");
-  const [whatsapp, setWhatsapp] = useState(data.phone);
-  const [altNumber, setAltNumber] = useState("");
-  const [email, setEmail] = useState(data.email);
-  const [addr1, setAddr1] = useState("Building No. - 436");
-  const [addr2, setAddr2] = useState("Phase- 4, Sector- 18");
-  const [country, setCountry] = useState("India");
-  const [pincode, setPincode] = useState("122017");
-  const [city, setCity] = useState("Gurugram");
-  const [stateName, setStateName] = useState("Haryana");
-  const [aadhaar, setAadhaar] = useState("");
-  const [passportNo, setPassportNo] = useState("");
-  const [passportValid, setPassportValid] = useState("");
-
-  // Saved (read-only) state + validation errors.
-  const [saved, setSaved] = useState(false);
-  const [errors, setErrors] = useState<Set<string>>(new Set());
-
-  // Co-travellers list + add sheet.
-  const [coTravellers, setCoTravellers] = useState<CoTravellerData[]>([]);
-  // Travellers added here are also saved to the account's Co-travellers list.
-  const { saveFromBooking } = useCoTravellers();
-  const [coSheetOpen, setCoSheetOpen] = useState(false);
-  const coPending = Math.max(0, data.travelers - 1 - coTravellers.length);
-
-  // Cancel-booking confirmation sheet + persisted booking status.
+  // Until a tab is picked, a cancellation-requested booking opens on Payments
+  // (Figma 10224:19502); the stored status only loads after hydration.
+  const [pickedTab, setTab] = useState<TabKey | null>(state.initialTab ?? null);
+  const tab: TabKey = pickedTab ?? (cancelled ? "payments" : "kyc");
   const [cancelOpen, setCancelOpen] = useState(false);
-  const { statusOf, requestCancellation } = useBooking();
-  const bookingStatus = statusOf(ref);
+  const [openTxn, setOpenTxn] = useState<number | null>(null);
+  const [shared, setShared] = useState(false);
+  const [primary, setPrimary] = useState<PrimaryKyc>(PRIMARY_INITIAL);
+  const [editPrimary, setEditPrimary] = useState(false);
+
+  // Co-travellers allocated per service (saved in the browser per booking);
+  // flattened for the cancellation flow.
+  const { byService } = useBookingTravellers(ref);
 
   // Back behaviour depends on how we got here. From the My Bookings list we let
   // natural history work (back -> list -> profile). Arriving straight from
@@ -191,128 +277,430 @@ export function MyBookingView({ refParam, navState, initialData }: MyBookingView
     );
   }
 
-  // Snapshot of this booking passed to the Cancellation screen.
-  const cancellationState = {
-    tripTitle: data.tripTitle,
-    tripDuration: `${data.pickUpDate} - ${data.dropDate} | ${data.durationLabel}`,
-    pickUp: data.pickUp,
-    pickUpDate: data.pickUpDate,
-    drop: data.drop,
-    dropDate: data.dropDate,
-    travelers: data.travelers,
-    amountPaid: data.amountPaid,
-    dueBalance: data.dueBalance,
-    primaryContact: {
-      name: `${gender === "female" ? "Ms" : "Mr"} ${[firstName, lastName]
-        .filter(Boolean)
-        .join(" ")}`.trim(),
-      phone: `+91-${whatsapp}`,
-      email,
-    },
-    coTravellers,
-  };
+  // ── Kind-specific data ──
+  const kind = getBookingKind(ref);
+  const visa = kind === "visa" ? getVisaBookings().find((b) => b.ref === ref) : undefined;
+  const flight = kind === "flight" ? getFlightBookings().find((b) => b.ref === ref) : undefined;
+  const amountPaid = visa?.amountPaid ?? flight?.amountPaid ?? data.amountPaid;
+  const dueBalance = visa?.dueBalance ?? flight?.dueBalance ?? data.dueBalance;
+  const travelers = visa ? VISA_TRAVELLERS : (flight?.travelers ?? data.travelers);
+  const title = visa?.visaTitle ?? flight?.routeTitle ?? data.tripTitle;
+  const bill = kind === "flight" ? FLIGHT_BILL : PACKAGE_BILL;
+  const hasDue = Number(String(dueBalance).replace(/[^\d]/g, "")) > 0;
+  const showDueBar = hasDue && !cancelled;
+
+  const services: BookingService[] = flight
+    ? [{ id: "flight", label: `Flight — ${flight.fromCode} to ${flight.toCode}`, tone: "aqua", slots: travelers }]
+    : visa
+      ? [{ id: "visa", label: visa.visaTitle, tone: "lavender", slots: travelers }]
+      : TRIP_SERVICES;
+  const flightOptions = flight
+    ? [`Flight from Delhi to Paris (${flight.fromCode} → ${flight.toCode})`, "Not required"]
+    : FLIGHT_OPTIONS;
+
+  const primaryName = [
+    primary.gender === "Female" ? "Ms." : "Mr.",
+    primary.firstName,
+    primary.middleName,
+    primary.lastName,
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   const goToCancellation = () =>
-    nav.push(`/bookings/${ref}/cancellation`, { state: cancellationState });
+    nav.push(`/bookings/${ref}/cancellation`, {
+      state: {
+        tripTitle: title,
+        tripDuration: visa
+          ? `${visa.dateRange} | ${visa.visaDuration}`
+          : flight
+            ? `${flight.departDate} | ${flight.fromCode} - ${flight.toCode}`
+            : `${data.pickUpDate} - ${data.dropDate} | ${data.durationLabel}`,
+        pickUp: flight?.fromAirport ?? data.pickUp,
+        pickUpDate: flight?.departDate ?? data.pickUpDate,
+        drop: flight?.toAirport ?? data.drop,
+        dropDate: flight?.arriveDate ?? data.dropDate,
+        travelers,
+        amountPaid,
+        dueBalance,
+        primaryContact: {
+          name: primaryName,
+          phone: `+91-${primary.whatsapp}`,
+          email: primary.email,
+        },
+        coTravellers: Object.values(byService).flat().map(toCoTravellerData),
+      },
+    });
 
-  const values: Record<string, string> = {
-    firstName,
-    gender,
-    dob,
-    whatsapp,
-    email,
-    addr1,
-    country,
-    pincode,
-    city,
-    stateName,
-    aadhaar,
-    passportNo,
-  };
+  const payDueBalance = () =>
+    nav.push(`/bookings/${ref}/pay`, {
+      state: { ref, kind, title, amountPaid, dueBalance, travelers },
+    });
 
-  const handleSave = () => {
-    const missing = new Set(
-      REQUIRED_FIELDS.filter((k) => !values[k] || !values[k].trim())
-    );
-    setErrors(missing);
-    if (missing.size > 0) {
-      // Focus the first invalid field so the error is visible.
-      const first = REQUIRED_FIELDS.find((k) => missing.has(k));
-      if (first) document.getElementById(`mb-${first}`)?.focus();
-      return;
+  const shareInvite = async () => {
+    const url = window.location.href;
+    const text = `Join me on "${title}" — add your details for booking ${ref}.`;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: "WanderOn booking", text, url });
+        return;
+      }
+      await navigator.clipboard.writeText(`${text} ${url}`);
+      setShared(true);
+      window.setTimeout(() => setShared(false), 2000);
+    } catch {
+      /* user dismissed the share sheet */
     }
-    setSaved(true);
-    scrollAppToTop("smooth");
   };
 
-  const errCls = (key: string) => (errors.has(key) ? " mb-input--error" : "");
+  /* ── Pieces ──────────────────────────────────────────────────────────── */
 
-  // Read-only summary values.
-  const title = gender === "female" ? "Ms." : "Mr.";
-  const fullName = [title, firstName, middleName, lastName]
-    .filter(Boolean)
-    .join(" ")
-    .replace(/\s+/g, " ")
-    .trim();
-  const maskAadhaar = aadhaar
-    ? `${aadhaar.replace(/\s/g, "").slice(0, 4)} XXXX XXXX`
-    : "-";
-  const maskPassport = passportNo ? `${passportNo.slice(0, 2)}XXXXXXX` : "-";
+  const strip = <div className="mbk-strip" aria-hidden />;
 
-  // Booking-confirmation checklist: KYC saved, all co-travellers added, and no
-  // pending due amount. The info tag reflects whatever is still outstanding.
-  const pendingItems: string[] = [];
-  if (!saved) pendingItems.push("KYC");
-  if (coPending > 0) pendingItems.push("Co-Traveller Details");
-  if (hasDue) pendingItems.push("the remaining due amount");
+  const rows = (items: Array<[string, ReactNode]>, cls = "") => (
+    <div className={`mbk-rows${cls}`}>
+      {items.map(([label, value]) => (
+        <div className={`mbk-row${Array.isArray(value) ? " mbk-row--top" : ""}`} key={label}>
+          <span className="mbk-row-label">{label}</span>
+          {Array.isArray(value) ? (
+            <span className="mbk-row-value mbk-row-value--multi">
+              {value.map((line) => (
+                <span key={String(line)}>{line}</span>
+              ))}
+            </span>
+          ) : (
+            <span className="mbk-row-value">{value}</span>
+          )}
+        </div>
+      ))}
+    </div>
+  );
 
-  const joinItems = (items: string[]) =>
-    items.length <= 1
-      ? items.join("")
-      : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
+  const summary = (
+    <section className={`mbk-summary${kind !== "trip" ? " mbk-summary--compact" : ""}`}>
+      <div className="mbk-banner">
+        <img src={ICON.banner} alt="" />
+        {cancelled && (
+          <div className="mbk-cancel-band" role="status">
+            Cancellation Requested!
+          </div>
+        )}
+      </div>
+      {visa ? (
+        <VisaSummary visa={visa} />
+      ) : flight ? (
+        <FlightSummary flight={flight} />
+      ) : (
+        <>
+          <div className="mbk-trip">
+            <p className="mbk-trip-title">{data.tripTitle}</p>
+            <div>
+              <div className="mbk-trip-route">
+                <span className="mbk-trip-loc">
+                  <img src={ICON.location} width={10.064} height={12.293} alt="" aria-hidden />
+                  Pick Up
+                </span>
+                <img className="mbk-trip-line" src={ICON.dashLine} alt="" aria-hidden />
+                <span className="mbk-trip-loc">
+                  <img src={ICON.location} width={10.064} height={12.293} alt="" aria-hidden />
+                  Drop
+                </span>
+                <span className="mbk-trip-dur">{data.durationLabel}</span>
+              </div>
+              <div className="mbk-trip-places">
+                <div className="mbk-trip-place">
+                  <span className="mbk-trip-place-name">{data.pickUp}</span>
+                  <span>{data.pickUpDate}</span>
+                </div>
+                <div className="mbk-trip-place mbk-trip-place--right">
+                  <span className="mbk-trip-place-name">{data.drop}</span>
+                  <span>{data.dropDate}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div className="mbk-cities">
+            {CITIES.map((c, i) => (
+              <Fragment key={c}>
+                {i > 0 && <img src={ICON.cityDot} width={3} height={3} alt="" aria-hidden />}
+                <span>{c}</span>
+              </Fragment>
+            ))}
+          </div>
+        </>
+      )}
+    </section>
+  );
 
-  const allComplete = pendingItems.length === 0;
-
-  return (
-    <div className={`mb-page${hasDue ? "" : " mb-page--no-due"}`}>
-      {/* ── Top nav ── */}
-      <header className="mb-nav">
-        <div className="mb-nav-left">
+  const kycTab = (
+    <>
+      {summary}
+      {strip}
+      <section className="mbk-primary">
+        <div className="mbk-primary-head">
+          <span>Primary Traveller</span>
           <button
-            className="mb-nav-back"
+            className="mbk-edit"
             type="button"
-            aria-label="Back"
-            onClick={goBack}
+            aria-label="Edit primary traveller details"
+            onClick={() => setEditPrimary(true)}
           >
-            <img loading="lazy" src={`${A}icon-arrow-back.svg`} width={24} height={24} alt="" aria-hidden />
+            <img src={ICON.edit} width={24} height={24} alt="" aria-hidden />
           </button>
-          <div className="mb-nav-crumb">
-            <span className="mb-nav-crumb-root">My Bookings</span>
-            <span className="mb-nav-crumb-sep">/</span>
-            <span className="mb-nav-crumb-id">{ref}</span>
+        </div>
+        {rows([
+          ["Name", primaryName],
+          ["Gender", primary.gender || "-"],
+          ["WhatsApp Number", `${primary.countryCode}-${primary.whatsapp}`],
+          ["Alternate Number", primary.altPhone ? `${primary.altCountryCode}-${primary.altPhone}` : "-"],
+          ["Email ID", primary.email],
+          ["Address", primary.address],
+          ["Aadhaar Number", primary.aadhaar || "-"],
+          ["Passport Number", primary.passportNo || "-"],
+          ["Passport Valid Upto", primary.passportValid || "-"],
+        ])}
+      </section>
+
+      {kind !== "flight" && (
+        <button className="mbk-download" type="button" onClick={() => window.print()}>
+          {kind === "visa" ? "Download Your Visa" : "Download Itinerary"}
+        </button>
+      )}
+
+      {kind === "trip" ? (
+        <div className="mbk-actions">
+          <div className="mbk-action-row">
+            <button className="mbk-action" type="button" onClick={() => nav.push("/support")}>
+              Things to Carry
+            </button>
+            <button className="mbk-action" type="button" onClick={() => nav.push("/support")}>
+              FAQ
+            </button>
+          </div>
+          {cancelBtn()}
+        </div>
+      ) : (
+        <div className="mbk-action-row mbk-action-row--even">
+          {cancelBtn(" mbk-action--strong")}
+          <button className="mbk-action mbk-action--strong" type="button" onClick={() => nav.push("/support")}>
+            FAQ
+          </button>
+        </div>
+      )}
+      {strip}
+    </>
+  );
+
+  function cancelBtn(extra = "") {
+    return cancelled ? (
+      <button className={`mbk-action mbk-action--wide${extra}`} type="button" onClick={() => setTab("payments")}>
+        View Cancellation Request
+      </button>
+    ) : (
+      <button className={`mbk-action mbk-action--wide${extra}`} type="button" onClick={() => setCancelOpen(true)}>
+        <img src={ICON.bag} width={16} height={16} alt="" aria-hidden />
+        <span>Cancel Booking</span>
+      </button>
+    );
+  }
+
+  const coTab = (
+    <div className="mbk-co">
+      <DesktopBookingTravellers
+        bookingRef={ref}
+        services={services}
+        transportOptions={TRANSPORT_OPTIONS}
+        flightOptions={flightOptions}
+        passportMinDate="2027-01-03"
+        passportMinLabel="3rd January 2027"
+        passportRequired
+      />
+      <div className="mbk-squad">
+        <p className="mbk-squad-text">
+          Get your squad ready!
+          <br />
+          Invite your co-travelers to onboard.
+        </p>
+        <div className="mbk-share">
+          <span className="mbk-share-label">Get Your Co-Travelers Onboard!</span>
+          <button className="mbk-share-btn" type="button" onClick={shareInvite}>
+            <img src={ICON.peopleAdd} width={20} height={20} alt="" aria-hidden />
+            <span>{shared ? "Copied!" : "Share"}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+
+  const paymentsTab = (
+    <>
+      {summary}
+      {strip}
+      <section className="mbk-bill">
+        <div className="mbk-bill-head">
+          <img src={ICON.receipt} width={16} height={16} alt="" aria-hidden />
+          <span>Bill Summary</span>
+          <img className="mbk-bill-vrule" src={ICON.vrule} alt="" aria-hidden />
+          <span>Travellers: {travelers}</span>
+        </div>
+        <div className="mbk-bill-lines">
+          {bill.items.map((it) => (
+            <div className="mbk-bill-line" key={it.label}>
+              <span>{it.label}</span>
+              <span>{it.value}</span>
+            </div>
+          ))}
+        </div>
+        <div className="mbk-bill-line mbk-bill-line--total">
+          <span>{kind === "flight" ? "Total Cost" : "Total Trip Cost"}</span>
+          <span>{bill.total}</span>
+        </div>
+        <img className="mbk-rule" src={ICON.payRule} alt="" aria-hidden />
+        <div className="mbk-bill-sums">
+          <div>
+            <span>Amount Paid:</span>
+            <span>&#8377;{amountPaid}/-</span>
+          </div>
+          <div>
+            <span>Balance Due:</span>
+            <span>&#8377;{dueBalance}/-</span>
           </div>
         </div>
-        <button
-          className="mb-nav-close"
-          type="button"
-          aria-label="Close"
-          onClick={() => nav.push("/profile")}
-        >
-          <img loading="lazy" src={`${A}icon-close.svg`} width={30} height={30} alt="" aria-hidden />
-        </button>
-      </header>
+      </section>
+      {strip}
+      <section className="mbk-txns">
+        <div className="mbk-section-head">
+          <img src={ICON.bank} width={16} height={16} alt="" aria-hidden />
+          <span>Transactions</span>
+        </div>
+        <div className="mbk-txn-list">
+          {TRANSACTIONS.map((t, i) => (
+            <button
+              className="mbk-txn"
+              type="button"
+              key={t.ref}
+              aria-expanded={openTxn === i}
+              onClick={() => setOpenTxn((o) => (o === i ? null : i))}
+            >
+              <span className="mbk-txn-top">
+                <span className="mbk-txn-ref">Reference No. {t.ref}</span>
+                <span className="mbk-txn-amount">
+                  {t.amount}
+                  <img
+                    className={`mbk-txn-caret${openTxn === i ? " mbk-txn-caret--open" : ""}`}
+                    src={ICON.txnDrop}
+                    width={24}
+                    height={13.86}
+                    alt=""
+                    aria-hidden
+                  />
+                </span>
+              </span>
+              <span className="mbk-txn-date">{t.date}</span>
+              {openTxn === i && (
+                <span className="mbk-txn-detail">
+                  <span>Payment Mode: {t.mode}</span>
+                  <span>Status: {t.status}</span>
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
+      </section>
+      {strip}
+      <section className="mbk-gst">
+        <div className="mbk-section-head">
+          <span>GST Details</span>
+        </div>
+        {rows(
+          [
+            ["GST Number", GST.number],
+            ["Business Name", GST.business],
+          ],
+          " mbk-rows--gst",
+        )}
+      </section>
+      {strip}
+    </>
+  );
 
-      {/* ── Tabs ── */}
-      <nav className="mb-tabs">
-        {([
-          { key: "kyc", label: "KYC Details" },
-          { key: "co", label: "Co-Travellers" },
-          { key: "payments", label: "Payments Details" },
-        ] as { key: TabKey; label: string }[]).map((t) => (
+  const cancelledTab = (
+    <>
+      {summary}
+      {strip}
+      <section className="mbk-contacts">
+        <div className="mbk-contact-group">
+          <span className="mbk-contact-title">Primary Contact:</span>
+          <span>{CANCEL_CONTACT.primary.name}</span>
+          <span className="mbk-contact-split">
+            <span>{CANCEL_CONTACT.primary.phone}</span>
+            <span>{CANCEL_CONTACT.primary.email}</span>
+          </span>
+        </div>
+        <div className="mbk-contact-group">
+          <span className="mbk-contact-title">Co-Travelers:&nbsp;{travelers}</span>
+          {CANCEL_CONTACT.co.map((c, i) => (
+            <Fragment key={c.email}>
+              {i > 0 && <img className="mbk-rule" src={ICON.contactRule} alt="" aria-hidden />}
+              <span className="mbk-contact-person">
+                <span>{c.name}</span>
+                <span className="mbk-contact-split">
+                  <span>{c.phone}</span>
+                  <span>{c.email}</span>
+                </span>
+              </span>
+            </Fragment>
+          ))}
+        </div>
+        <img className="mbk-rule" src={ICON.payRule} alt="" aria-hidden />
+      </section>
+      <section className="mbk-cancel-box">
+        <div className="mbk-charges">
+          <p className="mbk-charges-title">Cancellation Charges</p>
+          <p>Cancellation charges and final settlement will be updated after we process you request.</p>
+        </div>
+        <button className="mbk-withdraw" type="button" onClick={() => withdrawCancellation(ref)}>
+          Withdraw Cancellation Request
+        </button>
+        <div className="mbk-help">
+          <span className="mbk-help-text">Need help with you booking?</span>
+          <div className="mbk-help-btns">
+            <a className="mbk-help-btn" href={`tel:${SUPPORT_PHONE}`} aria-label="Call support">
+              <img src={ICON.call} width={18} height={18} alt="" aria-hidden />
+            </a>
+            <a
+              className="mbk-help-btn mbk-help-btn--wa"
+              href={`https://wa.me/${SUPPORT_PHONE.slice(1)}?text=${encodeURIComponent(`Hi, I need help with my booking ${ref}`)}`}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="WhatsApp support"
+            >
+              <img src={ICON.whatsapp} width={17.871} height={18} alt="" aria-hidden />
+            </a>
+          </div>
+        </div>
+      </section>
+      {strip}
+    </>
+  );
+
+  return (
+    <div className={`mbk-page${showDueBar ? " mbk-page--due" : ""}`}>
+      <MobileAccountHeader
+        title={HEADER_PREFIX[kind]}
+        suffix={ref}
+        right="close"
+        onBack={goBack}
+        onClose={() => nav.push("/bookings")}
+      />
+
+      <nav className="mbk-tabs" aria-label="Booking sections">
+        {TABS.map((t) => (
           <button
             key={t.key}
             type="button"
-            className={`mb-tab${tab === t.key ? " mb-tab--active" : ""}`}
+            className={`mbk-tab${tab === t.key ? " mbk-tab--active" : ""}`}
+            aria-current={tab === t.key ? "page" : undefined}
             onClick={() => setTab(t.key)}
           >
             {t.label}
@@ -320,453 +708,25 @@ export function MyBookingView({ refParam, navState, initialData }: MyBookingView
         ))}
       </nav>
 
-      <div className="mb-body">
-        {/* ── Info tag (hidden once KYC / co-travellers / due balance are all done) ── */}
-        {!allComplete && (
-          <div className="mb-info-tag">
-            <img loading="lazy" src={`${A}icon-info-yellow.svg`} width={16} height={16} alt="" aria-hidden />
-            <p>Complete {joinItems(pendingItems)} to confirm your booking.</p>
-          </div>
-        )}
-
-        {tab === "kyc" && !saved && (
-          <div className="mb-kyc">
-            <p className="mb-kyc-title">KYC Details</p>
-            <div className="mb-kyc-rule" aria-hidden />
-
-            {/* Personal Information */}
-            <div className="mb-subhead">
-              <img loading="lazy" src={`${A}icon-person2.svg`} width={20} height={20} alt="" aria-hidden />
-              <span>Personal Information</span>
-            </div>
-
-            <div className="mb-form">
-              <div className="mb-field">
-                <input id="mb-firstName" className={`mb-input${errCls("firstName")}`} placeholder=" " value={firstName} onChange={(e) => setFirstName(e.target.value)} />
-                <label htmlFor="mb-firstName" className="mb-label">First Name*</label>
-              </div>
-              <div className="mb-field">
-                <input id="mb-middleName" className="mb-input" placeholder=" " value={middleName} onChange={(e) => setMiddleName(e.target.value)} />
-                <label htmlFor="mb-middleName" className="mb-label">Middle Name</label>
-              </div>
-              <div className="mb-field">
-                <input id="mb-lastName" className="mb-input" placeholder=" " value={lastName} onChange={(e) => setLastName(e.target.value)} />
-                <label htmlFor="mb-lastName" className="mb-label">Last Name</label>
-              </div>
-
-              <div className="mb-field">
-                <select id="mb-gender" className={`mb-input mb-select${errCls("gender")}`} value={gender} onChange={(e) => setGender(e.target.value)}>
-                  <option value="female">Female</option>
-                  <option value="male">Male</option>
-                  <option value="other">Other</option>
-                </select>
-                <label htmlFor="mb-gender" className="mb-label">Gender*</label>
-                <span className="mb-field-icon" aria-hidden>
-                  <img loading="lazy" src={`${A}icon-arrow-drop.svg`} width={24} height={24} alt="" />
-                </span>
-              </div>
-
-              <div className="mb-field">
-                <input id="mb-dob" className={`mb-input${errCls("dob")}`} placeholder="DD-MM-YYYY" value={dob} onChange={(e) => setDob(e.target.value)} />
-                <label htmlFor="mb-dob" className="mb-label">Date Of Birth*</label>
-                <span className="mb-field-icon" aria-hidden>
-                  <img loading="lazy" src={`${A}icon-calendar-field.svg`} width={16} height={16} alt="" />
-                </span>
-              </div>
-
-              {/* WhatsApp number */}
-              <div className="mb-phone">
-                <button className="mb-phone-code" type="button">
-                  <span>IN +91</span>
-                  <img loading="lazy" src={`${A}icon-chevron-down.svg`} width={8} height={6} alt="" aria-hidden />
-                </button>
-                <div className="mb-field mb-field--grow">
-                  <input id="mb-whatsapp" className={`mb-input${errCls("whatsapp")}`} inputMode="tel" placeholder=" " value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} />
-                  <label htmlFor="mb-whatsapp" className="mb-label">WhatsApp Number*</label>
-                  <span className="mb-field-icon" aria-hidden>
-                    <img loading="lazy" src={`${M}icon-whatsapp-check.svg`} width={16} height={16} alt="" />
-                  </span>
-                </div>
-              </div>
-
-              {/* Alternate number */}
-              <div className="mb-phone">
-                <button className="mb-phone-code" type="button">
-                  <span>IN +91</span>
-                  <img loading="lazy" src={`${A}icon-chevron-down.svg`} width={8} height={6} alt="" aria-hidden />
-                </button>
-                <div className="mb-field mb-field--grow">
-                  <input id="mb-altNumber" className="mb-input" inputMode="tel" placeholder=" " value={altNumber} onChange={(e) => setAltNumber(e.target.value)} />
-                  <label htmlFor="mb-altNumber" className="mb-label">Alternate Number (optional)</label>
-                </div>
-              </div>
-
-              <div className="mb-field">
-                <input id="mb-email" className={`mb-input${errCls("email")}`} type="email" placeholder=" " value={email} onChange={(e) => setEmail(e.target.value)} />
-                <label htmlFor="mb-email" className="mb-label">Email address*</label>
-              </div>
-
-              <div className="mb-field-group">
-                <div className="mb-field">
-                  <input id="mb-addr1" className={`mb-input${errCls("addr1")}`} placeholder=" " value={addr1} onChange={(e) => setAddr1(e.target.value)} />
-                  <label htmlFor="mb-addr1" className="mb-label">Address Line 1</label>
-                </div>
-                <div className="mb-hint">
-                  <img loading="lazy" src={`${A}icon-info-grey.svg`} width={13} height={13} alt="" aria-hidden />
-                  <span>Address is required for invoice generation.</span>
-                </div>
-              </div>
-
-              <div className="mb-field">
-                <input id="mb-addr2" className="mb-input" placeholder=" " value={addr2} onChange={(e) => setAddr2(e.target.value)} />
-                <label htmlFor="mb-addr2" className="mb-label">Address Line 2</label>
-              </div>
-
-              <div className="mb-row2">
-                <div className="mb-field">
-                  <input id="mb-country" className={`mb-input${errCls("country")}`} placeholder=" " value={country} onChange={(e) => setCountry(e.target.value)} />
-                  <label htmlFor="mb-country" className="mb-label">Country*</label>
-                </div>
-                <div className="mb-field">
-                  <input id="mb-pincode" className={`mb-input${errCls("pincode")}`} placeholder=" " value={pincode} onChange={(e) => setPincode(e.target.value)} />
-                  <label htmlFor="mb-pincode" className="mb-label">Pin Code*</label>
-                </div>
-              </div>
-
-              <div className="mb-row2">
-                <div className="mb-field">
-                  <input id="mb-city" className={`mb-input${errCls("city")}`} placeholder=" " value={city} onChange={(e) => setCity(e.target.value)} />
-                  <label htmlFor="mb-city" className="mb-label">City*</label>
-                </div>
-                <div className="mb-field">
-                  <input id="mb-stateName" className={`mb-input${errCls("stateName")}`} placeholder=" " value={stateName} onChange={(e) => setStateName(e.target.value)} />
-                  <label htmlFor="mb-stateName" className="mb-label">State*</label>
-                </div>
-              </div>
-            </div>
-
-            <div className="mb-kyc-strip" aria-hidden />
-
-            {/* Aadhaar */}
-            <div className="mb-doc-block">
-              <p className="mb-doc-title">Aadhaar Card</p>
-              <div className="mb-field">
-                <input id="mb-aadhaar" className={`mb-input${errCls("aadhaar")}`} placeholder="Aadhaar Number*" value={aadhaar} onChange={(e) => setAadhaar(e.target.value)} />
-              </div>
-              <div className="mb-row2">
-                <button className="mb-upload" type="button">
-                  <span>Upload Aadhaar Front*</span>
-                  <img loading="lazy" src={`${M}icon-upload.svg`} width={20} height={20} alt="" aria-hidden />
-                </button>
-                <button className="mb-upload" type="button">
-                  <span>Upload Aadhaar Back*</span>
-                  <img loading="lazy" src={`${M}icon-upload.svg`} width={20} height={20} alt="" aria-hidden />
-                </button>
-              </div>
-            </div>
-
-            {/* Passport */}
-            <div className="mb-doc-block">
-              <p className="mb-doc-title">Passport</p>
-              <div className="mb-info-tag mb-info-tag--full">
-                <img loading="lazy" src={`${A}icon-info-yellow.svg`} width={16} height={16} alt="" aria-hidden />
-                <p>Minimum passport validity upto 3rd January 2027.</p>
-              </div>
-              <div className="mb-row2">
-                <div className="mb-field">
-                  <input id="mb-passportNo" className={`mb-input${errCls("passportNo")}`} placeholder="Passport Number*" value={passportNo} onChange={(e) => setPassportNo(e.target.value)} />
-                </div>
-                <div className="mb-field">
-                  <input id="mb-passportValid" className="mb-input" placeholder="Passport Valid Upto*" value={passportValid} onChange={(e) => setPassportValid(e.target.value)} />
-                  <span className="mb-field-icon" aria-hidden>
-                    <img loading="lazy" src={`${A}icon-calendar-field.svg`} width={16} height={16} alt="" />
-                  </span>
-                </div>
-              </div>
-              <button className="mb-upload mb-upload--full" type="button">
-                <span>Upload Passport Front*</span>
-                <img loading="lazy" src={`${M}icon-upload.svg`} width={20} height={20} alt="" aria-hidden />
-              </button>
-            </div>
-
-            {errors.size > 0 && (
-              <p className="mb-save-error" role="alert">
-                Please fill the highlighted required fields.
-              </p>
-            )}
-            <button className="mb-save" type="button" onClick={handleSave}>Save Details</button>
-          </div>
-        )}
-
-        {tab === "kyc" && saved && (
-          <div className="mb-kyc mb-saved">
-            {/* Trip summary card */}
-            <div className="mb-trip">
-              <div className="mb-trip-banner">
-                <img src={TRIP_THUMB} alt="" loading="lazy" />
-              </div>
-              <p className="mb-trip-title">{data.tripTitle}</p>
-
-              <div className="mb-trip-route">
-                <span className="mb-trip-loc">
-                  <img loading="lazy" src={`${A}icon-location.svg`} width={11} height={12} alt="" aria-hidden />
-                  Pick Up
-                </span>
-                <span className="mb-trip-line" aria-hidden />
-                <span className="mb-trip-dur">{data.durationLabel}</span>
-                <span className="mb-trip-loc mb-trip-loc--right">
-                  <img loading="lazy" src={`${A}icon-location.svg`} width={11} height={12} alt="" aria-hidden />
-                  Drop
-                </span>
-              </div>
-
-              <div className="mb-trip-places">
-                <div className="mb-trip-place">
-                  <p className="mb-trip-place-name">{data.pickUp}</p>
-                  <p className="mb-trip-place-date">{data.pickUpDate}</p>
-                </div>
-                <div className="mb-trip-place mb-trip-place--right">
-                  <p className="mb-trip-place-name">{data.drop}</p>
-                  <p className="mb-trip-place-date">{data.dropDate}</p>
-                </div>
-              </div>
-
-              <button className="mb-download" type="button">
-                <img loading="lazy" src={`${ITIN}download-icon.svg`} width={16} height={16} alt="" aria-hidden />
-                <span>Download Itinerary</span>
-              </button>
-            </div>
-
-            <div className="mb-kyc-strip" aria-hidden />
-
-            {/* Primary Traveller (read-only) */}
-            <div className="mb-primary">
-              <div className="mb-primary-head">
-                <span className="mb-primary-title">Primary Traveller</span>
-                <button
-                  className="mb-primary-edit"
-                  type="button"
-                  aria-label="Edit KYC details"
-                  onClick={() => setSaved(false)}
-                >
-                  <img loading="lazy" src={`${PROF}icon-edit.svg`} width={24} height={24} alt="" aria-hidden />
-                </button>
-              </div>
-
-              <div className="mb-detail-rows">
-                <div className="mb-detail-row">
-                  <span className="mb-detail-label">Name</span>
-                  <span className="mb-detail-value">{fullName}</span>
-                </div>
-                <div className="mb-detail-row">
-                  <span className="mb-detail-label">Gender</span>
-                  <span className="mb-detail-value">
-                    {gender.charAt(0).toUpperCase() + gender.slice(1)}
-                  </span>
-                </div>
-                <div className="mb-detail-row">
-                  <span className="mb-detail-label">WhatsApp Number</span>
-                  <span className="mb-detail-value">+91-{whatsapp}</span>
-                </div>
-                <div className="mb-detail-row">
-                  <span className="mb-detail-label">Alternate Number</span>
-                  <span className="mb-detail-value">{altNumber || "-"}</span>
-                </div>
-                <div className="mb-detail-row">
-                  <span className="mb-detail-label">Email ID</span>
-                  <span className="mb-detail-value">{email}</span>
-                </div>
-                <div className="mb-detail-row mb-detail-row--start">
-                  <span className="mb-detail-label">Address</span>
-                  <span className="mb-detail-value mb-detail-value--multiline">
-                    <span>{[addr1, addr2].filter(Boolean).join(", ")}</span>
-                    <span>{[city, stateName, pincode].filter(Boolean).join(", ")}</span>
-                  </span>
-                </div>
-                <div className="mb-detail-row">
-                  <span className="mb-detail-label">Aadhaar Number</span>
-                  <span className="mb-detail-value">{maskAadhaar}</span>
-                </div>
-                <div className="mb-detail-row">
-                  <span className="mb-detail-label">Passport Number</span>
-                  <span className="mb-detail-value">{maskPassport}</span>
-                </div>
-                <div className="mb-detail-row">
-                  <span className="mb-detail-label">Passport Valid upto</span>
-                  <span className="mb-detail-value">{passportValid || "-"}</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="mb-kyc-strip" aria-hidden />
-
-            {/* Actions */}
-            <div className="mb-actions">
-              <div className="mb-action-row">
-                <button className="mb-action-btn" type="button">Things to Carry</button>
-                <button className="mb-action-btn" type="button">FAQ</button>
-              </div>
-              {bookingStatus === "cancellation_requested" ? (
-                <button
-                  className="mb-action-btn mb-action-btn--full mb-action-btn--pending"
-                  type="button"
-                  onClick={goToCancellation}
-                >
-                  <span>View Cancellation Request</span>
-                </button>
-              ) : (
-                <button
-                  className="mb-action-btn mb-action-btn--full"
-                  type="button"
-                  onClick={() => setCancelOpen(true)}
-                >
-                  <img loading="lazy" src={`${A}icon-bag-inactive.svg`} width={16} height={16} alt="" aria-hidden />
-                  <span>Cancel Booking</span>
-                </button>
-              )}
-            </div>
-          </div>
-        )}
-
-        {tab === "co" && (
-          <div className="mb-co">
-            <div className="mb-co-head">
-              <span className="mb-co-chip">Co-Travellers</span>
-              <span className="mb-co-pending">{coPending} pending</span>
-            </div>
-
-            {coTravellers.map((c, i) => (
-              <div className="mb-co-card" key={i}>
-                <span className="mb-co-card-name">
-                  {[c.firstName, c.middleName, c.lastName].filter(Boolean).join(" ")}
-                </span>
-                <img loading="lazy" src={`${CT}icon-view.svg`} width={20} height={20} alt="" aria-hidden />
-              </div>
-            ))}
-
-            <button
-              className="mb-co-add"
-              type="button"
-              onClick={() => setCoSheetOpen(true)}
-            >
-              <img loading="lazy" src={`${CT}icon-plus.svg`} width={20} height={20} alt="" aria-hidden />
-              <span>Add Co-Traveller</span>
-            </button>
-
-            <div className="mb-co-empty">
-              <div className="mb-co-empty-text">
-                <p>Get your squad ready!</p>
-                <p>Invite your co-travelers to onboard.</p>
-              </div>
-              <div className="mb-co-share">
-                <span className="mb-co-share-label">Get Your Co-Travelers Onboard!</span>
-                <button className="mb-co-share-btn" type="button">
-                  <img loading="lazy" src={`${CT}icon-people-add.svg`} width={20} height={20} alt="" aria-hidden />
-                  <span>Share</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {tab === "payments" && (
-          <div className="mb-pay">
-            {/* Bill summary */}
-            <div className="mb-pay-billhead">
-              <img loading="lazy" src={`${PAY}icon-receipt.svg`} width={16} height={16} alt="" aria-hidden />
-              <span>Bill Summary</span>
-              <span className="mb-pay-billhead-sep" aria-hidden />
-              <span>Travellers: {data.travelers}</span>
-            </div>
-
-            <div className="mb-pay-items">
-              {BILL_ITEMS.map((it, i) => (
-                <div className="mb-pay-item" key={i}>
-                  <span className="mb-pay-item-label">{it.label}</span>
-                  <span className="mb-pay-item-value">{it.value}</span>
-                </div>
-              ))}
-            </div>
-
-            <div className="mb-pay-item mb-pay-item--total">
-              <span className="mb-pay-item-label">Total Trip Cost</span>
-              <span className="mb-pay-item-value">&#8377;{TOTAL_TRIP_COST}/-</span>
-            </div>
-
-            <div className="mb-pay-rule" aria-hidden />
-
-            <div className="mb-pay-totals">
-              <div className="mb-pay-total-row">
-                <span>Amount Paid:</span>
-                <span>&#8377;{data.amountPaid}/-</span>
-              </div>
-              <div className="mb-pay-total-row">
-                <span>Balance Due:</span>
-                <span>&#8377;{data.dueBalance}/-</span>
-              </div>
-            </div>
-
-            <div className="mb-kyc-strip" aria-hidden />
-
-            {/* Transactions */}
-            <div className="mb-pay-section">
-              <div className="mb-pay-section-head">
-                <img loading="lazy" src={`${PAY}icon-account-balance.svg`} width={16} height={16} alt="" aria-hidden />
-                <span>Transactions</span>
-              </div>
-              <div className="mb-pay-txns">
-                {TRANSACTIONS.map((t, i) => (
-                  <button className="mb-pay-txn" type="button" key={i}>
-                    <div className="mb-pay-txn-top">
-                      <span className="mb-pay-txn-ref">Reference No. {t.ref}</span>
-                      <span className="mb-pay-txn-amount">
-                        {t.amount}
-                        <img loading="lazy" src={`${A}icon-arrow-drop.svg`} width={24} height={14} alt="" aria-hidden />
-                      </span>
-                    </div>
-                    <span className="mb-pay-txn-date">{t.date}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="mb-kyc-strip" aria-hidden />
-
-            {/* GST details */}
-            <div className="mb-pay-section">
-              <div className="mb-pay-section-head mb-pay-section-head--plain">
-                <span>GST Details</span>
-              </div>
-              <div className="mb-pay-gst">
-                <div className="mb-pay-gst-row">
-                  <span className="mb-pay-gst-label">GST Number</span>
-                  <span className="mb-pay-gst-value">01236363569</span>
-                </div>
-                <div className="mb-pay-gst-row">
-                  <span className="mb-pay-gst-label">Business Name</span>
-                  <span className="mb-pay-gst-value">WanderOn Experiences Pvt. ltd.</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        <EndMark variant="mobile" />
+      <div className={`mbk-body${tab === "co" ? " mbk-body--co" : ""}`}>
+        {tab === "kyc" && kycTab}
+        {tab === "co" && coTab}
+        {tab === "payments" && (cancelled ? cancelledTab : paymentsTab)}
+        {tab !== "co" && <EndMark variant="watermark" />}
       </div>
 
-      {/* ── Add Co-Traveller bottom sheet ── */}
-      <CoTravellerSheet
-        isOpen={coSheetOpen}
-        index={coTravellers.length + 1}
-        onClose={() => setCoSheetOpen(false)}
-        onSave={(traveller) => {
-          setCoTravellers((list) => [...list, traveller]);
-          saveFromBooking(traveller);
-          setCoSheetOpen(false);
-        }}
-      />
+      {showDueBar && (
+        <div className="mbk-due-bar">
+          <div className="mbk-due-info">
+            <span className="mbk-due-label">Due Balance</span>
+            <span className="mbk-due-amount">&#8377;{dueBalance}/-</span>
+          </div>
+          <CtaButton className="mbk-due-btn" onClick={payDueBalance}>
+            Pay Due Balance
+          </CtaButton>
+        </div>
+      )}
 
-      {/* ── Cancel-booking confirmation sheet ── */}
       <CancelBookingSheet
         isOpen={cancelOpen}
         onClose={() => setCancelOpen(false)}
@@ -780,90 +740,65 @@ export function MyBookingView({ refParam, navState, initialData }: MyBookingView
         }}
       />
 
-      {/* ── Bottom due bar (only when a balance is due) ── */}
-      {hasDue && (
-        <div className="mb-due-bar">
-          <div className="mb-due-info">
-            <span className="mb-due-label">Due Balance</span>
-            <span className="mb-due-amount">&#8377;{data.dueBalance}/-</span>
-          </div>
-          <CtaButton
-            className="mb-due-btn"
-            onClick={() => setPayOpen(true)}
-          >
-            Pay Due Balance
-          </CtaButton>
-        </div>
-      )}
-
-      {/* ── Pay due balance: payment options + Razorpay ── */}
-      <PaymentSheet
-        isOpen={payOpen}
-        onClose={() => setPayOpen(false)}
-        mode="due"
-        dueAmount={data.dueBalance}
-        totalAmount={data.dueBalance}
-        savedAmount="0"
-        orderId={ref}
-        description={data.tripName}
-        prefill={{
-          name: [firstName, middleName, lastName].filter(Boolean).join(" ").trim(),
-          email,
-          contact: whatsapp,
+      <CoTravellerModal
+        key={editPrimary ? "primary-open" : "primary-closed"}
+        open={editPrimary}
+        initial={primary}
+        onSave={(d) => {
+          setPrimary((p) => ({ ...p, ...d }));
+          setEditPrimary(false);
         }}
-        onPaymentSuccess={(result) => {
-          setPayOpen(false);
-          const r = (result || {}) as {
-            amountPaid?: string;
-            dueBalance?: string;
-            paymentMethod?: string;
-          };
-          const now = new Date();
-          const paidAt =
-            now.toLocaleDateString("en-GB", { day: "numeric", month: "short" }) +
-            ", " +
-            now.toLocaleTimeString("en-US", {
-              hour: "numeric",
-              minute: "2-digit",
-              hour12: true,
-            });
-          // Persist the payment result — same fix as useBookingForm's
-          // initial checkout: a refresh must see real data, not a fixture.
-          updateBookingDraft(ref, {
-            status: "paid",
-            amountPaid: r.amountPaid ?? data.dueBalance,
-            dueBalance: r.dueBalance ?? "0",
-            paymentMethod: r.paymentMethod ?? "UPI",
-            paidAt,
-          });
-          // Show the buttonless confirmation, then land on the Payments tab.
-          // `replace` keeps the history clean so back still returns to the list.
-          nav.replace(`/bookings/${ref}/success`, {
-            state: {
-              ref,
-              travellerName: firstName || "Traveller",
-              amountPaid: r.amountPaid ?? data.dueBalance,
-              dueBalance: r.dueBalance ?? "0",
-              paymentMethod: r.paymentMethod ?? "UPI",
-              paidAt,
-              tripTitle: data.tripTitle,
-              startDate: data.pickUpDate,
-              durationLabel: data.durationLabel,
-              travelers: data.travelers,
-              showCta: false,
-              nextPath: `/bookings/${ref}`,
-              nextState: {
-                ...data,
-                ref,
-                dueBalance: r.dueBalance ?? "0",
-                initialTab: "payments",
-                from: state.from,
-              },
-            },
-          });
-        }}
+        onClose={() => setEditPrimary(false)}
       />
     </div>
   );
 }
 
+/** Visa summary under the banner (Figma 10127:39130). */
+function VisaSummary({ visa }: { visa: VisaBooking }) {
+  return (
+    <div className="mbk-visa">
+      <p className="mbk-visa-title">{visa.visaTitle}</p>
+      <div className="mbk-visa-dur">
+        <span className="mbk-visa-dur-label">
+          <img src={ICON.calendar} width={16} height={16} alt="" aria-hidden />
+          Visa Duration:
+        </span>
+        <span className="mbk-visa-dur-row">
+          <span>{visa.dateRange}</span>
+          <span>{visa.visaDuration}</span>
+        </span>
+      </div>
+    </div>
+  );
+}
+
+/** Flight summary under the banner (Figma 10224:21037). */
+function FlightSummary({ flight }: { flight: FlightBooking }) {
+  return (
+    <div className="mbk-flight">
+      <div className="mbl-flight-head">
+        <div className="mbl-flight-head-row">
+          <span className="mbl-flight-route">
+            <span className="mbl-flight-plane">
+              <img src={ICON.plane} width={16} height={16} alt="" aria-hidden />
+            </span>
+            {flight.routeTitle}
+          </span>
+          <span className="mbl-flight-id">
+            <img src={ICON.dot} width={4} height={4} alt="" aria-hidden />
+            Booking ID: {flight.ref}
+          </span>
+        </div>
+        <img className="mbk-rule" src={ICON.flightRule} alt="" aria-hidden />
+      </div>
+      <FlightLeg flight={flight} />
+      <div className="mbl-note">
+        <img src={ICON.info} width={16} height={16} alt="" aria-hidden />
+        <span>{flight.note}</span>
+      </div>
+    </div>
+  );
+}
+
+export default MyBookingView;

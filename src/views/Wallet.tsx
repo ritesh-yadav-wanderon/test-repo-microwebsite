@@ -4,6 +4,7 @@ import { useAppNav } from "@/hooks/useAppNav";
 import { useIsDesktop } from "@/hooks/useIsDesktop";
 import PageSkeleton from "@/components/Skeleton";
 import EndMark from "@/components/ui/EndMark";
+import MobileAccountHeader from "@/components/MobileAccountHeader";
 import { ProfileHeader, ProfileRail, AccountBreadcrumbs } from "@/components/desktop/DesktopProfile";
 import "@/components/desktop/DesktopProfile.css";
 import "./Wallet.css";
@@ -49,8 +50,8 @@ const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 const todayLabel = () =>
   new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 
-/** Right-hand content of the Wallet page — Figma 6964:31277. */
-function WalletPanel() {
+/** Balance, activity and the voucher form — shared by desktop and mobile. */
+function useWalletState() {
   const [balance, setBalance] = useState(INITIAL_BALANCE);
   const [activity, setActivity] = useState(INITIAL_ACTIVITY);
   const [code, setCode] = useState("");
@@ -90,6 +91,13 @@ function WalletPanel() {
     setPin("");
     setMsg({ ok: true, text: `${inr(v.amount)} added to your wallet.` });
   };
+
+  return { balance, activity, code, setCode, pin, setPin, msg, setMsg, addVoucher };
+}
+
+/** Right-hand content of the Wallet page — Figma 6964:31277. */
+function WalletPanel() {
+  const { balance, activity, code, setCode, pin, setPin, msg, setMsg, addVoucher } = useWalletState();
 
   return (
     <div className="wlt-panel">
@@ -179,7 +187,88 @@ function WalletPanel() {
   );
 }
 
-/** Wallet page (/wallet). Desktop: account shell + panel. Mobile: header + panel. */
+/** Mobile Wallet content — Figma 10079:22495. */
+function WalletMobile() {
+  const { balance, activity, code, setCode, pin, setPin, msg, setMsg, addVoucher } = useWalletState();
+
+  return (
+    <div className="wlm-body">
+      <div className="wlm-card wlm-balance">
+        <span className="wlm-balance-img" aria-hidden>
+          <img src={`${P}stat-wallet.png`} alt="" />
+        </span>
+        <div className="wlm-balance-text">
+          <span className="wlm-balance-label">Wallet balance</span>
+          <span className="wlm-balance-value">{inr(balance)}</span>
+        </div>
+      </div>
+
+      <form className="wlm-voucher" onSubmit={addVoucher} noValidate>
+        <span className="wlm-voucher-img" aria-hidden>
+          <img src={`${W}voucher.png`} alt="" />
+        </span>
+        <div className="wlm-voucher-head">
+          <h2 className="wlm-voucher-title">Got a voucher? Add it to your wallet.</h2>
+          <p className="wlm-voucher-desc">
+            Enter your voucher or credit note code to add the amount to your WanderOn Wallet.
+          </p>
+        </div>
+        <div className="wlm-voucher-fields">
+          <input
+            className="wlm-input"
+            type="text"
+            value={code}
+            onChange={(e) => {
+              setCode(e.target.value);
+              setMsg(null);
+            }}
+            placeholder="Enter voucher or credit note code"
+            aria-label="Voucher or credit note code"
+            autoComplete="off"
+          />
+          <input
+            className="wlm-input"
+            type="password"
+            inputMode="numeric"
+            value={pin}
+            onChange={(e) => {
+              setPin(e.target.value);
+              setMsg(null);
+            }}
+            placeholder="Enter the voucher PIN"
+            aria-label="Voucher PIN"
+            autoComplete="off"
+          />
+          {msg && (
+            <p className={`wlm-msg${msg.ok ? " wlm-msg--ok" : ""}`} role="status">
+              {msg.text}
+            </p>
+          )}
+          <button className="wlm-add" type="submit">
+            Add to Wallet
+          </button>
+        </div>
+      </form>
+
+      <section className="wlm-card wlm-activity" aria-label="Recent activity">
+        <h2 className="wlm-activity-head">Recent activity</h2>
+        <ul className="wlm-activity-list">
+          {activity.map((a) => (
+            <li key={a.id} className="wlm-activity-row">
+              <div className="wlm-activity-text">
+                <p className="wlm-activity-title">{a.title}</p>
+                <p className="wlm-activity-detail">{a.detail}</p>
+              </div>
+              <span className="wlm-activity-amt">+{inr(a.amount)}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  );
+}
+
+/** Wallet page (/wallet). Desktop: account shell + panel. Mobile: Figma 10079:22494. */
 export default function Wallet() {
   const { isLoggedIn, authReady } = useAuth();
   const nav = useAppNav();
@@ -218,14 +307,9 @@ export default function Wallet() {
   }
 
   return (
-    <div className="wlt-m">
-      <header className="wlt-m-header">
-        <button className="wlt-m-back" type="button" onClick={() => nav.push("/profile")} aria-label="Go back">
-          <img src={`${P}icon-arrow-back.svg`} width={24} height={24} alt="" aria-hidden />
-          <span className="wlt-m-title">Wallet</span>
-        </button>
-      </header>
-      <WalletPanel />
+    <div className="wlm">
+      <MobileAccountHeader title="Account / Wallet" right="menu" />
+      <WalletMobile />
     </div>
   );
 }

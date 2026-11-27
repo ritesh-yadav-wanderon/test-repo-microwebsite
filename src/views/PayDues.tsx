@@ -3,6 +3,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useAppNav } from "@/hooks/useAppNav";
 import { useIsDesktop } from "@/hooks/useIsDesktop";
 import PageSkeleton from "@/components/Skeleton";
+import MobileAccountHeader from "@/components/MobileAccountHeader";
 import {
   getBookings,
   getBillItems,
@@ -15,8 +16,11 @@ const A = "/figma/pay-dues/";
 const TRIP_THUMB = "/figma/my-booking/trip-thumb.png";
 const WALLET_ICON = "/figma/account/stat-wallet.png";
 const BACK_DESKTOP = "/figma/desktop-account/icon-arrow-back.svg";
-const BACK_MOBILE = "/figma/account/icon-arrow-back.svg";
 const CHECKBOX_ON = "/figma/booking/checkbox-checked.svg";
+/** Mobile-only assets (Figma 10079:22045). */
+const MF = "/figma/m-forms/";
+const ROUTE_LINE = "/figma/m-bookings/dash-line.svg";
+const END_HEART = "/figma/event/footer-heart.svg";
 
 /** WanderOn Wallet balance available for this payment (Figma 9419:21574). */
 const WALLET_BALANCE = 500;
@@ -36,7 +40,7 @@ interface PayDuesProps {
   bookingRef: string;
 }
 
-/** Payments / Pay Pending Dues — Figma 7196:31721. */
+/** Payments / Pay Pending Dues — desktop Figma 7196:31721, mobile 10079:22045. */
 export default function PayDues({ bookingRef }: PayDuesProps) {
   const { isLoggedIn, authReady } = useAuth();
   const nav = useAppNav();
@@ -200,8 +204,7 @@ export default function PayDues({ bookingRef }: PayDuesProps) {
     </section>
   );
 
-  const paymentPanel = (
-    <div className="pdu-pay">
+  const paymentSummary = (dash: string) => (
       <section className="pdu-card pdu-summary">
         <div className="pdu-pill">
           <img src={`${A}icon-receipt.svg`} width={16} height={16} alt="" aria-hidden />
@@ -212,14 +215,14 @@ export default function PayDues({ bookingRef }: PayDuesProps) {
             <span className="pdu-sum-trip-name">{booking.tripTitle}</span>
             <span>&#8377;{booking.dueBalance}/-</span>
           </div>
-          <img className="pdu-dash" src={`${A}divider-right.svg`} alt="" aria-hidden />
+          <img className="pdu-dash" src={dash} alt="" aria-hidden />
         </div>
         <div className="pdu-sum-block">
           <div className="pdu-line">
             <span>WanderOn Wallet</span>
             <span>{walletUsed ? `-₹${formatINR(walletUsed)}/-` : "₹0/-"}</span>
           </div>
-          <img className="pdu-dash" src={`${A}divider-right.svg`} alt="" aria-hidden />
+          <img className="pdu-dash" src={dash} alt="" aria-hidden />
         </div>
         <div className="pdu-topay">
           <span className="pdu-topay-label">To Pay</span>
@@ -229,7 +232,9 @@ export default function PayDues({ bookingRef }: PayDuesProps) {
           </div>
         </div>
       </section>
+  );
 
+  const walletToggle = (checkedIcon: string) => (
       <button
         type="button"
         className="pdu-wallet"
@@ -248,12 +253,32 @@ export default function PayDues({ bookingRef }: PayDuesProps) {
         </span>
         <span className="pdu-check" aria-hidden>
           {useWallet ? (
-            <img className="pdu-check-on" src={CHECKBOX_ON} alt="" />
+            <img className="pdu-check-on" src={checkedIcon} alt="" />
           ) : (
             <img src={`${A}checkbox.svg`} width={20} height={20} alt="" />
           )}
         </span>
       </button>
+  );
+
+  const confirmation =
+    confirmed !== null ? (
+      <div className="pdu-confirm" role="status">
+        Payment of &#8377;{formatINR(confirmed)}/- for booking {booking.ref} has been
+        initiated. You&apos;ll receive a confirmation on WhatsApp and email shortly.
+      </div>
+    ) : null;
+
+  const hint = (
+    <p id="pdu-amount-hint" className="pdu-hint" role={error ? "alert" : undefined}>
+      {error ? `*${error}` : `*Minimum transaction amount is ₹${formatINR(MIN_TRANSACTION)}/-`}
+    </p>
+  );
+
+  const paymentPanel = (
+    <div className="pdu-pay">
+      {paymentSummary(`${A}divider-right.svg`)}
+      {walletToggle(CHECKBOX_ON)}
 
       <div className="pdu-amount-wrap">
         <div className={`pdu-field${error ? " pdu-field--error" : ""}`}>
@@ -280,18 +305,11 @@ export default function PayDues({ bookingRef }: PayDuesProps) {
             <img src={`${A}icon-edit.svg`} width={24} height={24} alt="" aria-hidden />
           </button>
         </div>
-        <p id="pdu-amount-hint" className="pdu-hint" role={error ? "alert" : undefined}>
-          {error ? `*${error}` : `*Minimum transaction amount is ₹${formatINR(MIN_TRANSACTION)}/-`}
-        </p>
+        {hint}
         <button type="button" className="pdu-paynow" onClick={onPay}>
           Pay Now
         </button>
-        {confirmed !== null && (
-          <div className="pdu-confirm" role="status">
-            Payment of &#8377;{formatINR(confirmed)}/- for booking {booking.ref} has been
-            initiated. You&apos;ll receive a confirmation on WhatsApp and email shortly.
-          </div>
-        )}
+        {confirmation}
       </div>
     </div>
   );
@@ -316,18 +334,97 @@ export default function PayDues({ bookingRef }: PayDuesProps) {
     );
   }
 
+  // ── Mobile (Figma 10079:22045) ──
   return (
     <div className="pdu-page pdu-page--mobile">
-      <header className="pdu-mheader">
-        <button type="button" className="pdu-mheader-left" onClick={goBack} aria-label="Go back">
-          <img src={BACK_MOBILE} width={24} height={24} alt="" aria-hidden />
-          <span className="pdu-mheader-title">Pay Pending Dues</span>
+      <MobileAccountHeader title="Payments / Pending Dues" right="close" onBack={goBack} onClose={goBack} />
+      <div className="pdm-body">
+        <section className="pdm-trip">
+          <div className="pdm-trip-img">
+            <img src={TRIP_THUMB} alt="" />
+          </div>
+          <div className="pdm-trip-info">
+            <h2 className="pdm-trip-title">{booking.tripTitle}</h2>
+            <div className="pdm-route">
+              <div className="pdm-route-ends">
+                <span className="pdm-route-end">
+                  <img src={`${A}icon-location.svg`} width={10} height={12} alt="" aria-hidden />
+                  Pick Up
+                </span>
+                <img className="pdm-route-line" src={ROUTE_LINE} width={240} height={1} alt="" aria-hidden />
+                <span className="pdm-route-end">
+                  <img src={`${A}icon-location.svg`} width={10} height={12} alt="" aria-hidden />
+                  Drop
+                </span>
+                <span className="pdm-route-dur">{booking.durationLabel}</span>
+              </div>
+              <div className="pdm-route-places">
+                <div className="pdm-route-place">
+                  <span className="pdm-route-name">{booking.pickUp}</span>
+                  <span className="pdm-route-date">{startDate}</span>
+                </div>
+                <div className="pdm-route-place pdm-route-place--end">
+                  <span className="pdm-route-name">{booking.drop}</span>
+                  <span className="pdm-route-date">{endDate}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div className="pdm-cities">
+            {BOOKING_DEFAULTS.cities.map((c, i) => (
+              <span className="pdu-city" key={c}>
+                {i > 0 && <img src={`${A}dot.svg`} width={3} height={3} alt="" aria-hidden />}
+                <span>{c}</span>
+              </span>
+            ))}
+          </div>
+        </section>
+
+        {walletToggle(`${MF}checkbox-checked.svg`)}
+        {paymentSummary(`${MF}summary-dash.svg`)}
+
+        <div className="pdm-end" aria-hidden>
+          <img src={END_HEART} width={40} height={40} alt="" />
+          <p className="pdm-end-line pdm-end-line--first">Life&apos;s a Trip,</p>
+          <p className="pdm-end-line">Let&apos;s Make Yours Epic!</p>
+        </div>
+      </div>
+
+      <div className="pdm-cta">
+        {confirmation}
+        <div className={`pdm-field${error ? " pdm-field--error" : ""}`}>
+          <label className="pdm-field-label" htmlFor="pdu-amount">
+            Pay Due Amount
+          </label>
+          <div className="pdm-field-row">
+            <span className="pdm-field-amt">
+              <span>&#8377;</span>
+              <input
+                id="pdu-amount"
+                ref={inputRef}
+                className="pdm-field-input"
+                inputMode="numeric"
+                value={displayAmount}
+                onChange={(e) => onAmountChange(e.target.value)}
+                aria-invalid={!!error}
+                aria-describedby="pdu-amount-hint"
+              />
+              <span>/-</span>
+            </span>
+            <button
+              type="button"
+              className="pdm-field-edit"
+              aria-label="Edit amount"
+              onClick={() => inputRef.current?.focus()}
+            >
+              <img src={`${MF}icon-edit.svg`} width={18} height={18} alt="" aria-hidden />
+            </button>
+          </div>
+        </div>
+        {hint}
+        <button type="button" className="pdu-paynow pdm-paynow" onClick={onPay}>
+          Pay Now
         </button>
-      </header>
-      <div className="pdu-mbody">
-        {tripCard}
-        {orderSummary}
-        {paymentPanel}
       </div>
     </div>
   );

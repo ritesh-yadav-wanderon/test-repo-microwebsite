@@ -4,12 +4,13 @@ import { useAppNav } from "@/hooks/useAppNav";
 import { useIsDesktop } from "@/hooks/useIsDesktop";
 import PageSkeleton from "@/components/Skeleton";
 import EndMark from "@/components/ui/EndMark";
+import MobileAccountHeader from "@/components/MobileAccountHeader";
 import { ProfileHeader, ProfileRail, AccountBreadcrumbs } from "@/components/desktop/DesktopProfile";
 import "@/components/desktop/DesktopProfile.css";
 import "./Coupons.css";
 
 const C = "/figma/coupons/";
-const P = "/figma/account/";
+const M = "/figma/m-account-1/";
 
 type CouponStatus = "available" | "used" | "expired";
 
@@ -165,8 +166,8 @@ function LockedCard({ onUnlock }: { onUnlock: () => void }) {
   );
 }
 
-/** Right-hand content of the Coupons page — Figma 6964:31609. */
-function CouponsPanel() {
+/** Tab, unlock and copy state — shared by desktop and mobile. */
+function useCouponsState() {
   const [tab, setTab] = useState<CouponStatus>("available");
   const [unlocked, setUnlocked] = useState<string[]>([]);
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -185,6 +186,16 @@ function CouponsPanel() {
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => setCopiedId(null), 1800);
   };
+
+  const unlock = (id: string) => setUnlocked((u) => [...u, id]);
+  const isLocked = (c: Coupon) => !!c.locked && !unlocked.includes(c.id);
+
+  return { tab, setTab, count, visible, copiedId, onCopy, unlock, isLocked };
+}
+
+/** Right-hand content of the Coupons page — Figma 6964:31609. */
+function CouponsPanel() {
+  const { tab, setTab, count, visible, copiedId, onCopy, unlock, isLocked } = useCouponsState();
 
   return (
     <div className="cpn-panel">
@@ -213,8 +224,8 @@ function CouponsPanel() {
       ) : (
         <div className="cpn-grid">
           {visible.map((c) =>
-            c.locked && !unlocked.includes(c.id) ? (
-              <LockedCard key={c.id} onUnlock={() => setUnlocked((u) => [...u, c.id])} />
+            isLocked(c) ? (
+              <LockedCard key={c.id} onUnlock={() => unlock(c.id)} />
             ) : (
               <CouponCard key={c.id} c={c} copied={copiedId === c.id} onCopy={onCopy} />
             )
@@ -225,7 +236,112 @@ function CouponsPanel() {
   );
 }
 
-/** Coupons page (/coupons). Desktop: account shell + panel. Mobile: header + panel. */
+/** Mobile coupon ticket — Figma 6763:16945. */
+function CouponCardMobile({
+  c,
+  copied,
+  onCopy,
+}: {
+  c: Coupon;
+  copied: boolean;
+  onCopy: (c: Coupon) => void;
+}) {
+  const used = c.status !== "available";
+  return (
+    <article className={`cpm-card${used ? " cpm-card--used" : ""}`}>
+      <img className="cpm-card-bg" src={`${M}coupon-ticket.svg`} width={384} height={208} alt="" aria-hidden />
+      <div className="cpm-card-top">
+        <div className="cpm-card-offer">
+          <span className="cpm-card-icon">
+            <img src={`${M}coupon-percent.svg`} width={28} height={28} alt="" aria-hidden />
+          </span>
+          <div className="cpm-card-offer-text">
+            <p className="cpm-card-heading">{c.heading}</p>
+            <p className="cpm-card-desc">{c.offer}</p>
+          </div>
+        </div>
+        <p className="cpm-card-valid">
+          <span>Valid till: </span>
+          <strong> {c.validity}</strong>
+        </p>
+      </div>
+      <p className="cpm-card-label">
+        {c.status === "used" ? "Used" : c.status === "expired" ? "Expired" : "Copy Code"}
+      </p>
+      <button
+        type="button"
+        className="cpm-card-code"
+        onClick={() => onCopy(c)}
+        disabled={used}
+        aria-label={used ? `Coupon code ${c.code}` : `Copy coupon code ${c.code}`}
+      >
+        <img src={`${M}coupon-copy.svg`} width={20} height={20} alt="" aria-hidden />
+        <span className="cpm-card-code-text">{c.code}</span>
+        {copied && <span className="cpm-card-copied">Copied!</span>}
+      </button>
+    </article>
+  );
+}
+
+/** Mobile locked "Unlock Now" ticket — Figma 6763:16969. */
+function LockedCardMobile({ onUnlock }: { onUnlock: () => void }) {
+  return (
+    <button type="button" className="cpm-locked" onClick={onUnlock} aria-label="Unlock coupon">
+      <img className="cpm-locked-bg" src={`${M}coupon-ticket-locked.svg`} width={384} height={239} alt="" aria-hidden />
+      <span className="cpm-locked-pattern" aria-hidden />
+      <span className="cpm-locked-cta">
+        <img src={`${M}coupon-gift.svg`} width={61} height={61} alt="" aria-hidden />
+        <span>Unlock Now</span>
+      </span>
+    </button>
+  );
+}
+
+/** Mobile Coupons content — Figma 6763:16738. */
+function CouponsMobile() {
+  const { tab, setTab, count, visible, copiedId, onCopy, unlock, isLocked } = useCouponsState();
+
+  return (
+    <div className="cpm-body">
+      <div className="cpm-chips" role="tablist" aria-label="Coupon status">
+        {TABS.map((t) => (
+          <button
+            key={t.key}
+            type="button"
+            role="tab"
+            aria-selected={tab === t.key}
+            className={`cpm-chip${tab === t.key ? " cpm-chip--active" : ""}`}
+            onClick={() => setTab(t.key)}
+          >
+            {t.label} ({count(t.key)})
+          </button>
+        ))}
+      </div>
+
+      {visible.length === 0 ? (
+        <p className="cpm-empty">{EMPTY_TEXT[tab]}</p>
+      ) : (
+        <div className="cpm-list">
+          {visible.map((c) =>
+            isLocked(c) ? (
+              <LockedCardMobile key={c.id} onUnlock={() => unlock(c.id)} />
+            ) : (
+              <CouponCardMobile key={c.id} c={c} copied={copiedId === c.id} onCopy={onCopy} />
+            )
+          )}
+        </div>
+      )}
+
+      <div className="cpm-end" aria-hidden>
+        <img src="/figma/event/footer-heart.svg" width={40} height={40} alt="" />
+        <p className="cpm-end-line cpm-end-line--medium">Life&rsquo;s a Trip,</p>
+        <p className="cpm-end-line">Let&rsquo;s Make Yours Epic!</p>
+      </div>
+    </div>
+  );
+}
+
+/** Coupons page (/coupons). Desktop: account shell + panel. Mobile: Figma 6763:16737. */
 export default function Coupons() {
   const { isLoggedIn, authReady } = useAuth();
   const nav = useAppNav();
@@ -264,14 +380,9 @@ export default function Coupons() {
   }
 
   return (
-    <div className="cpn-m">
-      <header className="cpn-m-header">
-        <button className="cpn-m-back" type="button" onClick={() => nav.push("/profile")} aria-label="Go back">
-          <img src={`${P}icon-arrow-back.svg`} width={24} height={24} alt="" aria-hidden />
-          <span className="cpn-m-title">Coupons</span>
-        </button>
-      </header>
-      <CouponsPanel />
+    <div className="cpm">
+      <MobileAccountHeader title="Account / Coupons" right="close" />
+      <CouponsMobile />
     </div>
   );
 }

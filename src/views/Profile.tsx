@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useBooking } from "@/context/BookingContext";
 import { getBookings, type BookingSummary } from "@/repositories";
-import BurgerMenu from "@/components/BurgerMenu";
+import MobileAccountHeader from "@/components/MobileAccountHeader";
 import { useAppNav } from "@/hooks/useAppNav";
 import PageSkeleton from "@/components/Skeleton";
 import { useIsDesktop } from "@/hooks/useIsDesktop";
@@ -16,8 +16,10 @@ interface MenuItem {
   label: string;
   icon: string;
   onClick?: () => void;
-  /** Logout uses a slightly darker chevron (Figma 10059:19432). */
+  /** My Profile / Logout use a slightly darker chevron (Figma 11987:10973, 10059:19432). */
   chevron?: string;
+  /** Those two rows are 10px-padded in the frame instead of 12px. */
+  compact?: boolean;
 }
 
 interface MenuGroup {
@@ -31,7 +33,6 @@ export default function Profile() {
   const { statusOf } = useBooking();
   const nav = useAppNav();
   const isDesktop = useIsDesktop();
-  const [menuOpen, setMenuOpen] = useState(false);
 
   // Gate: once auth is verified, if not logged in, open login and go home.
   useEffect(() => {
@@ -113,6 +114,13 @@ export default function Profile() {
     {
       title: "Account & Support",
       items: [
+        {
+          label: "My Profile",
+          icon: "/figma/desktop-account/icon-profile.svg",
+          onClick: () => nav.push("/my-profile"),
+          chevron: `${P}icon-chevron-logout.svg`,
+          compact: true,
+        },
         { label: "Help  & Support", icon: `${P}icon-help.svg`, onClick: () => nav.push("/support") },
         { label: "Settings", icon: `${P}icon-settings.svg`, onClick: () => nav.push("/settings") },
         {
@@ -120,6 +128,7 @@ export default function Profile() {
           icon: `${P}icon-logout.svg`,
           onClick: handleLogout,
           chevron: `${P}icon-chevron-logout.svg`,
+          compact: true,
         },
       ],
     },
@@ -128,35 +137,7 @@ export default function Profile() {
   return (
     <div className="prf-page">
       {/* ── Header (Figma 10059:19318) ── */}
-      <header className="prf-header">
-        <button
-          className="prf-header-left"
-          type="button"
-          onClick={() => exitToMainPage(nav)}
-          aria-label="Go back"
-        >
-          <img src={`${P}icon-arrow-back.svg`} width={24} height={24} alt="" aria-hidden />
-          <span className="prf-header-title">Account</span>
-        </button>
-        <div className="prf-header-right">
-          <button
-            className="prf-header-bell"
-            type="button"
-            aria-label="Notifications"
-            onClick={() => nav.push("/notifications")}
-          >
-            <img src={`${P}icon-bell.svg`} width={36} height={36} alt="" aria-hidden />
-          </button>
-          <button
-            className="prf-header-burger"
-            type="button"
-            aria-label="Open menu"
-            onClick={() => setMenuOpen(true)}
-          >
-            <img src={`${P}icon-burger.svg`} width={33} height={18} alt="" aria-hidden />
-          </button>
-        </div>
-      </header>
+      <MobileAccountHeader title="Account" onBack={() => exitToMainPage(nav)} />
 
       <div className="prf-content">
         {/* ── Greeting ── */}
@@ -238,7 +219,7 @@ export default function Profile() {
               <p className="prf-menu-title">{g.title}</p>
               <div className="prf-menu-list">
                 {g.items.map((item) => (
-                  <button key={item.label} type="button" className="prf-row" onClick={item.onClick}>
+                  <button key={item.label} type="button" className={`prf-row${item.compact ? " prf-row--compact" : ""}`} onClick={item.onClick}>
                     <span className="prf-row-left">
                       <img src={item.icon} width={20} height={20} alt="" aria-hidden loading="lazy" />
                       <span className="prf-row-label">{item.label}</span>
@@ -259,8 +240,6 @@ export default function Profile() {
           ))}
         </div>
       </div>
-
-      <BurgerMenu isOpen={menuOpen} onClose={() => setMenuOpen(false)} />
     </div>
   );
 }

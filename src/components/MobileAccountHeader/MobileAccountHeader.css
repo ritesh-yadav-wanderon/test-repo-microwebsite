@@ -1,0 +1,83 @@
+/* Mobile account header — Figma 10059:19318 */
+.mah {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  width: 100%;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 16px;
+  box-sizing: border-box;
+  background: #fff;
+  border-bottom: 1px solid #e5e5e5;
+  flex-shrink: 0;
+  font-family: var(--font);
+}
+.mah-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+.mah-left img {
+  display: block;
+  flex-shrink: 0;
+}
+.mah-title {
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 24px;
+  letter-spacing: 0.08px;
+  color: #202020;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mah-suffix {
+  font-size: 14px;
+  font-weight: 500;
+}
+.mah-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+.mah-bell,
+.mah-burger,
+.mah-close {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+.mah-bell {
+  width: 36px;
+  height: 36px;
+}
+.mah-burger {
+  width: 32px;
+  height: 46px;
+}
+.mah-burger img {
+  display: block;
+  margin: 0 -1px -2px 0;
+}
+.mah-close {
+  width: 30px;
+  height: 30px;
+}
+.mah img {
+  display: block;
+}

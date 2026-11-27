@@ -263,78 +263,236 @@
   white-space: nowrap;
 }
 
-/* ── Mobile standalone (<1024px) ── */
-.wlt-m {
+/* ── Mobile (<1024px) — Figma 10079:22494 ── */
+.wlm {
   min-height: 100dvh;
   max-width: var(--app-width);
   margin: 0 auto;
-  background: #f5f5f5;
-  font-family: var(--font);
-}
-.wlt-m-header {
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  height: 64px;
-  display: flex;
-  align-items: center;
-  padding: 20px 16px;
-  box-sizing: border-box;
   background: #fff;
-  border-bottom: 1px solid #e5e5e5;
+  font-family: var(--font);
 }
-.wlt-m-back {
+.wlm-body {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 12px 16px 40px;
+}
+.wlm-card {
+  background: #fff;
+  border: 1px solid #f5f5f5;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.06));
+  box-sizing: border-box;
+}
+
+/* Wallet balance (10079:22610) */
+.wlm-balance {
+  height: 91px;
+  padding: 12px;
+  border-radius: 8px;
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 0;
-  border: none;
-  background: none;
-  cursor: pointer;
+  gap: 8px;
 }
-.wlt-m-back img {
-  display: block;
+.wlm-balance-img {
+  position: relative;
   flex-shrink: 0;
+  width: 61px;
+  height: 61px;
+  overflow: hidden;
 }
-.wlt-m-title {
-  font-family: var(--font);
-  font-size: 16px;
+.wlm-balance-img img {
+  position: absolute;
+  left: -30.91%;
+  top: -11.2%;
+  width: 160%;
+  height: 122.4%;
+  max-width: none;
+}
+.wlm-balance-text {
+  height: 61px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  text-transform: uppercase;
+}
+.wlm-balance-label {
+  height: 15px;
+  display: flex;
+  align-items: center;
+  font-size: 12px;
   line-height: 24px;
-  letter-spacing: 0.08px;
-  color: #202020;
+  letter-spacing: 0.42px;
+  color: #757575;
+  white-space: nowrap;
 }
-.wlt-m .wlt-panel {
-  padding: 16px 16px 40px;
+.wlm-balance-value {
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 24px;
+  letter-spacing: 0.63px;
+  color: #3d3d3d;
 }
-.wlt-m .wlt-voucher {
+
+/* Voucher card (10079:22642) */
+.wlm-voucher {
+  display: flex;
   flex-direction: column;
   align-items: stretch;
+  gap: 20px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: #fff;
+  filter: drop-shadow(1px 1px 13.2px rgba(0, 0, 0, 0.11));
 }
-.wlt-m .wlt-voucher-img {
-  align-self: flex-start;
+.wlm-voucher-img {
+  position: relative;
+  width: 118px;
+  height: 99px;
+  overflow: hidden;
 }
-.wlt-m .wlt-voucher-row {
+.wlm-voucher-img img {
+  position: absolute;
+  left: -12.8%;
+  top: 0;
+  width: 125.61%;
+  height: 100%;
+  max-width: none;
+}
+.wlm-voucher-head {
+  height: 58px;
+  display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 1px;
 }
-.wlt-m .wlt-input {
-  flex: none;
-  width: 100%;
-}
-.wlt-m .wlt-add {
-  width: 100%;
-}
-.wlt-m .wlt-activity-row {
-  align-items: flex-start;
-  gap: 12px;
-}
-.wlt-m .wlt-activity-title {
+.wlm-voucher-title {
+  margin: 0;
   font-size: 14px;
+  font-weight: 500;
+  line-height: 21px;
+  text-transform: capitalize;
+  color: #3d3d3d;
 }
-.wlt-m .wlt-activity-detail {
+.wlm-voucher-desc {
+  margin: 0;
   font-size: 12px;
-  line-height: 18px;
+  line-height: 21px;
+  color: #3d3d3d;
 }
-.wlt-m .wlt-activity-amt {
+.wlm-voucher-fields {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+.wlm-input {
+  width: 100%;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: #f9fafa;
+  box-sizing: border-box;
+  font-family: var(--font);
   font-size: 14px;
+  line-height: 21px;
+  color: #3d3d3d;
+  outline: none;
+}
+.wlm-input::placeholder {
+  color: #ababab;
+}
+.wlm-input:focus {
+  border-color: #015f74;
+}
+.wlm-add {
+  width: 133px;
+  height: 36px;
+  padding: 10px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 8px;
+  background: #015f74;
+  font-family: var(--font);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 21px;
+  color: #fff;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.wlm-msg {
+  margin: -8px 0 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: #c62828;
+}
+.wlm-msg--ok {
+  color: #316868;
+}
+
+/* Recent activity (10079:22643) */
+.wlm-activity {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 20px;
+  border-radius: 16px;
+}
+.wlm-activity-head {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 24px;
+  letter-spacing: 0.42px;
+  text-transform: uppercase;
+  color: #757575;
+}
+.wlm-activity-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.wlm-activity-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.wlm-activity-row + .wlm-activity-row {
+  padding-top: 8px;
+  border-top: 1px solid #e6e6e6;
+}
+.wlm-activity-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.wlm-activity-title,
+.wlm-activity-detail {
+  margin: 0;
+  line-height: 24px;
+}
+.wlm-activity-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: #3d3d3d;
+}
+.wlm-activity-detail {
+  font-size: 12px;
+  color: #757575;
+}
+.wlm-activity-amt {
+  flex-shrink: 0;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  color: #316868;
+  white-space: nowrap;
 }

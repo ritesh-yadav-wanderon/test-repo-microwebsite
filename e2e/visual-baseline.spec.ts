@@ -86,7 +86,6 @@ const PAGES: {
   { name: "legal", path: "/legal" },
   { name: "cancellation", path: "/bookings/WON999999/cancellation" },
   { name: "notifications", path: "/notifications" },
-  { name: "payments", path: "/payments" },
   { name: "my-profile", path: "/my-profile" },
   // Both pages' hero <video> genuinely decodes/plays frame-to-frame in this
   // headless browser — under load (full-suite runs, not isolated ones) that

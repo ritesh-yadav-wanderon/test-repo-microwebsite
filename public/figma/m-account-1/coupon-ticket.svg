@@ -1,0 +1,32 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="384" height="208" viewBox="0 0 384 208" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="Subtract" filter="url(#filter0_d_0_43)">
+<use xlink:href="#stroke0_0_43" fill="white"/>
+<use xlink:href="#stroke0_0_43" fill="url(#paint0_linear_0_43)" fill-opacity="0.2"/>
+<mask id="stroke1_0_43" fill="white">
+<use xlink:href="#stroke0_0_43"/>
+</mask>
+<path d="M359 11C365.627 11 371 16.1464 371 22.4947V90.2631C371 92.4723 369.198 94.2163 367.013 94.5445C362.772 95.1818 359 97.005 359 101.042C359 105.079 362.772 106.902 367.013 107.54C369.198 107.868 371 109.612 371 111.821V181.505C371 187.854 365.627 193 359 193H25C18.3726 193 13 187.854 13 181.505L13 111.821C13 109.612 14.8022 107.868 16.9868 107.54C21.2281 106.902 25 105.079 25 101.042C25 97.005 21.2281 95.1818 16.9868 94.5445C14.8022 94.2163 13 92.4723 13 90.2632L13 22.4947C13 16.1464 18.3726 11 25 11H359Z" stroke-width="2" stroke="url(#paint1_linear_0_43)" mask="url(#stroke1_0_43)"/>
+</g>
+<defs>
+<filter id="filter0_d_0_43" x="0" y="0" width="384" height="208" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feMorphology radius="1" operator="dilate" in="SourceAlpha" result="effect1_dropShadow_0_43"/>
+<feOffset dy="2"/>
+<feGaussianBlur stdDeviation="6"/>
+<feComposite in2="hardAlpha" operator="out"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.08 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_43"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_0_43" result="shape"/>
+</filter>
+<linearGradient id="paint0_linear_0_43" x1="192" y1="11" x2="192" y2="193" gradientUnits="userSpaceOnUse">
+<stop stop-color="#EBFCFF"/>
+<stop offset="1" stop-color="#FFFDEB"/>
+</linearGradient>
+<linearGradient id="paint1_linear_0_43" x1="192" y1="11" x2="192" y2="193" gradientUnits="userSpaceOnUse">
+<stop stop-color="#E2F1F3"/>
+<stop offset="1" stop-color="#EEEDD6"/>
+</linearGradient>
+<path id="stroke0_0_43" d="M359 11C365.627 11 371 16.1464 371 22.4947V90.2631C371 92.4723 369.198 94.2163 367.013 94.5445C362.772 95.1818 359 97.005 359 101.042C359 105.079 362.772 106.902 367.013 107.54C369.198 107.868 371 109.612 371 111.821V181.505C371 187.854 365.627 193 359 193H25C18.3726 193 13 187.854 13 181.505L13 111.821C13 109.612 14.8022 107.868 16.9868 107.54C21.2281 106.902 25 105.079 25 101.042C25 97.005 21.2281 95.1818 16.9868 94.5445C14.8022 94.2163 13 92.4723 13 90.2632L13 22.4947C13 16.1464 18.3726 11 25 11H359Z"/>
+</defs>
+</svg>

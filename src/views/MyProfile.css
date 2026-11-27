@@ -1,4 +1,4 @@
-/* MyProfile — Figma 3626:10342 */
+/* Mobile "Account / Profile" — Figma 10059:19433 (desktop renders DesktopProfile) */
 
 .mprf-page {
   display: flex;
@@ -7,83 +7,28 @@
   background: #fff;
   max-width: var(--app-width, 460px);
   margin: 0 auto;
-}
-
-/* ── Header ── */
-.mprf-header {
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  background: #ffffff;
-  border-bottom: 1px solid #e5e5e5;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 20px 16px;
-  box-sizing: border-box;
-  flex-shrink: 0;
-}
-.mprf-header-left {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.mprf-header-back {
-  width: 24px;
-  height: 24px;
-  background: none;
-  border: none;
-  padding: 0;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-.mprf-header-back img { display: block; width: 100%; height: 100%; }
-.mprf-header-title {
   font-family: var(--font);
-  font-size: 16px;
-  font-weight: 400;
-  color: #202020;
-  line-height: 24px;
-  letter-spacing: 0.08px;
-  white-space: nowrap;
 }
-.mprf-header-bell {
-  width: 36px;
-  height: 36px;
-  background: none;
-  border: none;
-  padding: 0;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-.mprf-header-bell img { display: block; width: 100%; height: 100%; }
 
-/* ── Scrollable content ── */
+/* Header: shared MobileAccountHeader (10059:19513) */
+
+/* ── Content (10059:19434) ── */
 .mprf-content {
-  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 30px;
-  padding: 20px 20px 40px;
+  padding: 12px 16px 30px;
   box-sizing: border-box;
   width: 100%;
-  overflow-y: auto;
 }
 
-/* ── Avatar + name ── */
-.mprf-user-section {
+/* ── Avatar + greeting ── */
+.mprf-user {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 12px;
-  flex-shrink: 0;
 }
 .mprf-avatar {
   width: 60px;
@@ -93,307 +38,274 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
 }
 .mprf-avatar-initial {
-  font-family: var(--font);
   font-size: 24px;
   font-weight: 400;
-  color: #755d05;
   line-height: 24px;
   letter-spacing: 0.06px;
+  color: #755d05;
 }
 .mprf-name {
-  font-size: 16px;
-  color: #202020;
   margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
   letter-spacing: 0.04px;
+  color: #202020;
   white-space: nowrap;
 }
-.mprf-name-hi   { font-weight: 400; }
-.mprf-name-user { font-weight: 600; letter-spacing: 0.08px; }
 
-/* ── Email confirmation banner ── */
-.mprf-email-banner {
+/* ── Email confirmation (10059:19439) ── */
+.mprf-banner {
   width: 100%;
-  background: #f5f5f5;
-  border-radius: 8px;
-  padding: 12px;
   display: flex;
   flex-direction: column;
   gap: 8px;
+  padding: 12px;
   box-sizing: border-box;
-  flex-shrink: 0;
+  border-radius: 8px;
+  background: #f5f5f5;
+  backdrop-filter: blur(7px);
+  overflow: hidden;
 }
 .mprf-banner-row {
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  width: 100%;
 }
 .mprf-banner-icon {
-  flex-shrink: 0;
   display: block;
-  margin-top: 2px;
+  flex-shrink: 0;
 }
 .mprf-banner-text {
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 0;
 }
 .mprf-banner-title {
-  font-family: var(--font);
-  font-size: 16px;
-  font-weight: 400;
-  color: #3d3d3d;
-  line-height: 24px;
   margin: 0;
-  white-space: nowrap;
+  font-size: 16px;
+  line-height: 24px;
+  color: #3d3d3d;
 }
 .mprf-banner-sub {
-  font-family: var(--font);
-  font-size: 14px;
-  font-weight: 400;
-  color: #757575;
-  line-height: 21px;
   margin: 0;
+  font-size: 14px;
+  line-height: 21px;
   letter-spacing: 0.056px;
+  color: #757575;
 }
 .mprf-banner-close {
-  width: 18px;
-  height: 20px;
-  background: none;
-  border: none;
-  padding: 0;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   flex-shrink: 0;
+  width: 18px;
+  height: 19.862px;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
 }
-.mprf-banner-close img { display: block; }
-.mprf-confirm-btn {
+.mprf-banner-close img {
+  display: block;
+}
+.mprf-banner-btn {
   width: 100%;
   height: 48px;
-  background: #fff;
+  padding: 4px 10px;
   border: none;
   border-radius: 12px;
-  box-shadow: 0px 0px 20px 2px rgba(0, 0, 0, 0.04);
+  background: #fff;
+  box-shadow: 0 0 20px 2px rgba(0, 0, 0, 0.04);
   font-family: var(--font);
   font-size: 14px;
-  font-weight: 400;
+  line-height: 21px;
   color: #3d3d3d;
   cursor: pointer;
-  line-height: 21px;
 }
 
-/* ── Form section ── */
-.mprf-form-section {
+/* ── Form (11835:13691) ── */
+.mprf-form {
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  flex-shrink: 0;
+  gap: 30px;
+  margin: 0;
 }
+/* The section head sits 20px above the fields; the rest are 30px apart */
 .mprf-section-head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  width: 100%;
+  gap: 10px;
+  margin-bottom: -10px;
 }
-.mprf-section-head-left {
+.mprf-section-title {
+  flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 8px;
-}
-.mprf-section-title {
-  font-family: var(--font);
   font-size: 14px;
-  font-weight: 600;
-  color: #202020;
+  font-weight: 500;
   line-height: 18.2px;
+  color: #202020;
+  white-space: nowrap;
 }
-.mprf-edit-btn {
+.mprf-section-title img,
+.mprf-edit img {
+  display: block;
+  flex-shrink: 0;
+}
+.mprf-edit {
   width: 24px;
   height: 24px;
-  background: none;
-  border: none;
   padding: 0;
+  border: none;
+  background: none;
   cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  flex-shrink: 0;
 }
-.mprf-edit-btn img { display: block; }
 
-/* ── Fields list ── */
-/* WhatsApp + alternate number share one row */
+.mprf-fields,
+.mprf-row {
+  display: grid;
+  gap: 16px;
+}
+.mprf-row--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+/* WhatsApp + alternate stay stacked on phones; side by side only ≥760px */
 .mprf-phones {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 30px;
 }
-/* Two numbers only fit side by side on wider screens (each needs its
-   country-code pill); phones keep them stacked. */
 @media (min-width: 760px) {
   .mprf-phones {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
+    gap: 16px;
   }
 }
 
-/* First / middle / last name share one row */
-.mprf-name-row {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.mprf-fields {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  width: 100%;
-}
-
-/* ── Floating label field wrapper ── */
-.mprf-field-wrap {
+/* ── Field ── */
+.mprf-field {
   position: relative;
-  height: 48px;
-  width: 100%;
-  flex-shrink: 0;
-}
-.mprf-field-wrap--flex {
-  flex: 1;
+  height: 56px;
   min-width: 0;
-  width: auto;
-}
-
-.mprf-field-inner {
-  position: absolute;
-  inset: 0;
   display: flex;
   align-items: center;
   gap: 10px;
+  padding: 8px 12px 8px 16px;
+  box-sizing: border-box;
   border: 1px solid #e5e5e5;
   border-radius: 8px;
-  padding: 8px 12px;
-  box-sizing: border-box;
   background: #fff;
-  overflow: hidden;
 }
-.mprf-field-inner--filled {
+.mprf-field--filled {
   border-color: #e6e6e6;
 }
-
-.mprf-float-label {
-  position: absolute;
-  top: -10px;
-  left: 10px;
-  background: #fff;
-  padding: 2px 4px;
-  font-family: var(--font);
-  font-size: 10px;
-  font-weight: 400;
-  color: #ababab;
-  line-height: 14px;
-  white-space: nowrap;
-  pointer-events: none;
-}
-
-/* ── Input element ── */
 .mprf-input {
   flex: 1;
   min-width: 0;
+  height: 24px;
+  padding: 0;
   border: none;
   outline: none;
   background: transparent;
   font-family: var(--font);
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 400;
-  color: #3c3c3c;
-  line-height: 20px;
-  letter-spacing: 0.035px;
-  padding: 0;
+  line-height: 24px;
+  color: #3d3d3d;
 }
 .mprf-input::placeholder {
-  font-size: 10px;
   color: #ababab;
-  line-height: 14px;
+  opacity: 1;
 }
-.mprf-input--text {
-  display: flex;
-  align-items: center;
+.mprf-label {
+  position: absolute;
+  top: -10px;
+  left: 12px;
+  padding: 2px 4px;
+  background: #fff;
+  font-size: 12px;
+  line-height: 16px;
+  color: #ababab;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  pointer-events: none;
 }
-.mprf-placeholder {
-  font-size: 10px;
-  color: #ababab;
-  line-height: 14px;
-  font-weight: 400;
+.mprf-label--number {
+  top: -11px;
+  left: 11px;
+}
+.mprf-trailing {
+  display: block;
+  flex-shrink: 0;
+  pointer-events: none;
 }
 
-.mprf-input-icon {
-  flex-shrink: 0;
-  display: block;
-  object-fit: contain;
+/* Select */
+.mprf-field--select {
+  cursor: pointer;
 }
-.mprf-input-trailing {
+.mprf-select {
+  appearance: none;
+  -webkit-appearance: none;
+  height: 100%;
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+.mprf-select--empty {
+  color: #ababab;
+}
+
+/* Phone: 116px code pill + number (gap 16) */
+.mprf-phone {
+  display: flex;
+  gap: 16px;
+  min-width: 0;
+}
+.mprf-field--code {
+  width: 116px;
+  flex-shrink: 0;
+  gap: 0;
+}
+.mprf-field--code .mprf-select {
+  width: 0;
+}
+.mprf-field--number {
+  flex: 1;
+}
+.mprf-number {
+  flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 2px;
+  cursor: text;
+}
+.mprf-verified {
+  display: block;
   flex-shrink: 0;
 }
 
-/* ── Country pill ── */
-.mprf-country-pill {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 48px;
-  border: 1px solid #e5e5e5;
-  border-radius: 8px;
-  padding: 14px 10px;
-  box-sizing: border-box;
-  background: #fff;
-  flex-shrink: 0;
-  white-space: nowrap;
-}
-.mprf-country-text {
-  font-family: var(--font);
-  font-size: 14px;
-  font-weight: 400;
-  color: #4e4e4e;
-  line-height: 21px;
-}
-
-/* ── Phone row ── */
-.mprf-phone-row {
-  display: flex;
-  align-items: center;
-  gap: 6px;
+/* ── Save (10059:19511) ── */
+.mprf-save {
   width: 100%;
   height: 48px;
-  flex-shrink: 0;
+  padding: 4px 30px;
+  border-radius: 30px;
+  background: linear-gradient(15.23deg, #0093b0 16.5%, #667eff 83.5%);
+  font-weight: 500;
 }
 
-/* Address line 2 standalone */
-.mprf-fields > .mprf-field-inner {
-  position: relative;
-  inset: auto;
-  height: 48px;
-  width: 100%;
-  flex-shrink: 0;
+/* Three names share 358px on phones — trim the side padding so
+   "Middle Name" fits its box. */
+.mprf-row--3 .mprf-field {
+  padding: 8px 6px 8px 10px;
 }
-
-/* ── Save button ── */
-.mprf-save-btn {
-  width: 100%;
-  height: 44px;
-  flex-shrink: 0;
+.mprf-row--3 .mprf-label {
+  left: 6px;
 }

@@ -1,87 +1,141 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import EndMark from "@/components/ui/EndMark";
+import CtaButton from "@/components/ui/CtaButton";
+import MobileAccountHeader from "@/components/MobileAccountHeader";
 import { useIsDesktop } from "@/hooks/useIsDesktop";
+import { useAuth } from "@/context/AuthContext";
 import DesktopProfile from "@/components/desktop/DesktopProfile";
 import "./MyProfile.css";
-import CtaButton from "@/components/ui/CtaButton";
 
-const MP = "/figma/my-profile/";
-const P  = "/figma/profile/";
-
-const INIT = {
-  firstName: "Shivam",
-  middleName: "",
-  lastName: "Trivedi",
-  whatsapp: "9401269681",
-  altPhone: "",
-  email: "shivam.trivedi@wanderon.in",
+/* Assets — exact matches of the Figma exports (10059:19433). */
+const PF = "/figma/desktop-profile-form/";
+const ICON = {
+  email: `${PF}icon-email.svg`,
+  close: `${PF}icon-close.svg`,
+  person: `${PF}icon-person.svg`,
+  dropdown: `${PF}icon-dropdown.svg`,
+  verified: `${PF}icon-verified.svg`,
+  edit: "/figma/account/icon-edit.svg",
 };
 
-/* ── FloatField ── floating-label input */
-function FloatField({
-  label, value, onChange, type = "text", trailingIcon, trailingIconSize = 16, readOnly,
+const COUNTRY_CODES = ["+91"];
+
+type Form = {
+  firstName: string;
+  middleName: string;
+  lastName: string;
+  email: string;
+  waCode: string;
+  whatsapp: string;
+  altCode: string;
+  altPhone: string;
+};
+
+function initialForm(name?: string): Form {
+  const [first = "Shivam", ...rest] = (name ?? "Shivam Trivedi").trim().split(/\s+/);
+  return {
+    firstName: first,
+    middleName: rest.length > 1 ? rest.slice(0, -1).join(" ") : "",
+    lastName: rest.length ? rest[rest.length - 1] : "",
+    email: "",
+    waCode: "+91",
+    whatsapp: "9401269681",
+    altCode: "+91",
+    altPhone: "",
+  };
+}
+
+/** Outlined 56px field; the label sits inside as a placeholder until the
+ *  field has a value, then floats on the top border (Figma 11835:13561). */
+function Field({
+  id, label, value, onChange, type = "text", inputMode, trailing,
 }: {
-  label: string; value: string; onChange?: (v: string) => void;
-  type?: string; trailingIcon?: string; trailingIconSize?: number; readOnly?: boolean;
+  id: string; label: string; value: string; onChange: (v: string) => void;
+  type?: string; inputMode?: "tel" | "email" | "text"; trailing?: ReactNode;
 }) {
   const filled = value.length > 0;
   return (
-    <div className="mprf-field-wrap">
-      <div className={`mprf-field-inner${filled ? " mprf-field-inner--filled" : ""}`}>
-        <input
-          className="mprf-input"
-          type={type}
-          value={value}
-          placeholder={filled ? "" : label}
-          readOnly={readOnly}
-          onChange={e => onChange?.(e.target.value)}
-        />
-        {trailingIcon && (
-          <img loading="lazy" src={trailingIcon} width={trailingIconSize} height={trailingIconSize} alt="" aria-hidden className="mprf-input-icon" />
-        )}
-      </div>
-      {filled && <span className="mprf-float-label">{label}</span>}
+    <div className={`mprf-field${filled ? " mprf-field--filled" : ""}`}>
+      <input
+        id={id}
+        className="mprf-input"
+        type={type}
+        inputMode={inputMode}
+        value={value}
+        placeholder={label}
+        onChange={(e) => onChange(e.target.value)}
+      />
+      {trailing}
+      {filled && <label htmlFor={id} className="mprf-label">{label}</label>}
     </div>
   );
 }
 
-/* ── CountryPill ── "IN +91" prefix with chevron */
-function CountryPill() {
+/** Dropdown field with the lets-icons arrow (Figma 11835:13573). */
+function Select({
+  id, label, value, options, onChange, placeholder, display, className,
+}: {
+  id: string; label: string; value: string; options: string[]; onChange: (v: string) => void;
+  placeholder?: string; display?: (v: string) => string; className?: string;
+}) {
+  const filled = value.length > 0;
   return (
-    <div className="mprf-country-pill">
-      <span className="mprf-country-text">IN +91</span>
-      <img loading="lazy" src={`${MP}icon-chevron.svg`} width={8} height={6} alt="" aria-hidden />
+    <div className={`mprf-field mprf-field--select${filled ? " mprf-field--filled" : ""}${className ? ` ${className}` : ""}`}>
+      <select
+        id={id}
+        className={`mprf-input mprf-select${filled ? "" : " mprf-select--empty"}`}
+        value={value}
+        aria-label={label}
+        onChange={(e) => onChange(e.target.value)}
+      >
+        {!filled && <option value="" disabled>{placeholder ?? label}</option>}
+        {options.map((o) => (
+          <option key={o} value={o}>{display ? display(o) : o}</option>
+        ))}
+      </select>
+      <img className="mprf-trailing" src={ICON.dropdown} width={24} height={24} alt="" aria-hidden />
+      {filled && <label htmlFor={id} className="mprf-label">{label}</label>}
     </div>
   );
 }
 
-/* ── PhoneField ── country pill + number input */
-function PhoneField({
-  label, value, onChange, verified,
+/** Country code + number (Figma 11835:13595). The verified tick follows the
+ *  number itself, so the input is sized to its digits. */
+function PhoneRow({
+  idPrefix, label, code, onCode, value, onChange, verified,
 }: {
-  label: string; value: string; onChange?: (v: string) => void; verified?: boolean;
+  idPrefix: string; label: string; code: string; onCode: (v: string) => void;
+  value: string; onChange: (v: string) => void; verified?: boolean;
 }) {
   const filled = value.length > 0;
   return (
-    <div className="mprf-phone-row">
-      <CountryPill />
-      <div className="mprf-field-wrap mprf-field-wrap--flex">
-        <div className={`mprf-field-inner${filled ? " mprf-field-inner--filled" : ""}`}>
+    <div className="mprf-phone">
+      <Select
+        id={`${idPrefix}-code`}
+        label="Country Code"
+        value={code}
+        options={COUNTRY_CODES}
+        onChange={onCode}
+        display={(c) => `IN ${c}`}
+        className="mprf-field--code"
+      />
+      <div className={`mprf-field mprf-field--number${filled ? " mprf-field--filled" : ""}`}>
+        <label className="mprf-number" htmlFor={`${idPrefix}-num`}>
           <input
+            id={`${idPrefix}-num`}
             className="mprf-input"
             type="tel"
+            inputMode="tel"
             value={value}
-            placeholder={filled ? "" : label}
-            onChange={e => onChange?.(e.target.value)}
+            placeholder={label}
+            style={filled && verified ? { width: `${value.length}ch`, flex: "none" } : undefined}
+            onChange={(e) => onChange(e.target.value.replace(/\D/g, "").slice(0, 15))}
           />
-          <div className="mprf-input-trailing">
-            {verified && (
-              <img loading="lazy" src={`${MP}icon-verified.svg`} width={16} height={16} alt="Verified" className="mprf-input-icon" />
-            )}
-            <img loading="lazy" src={`${MP}icon-dropdown.svg`} width={24} height={24} alt="" aria-hidden className="mprf-input-icon" />
-          </div>
-        </div>
-        {filled && <span className="mprf-float-label">{label}</span>}
+          {filled && verified && (
+            <img src={ICON.verified} width={16} height={16} alt="Verified" className="mprf-verified" />
+          )}
+        </label>
+        {filled && <label htmlFor={`${idPrefix}-num`} className="mprf-label mprf-label--number">{label}</label>}
       </div>
     </div>
   );
@@ -91,101 +145,97 @@ export interface MyProfileViewProps {
   onBack: () => void;
 }
 
-/* ── Page ── */
+/** Mobile "Account / Profile" page — Figma 10059:19433. Per today's decisions
+ *  the form drops Gender, Date of Birth, meal preferences and the address
+ *  block; names share one row and Email comes before the phone numbers. */
 export function MyProfileView({ onBack }: MyProfileViewProps) {
   const isDesktop = useIsDesktop();
-  const [form, setForm] = useState(INIT);
+  const { user } = useAuth();
+  const [form, setForm] = useState<Form>(() => initialForm(user?.name));
   const [bannerVisible, setBannerVisible] = useState(true);
 
-  const set = (key: keyof typeof INIT) => (v: string) => setForm(f => ({ ...f, [key]: v }));
+  const set = (key: keyof Form) => (v: string) => setForm((f) => ({ ...f, [key]: v }));
 
   // Desktop uses the two-column profile page (Figma 3996:11227).
   if (isDesktop) return <DesktopProfile />;
 
+  const displayName = user?.name ?? "Shivam Trivedi";
+
   return (
-    <>
     <div className="mprf-page">
+      <MobileAccountHeader title="Account / Profile" onBack={onBack} />
 
-      {/* Header */}
-      <header className="mprf-header">
-        <div className="mprf-header-left">
-          <button className="mprf-header-back" type="button" onClick={onBack} aria-label="Go back">
-            <img loading="lazy" src={`${P}icon-arrow-back.svg`} width={24} height={24} alt="" aria-hidden />
-          </button>
-          <span className="mprf-header-title">My Profile</span>
-        </div>
-        <button className="mprf-header-bell" type="button" aria-label="Notifications">
-          <img loading="lazy" src={`${P}icon-bell.svg`} width={36} height={36} alt="" aria-hidden />
-        </button>
-      </header>
-
-      {/* Scrollable content */}
       <div className="mprf-content">
-
-        {/* Avatar + name */}
-        <div className="mprf-user-section">
+        {/* Avatar + greeting (10059:19435) */}
+        <div className="mprf-user">
           <div className="mprf-avatar">
-            <span className="mprf-avatar-initial">S</span>
+            <span className="mprf-avatar-initial">{displayName.charAt(0).toUpperCase()}</span>
           </div>
-          <p className="mprf-name">
-            <span className="mprf-name-hi">Hi! </span>
-            <span className="mprf-name-user">Shivam Trivedi</span>
-          </p>
+          <p className="mprf-name">Hi! {displayName}</p>
         </div>
 
-        {/* Email confirmation banner */}
+        {/* Email confirmation (10059:19439) */}
         {bannerVisible && (
-          <div className="mprf-email-banner">
+          <section className="mprf-banner" aria-label="Confirm your email address">
             <div className="mprf-banner-row">
-              <img loading="lazy" src={`${MP}icon-email.svg`} width={20} height={20} alt="" aria-hidden className="mprf-banner-icon" />
+              <img src={ICON.email} width={20} height={22.5} alt="" aria-hidden className="mprf-banner-icon" />
               <div className="mprf-banner-text">
                 <p className="mprf-banner-title">Confirm your email address</p>
-                <p className="mprf-banner-sub">We'll send a code to your inbox.</p>
+                <p className="mprf-banner-sub">We&rsquo;ll send a code to your inbox.</p>
               </div>
               <button className="mprf-banner-close" type="button" onClick={() => setBannerVisible(false)} aria-label="Dismiss">
-                <img loading="lazy" src={`${MP}icon-close.svg`} width={18} height={18} alt="" aria-hidden />
+                <img src={ICON.close} width={18} height={19.862} alt="" aria-hidden />
               </button>
             </div>
-            <button className="mprf-confirm-btn" type="button">Confirm email</button>
-          </div>
+            <button className="mprf-banner-btn" type="button">Confirm email</button>
+          </section>
         )}
 
-        {/* Personal Information */}
-        <div className="mprf-form-section">
-
-          {/* Section header */}
+        {/* Profile details form (11835:13691) */}
+        <form className="mprf-form" onSubmit={(e) => e.preventDefault()}>
           <div className="mprf-section-head">
-            <div className="mprf-section-head-left">
-              <img loading="lazy" src={`${MP}icon-person.svg`} width={20} height={20} alt="" aria-hidden />
-              <span className="mprf-section-title">Personal Information</span>
-            </div>
-            <button className="mprf-edit-btn" type="button" aria-label="Edit personal information">
-              <img loading="lazy" src={`${MP}icon-edit.svg`} width={24} height={24} alt="" aria-hidden />
+            <span className="mprf-section-title">
+              <img src={ICON.person} width={20} height={20} alt="" aria-hidden />
+              Personal Information
+            </span>
+            <button className="mprf-edit" type="button" aria-label="Edit personal information">
+              <img src={ICON.edit} width={24} height={24} alt="" aria-hidden />
             </button>
           </div>
 
-          {/* Fields */}
           <div className="mprf-fields">
-            <div className="mprf-name-row">
-              <FloatField label="First Name*"  value={form.firstName}  onChange={set("firstName")} />
-              <FloatField label="Middle Name"  value={form.middleName} onChange={set("middleName")} />
-              <FloatField label="Last Name"    value={form.lastName}   onChange={set("lastName")} />
+            <div className="mprf-row mprf-row--3">
+              <Field id="mprf-fn" label="First Name*" value={form.firstName} onChange={set("firstName")} />
+              <Field id="mprf-mn" label="Middle Name" value={form.middleName} onChange={set("middleName")} />
+              <Field id="mprf-ln" label="Last Name" value={form.lastName} onChange={set("lastName")} />
             </div>
-            <FloatField label="Email address*" value={form.email} onChange={set("email")} type="email" />
+            <Field id="mprf-email" label="Email Address*" type="email" inputMode="email" value={form.email} onChange={set("email")} />
             <div className="mprf-phones">
-              <PhoneField label="WhatsApp Number*"       value={form.whatsapp} onChange={set("whatsapp")} verified />
-              <PhoneField label="Alternate Number (optional)" value={form.altPhone} onChange={set("altPhone")} />
+              <PhoneRow
+                idPrefix="mprf-wa"
+                label="WhatsApp Number*"
+                code={form.waCode}
+                onCode={set("waCode")}
+                value={form.whatsapp}
+                onChange={set("whatsapp")}
+                verified
+              />
+              <PhoneRow
+                idPrefix="mprf-alt"
+                label="Alternate Number (optional)"
+                code={form.altCode}
+                onCode={set("altCode")}
+                value={form.altPhone}
+                onChange={set("altPhone")}
+              />
             </div>
           </div>
 
-        </div>
+        </form>
 
-        {/* Save button */}
-        <CtaButton className="mprf-save-btn">Save Details</CtaButton>
-
-      <EndMark variant="mobile" />
+        <CtaButton className="mprf-save" type="button">Save Details</CtaButton>
       </div>
+      <EndMark variant="mobile" />
     </div>
-    </>
   );
 }

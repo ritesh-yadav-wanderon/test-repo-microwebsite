@@ -339,14 +339,11 @@ input.ctm-input:not([type="date"]):not(:placeholder-shown) + .ctm-label,
 }
 
 /* ── Actions ── */
+/* Cancel / Save sit at the end of the form and scroll with it. */
 .ctm-actions {
-  position: sticky;
-  bottom: -16px;
-  z-index: 1;
   display: flex;
   gap: 16px;
-  margin-bottom: -16px;
-  padding: 12px 0 28px;
+  padding: 12px 0;
   background: #fff;
 }
 .ctm-btn {
@@ -374,15 +371,70 @@ input.ctm-input:not([type="date"]):not(:placeholder-shown) + .ctm-label,
   background: #2b2b2b;
 }
 
-/* ── Phones / narrow screens: single column ── */
-@media (max-width: 760px) {
+/* Optional mobile-only heading ("Traveller 3: Personal Details"). */
+.ctm-title-mob {
+  display: none;
+}
+
+/* ── Mobile (<1024px): bottom sheet, single column — Figma 10224:19182
+   (account form) and 5131:7005 (booking form) ── */
+@media (max-width: 1023px) {
+  .ctm-scrim {
+    align-items: flex-end;
+    padding: 0;
+    overflow: hidden;
+  }
   .ctm {
+    max-width: var(--app-width, 460px);
     max-height: calc(100dvh - 32px);
+    gap: 20px;
+    padding: 16px 16px 0;
+    border-radius: 12px 12px 0 0;
+    filter: none;
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.06);
+  }
+  .ctm-title-desk {
+    display: none;
+  }
+  .ctm-title-mob {
+    display: inline;
+  }
+  /* 8px grey bands run edge to edge, 30px clear of the content around them. */
+  .ctm-divider {
+    margin: 10px -16px 0;
+  }
+  .ctm-divider + .ctm-row--services,
+  .ctm-divider + .ctm-docs {
+    margin-top: 10px;
   }
   .ctm-row--3,
   .ctm-row--2,
   .ctm-row--phones {
     grid-template-columns: minmax(0, 1fr);
     gap: 30px;
+  }
+  .ctm-row--services {
+    gap: 20px;
+  }
+  .ctm-row--id {
+    gap: 16px;
+  }
+  /* Selects with their own placeholder ("Select a Government Issued ID")
+     show just that grey text while empty — no floating label on top. */
+  .ctm-field--ph:not(.ctm-field--filled) .ctm-label {
+    display: none;
+  }
+  .ctm-field--ph:not(.ctm-field--filled) .ctm-select {
+    color: #ababab;
+  }
+  /* Passport Number + Valid Upto stay side by side. */
+  .ctm-row--passport {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  /* Cancel / Save at the end of the sheet (scrolls with the form). */
+  .ctm-actions {
+    margin-top: 12px;
+    padding: 12px 0 calc(12px + env(safe-area-inset-bottom, 0px));
   }
 }

@@ -1,143 +1,163 @@
+/* Mobile "My Bookings" — Figma 10059:19599 (Trips), 10059:19919 (Visa),
+   10059:21192 (Flights). Desktop renders DesktopMyBookings instead. */
+
 .mbl-page {
   min-height: 100vh;
-  background: #fff;
   max-width: var(--app-width);
   margin: 0 auto;
-  /* Flex column so the sign-off (.ftmsg) can pin to the bottom */
   display: flex;
   flex-direction: column;
-}
-
-/* ── Top nav ── */
-.mbl-nav {
-  position: sticky;
-  top: 0;
-  z-index: 21;
-  height: 64px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 16px;
   background: #fff;
-  border-bottom: 1px solid #e5e5e5;
-}
-.mbl-nav-left {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-}
-.mbl-nav-back,
-.mbl-nav-close {
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.mbl-nav-title {
-  font-size: 16px;
-  line-height: 24px;
-  letter-spacing: 0.08px;
+  font-family: var(--font);
   color: #202020;
 }
+.mbl-page p {
+  margin: 0;
+}
 
-/* ── Tabs ── */
+/* ── Trips / Visa / Flights tabs (Component 152) ── */
 .mbl-tabs {
   position: sticky;
   top: 64px;
   z-index: 20;
-  height: 40px;
   display: flex;
   align-items: stretch;
+  height: 40px;
+  margin-top: 10px;
   padding: 0 20px;
   background: #fff;
-  box-shadow: 0px 6px 20px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.04);
+  overflow: hidden;
 }
 .mbl-tab {
-  flex: 1;
+  flex: 1 0 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   padding: 10px 0;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: none;
+  font-family: inherit;
   font-size: 14px;
   font-weight: 400;
-  line-height: 20px;
+  line-height: 19.6px;
   color: #4e4e4e;
-  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  white-space: nowrap;
 }
 .mbl-tab--active {
-  font-weight: 600;
-  color: #015f74;
   border-bottom-color: #015f74;
+  font-weight: 500;
+  line-height: 18.2px;
+  color: #015f74;
 }
 
+/* ── Body ── */
 .mbl-body {
-  flex: 1;
   display: flex;
   flex-direction: column;
-  align-items: stretch;
   gap: 20px;
-  padding: 20px 16px;
+  padding: 20px 16px 0;
 }
-
 .mbl-empty {
-  text-align: center;
-  padding: 40px 0;
+  padding: 24px 0;
   font-size: 14px;
+  line-height: 20px;
   color: #757575;
+  text-align: center;
 }
 
-/* ── Booking card ── */
+/* Status chips (Component 165) — the row scrolls sideways like the frame */
+.mbl-chips {
+  display: flex;
+  gap: 12px;
+  margin: 0 -16px;
+  padding: 0 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.mbl-chips::-webkit-scrollbar {
+  display: none;
+}
+.mbl-chip {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  height: 28px;
+  padding: 2px 18px;
+  border: 1px solid #757575;
+  border-radius: 8px;
+  background: #fff;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 15.6px;
+  color: #757575;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.mbl-chip--active {
+  border-color: #017f98;
+  background: #017f98;
+  font-weight: 500;
+  color: #fbfbfb;
+}
+
+/* Shared hairline rules (stretchable SVG lines) */
+.mbl-rule {
+  display: block;
+  width: 100%;
+  height: 1px;
+}
+
+/* ── Trip card ── */
 .mbl-card {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  width: 100%;
   padding: 16px;
   border-radius: 12px;
   background: #fff;
-  border: 1px solid #f0f0f0;
-  box-shadow: 0px 0px 12px rgba(0, 0, 0, 0.06);
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.08));
+  cursor: pointer;
   text-align: left;
+}
+.mbl-card-top {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 .mbl-card-head {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 10px;
-}
-.mbl-card-id,
-.mbl-card-travellers {
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 16px;
   color: #202020;
-}
-.mbl-card-rule {
-  height: 1px;
-  width: 100%;
-  background: #ededed;
+  white-space: nowrap;
 }
 .mbl-card-trip {
   display: flex;
-  align-items: flex-start;
+  align-items: stretch;
   gap: 8px;
 }
 .mbl-card-thumb {
-  width: 40px;
-  height: 40px;
   flex-shrink: 0;
-  border-radius: 6px;
-  overflow: hidden;
-}
-.mbl-card-thumb img {
-  width: 100%;
-  height: 100%;
+  width: 60px;
+  height: 60px;
+  border-radius: 12px;
   object-fit: cover;
 }
 .mbl-card-title {
   flex: 1;
   min-width: 0;
   align-self: center;
-  font-size: 10px;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 500;
   line-height: 14px;
   color: #4e4e4e;
 }
@@ -145,114 +165,344 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
+  font-size: 12px;
+  line-height: 14px;
+  color: #4e4e4e;
+  white-space: nowrap;
 }
 .mbl-card-duration {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 10px;
-  line-height: 14px;
-  color: #4e4e4e;
 }
-.mbl-card-duration img {
-  width: 8px;
-  height: 12px;
-}
-.mbl-card-nights {
-  font-size: 10px;
-  line-height: 14px;
-  color: #4e4e4e;
+.mbl-card-duration img,
+.mbl-card-tag img {
+  display: block;
+  flex-shrink: 0;
 }
 .mbl-card-route {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
+  align-items: center;
 }
 .mbl-card-place {
+  flex: 1 0 0;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  min-width: 0;
+  align-items: flex-start;
+  justify-content: center;
 }
 .mbl-card-place--right {
   align-items: flex-end;
   text-align: right;
 }
-.mbl-card-place-tag {
+.mbl-card-tag {
   display: flex;
   align-items: center;
   gap: 4px;
-  font-size: 10px;
+  font-size: 12px;
   line-height: 14px;
   color: #757575;
 }
-.mbl-card-place-tag img {
-  width: 8px;
-  height: 10px;
-}
-.mbl-card-place-name {
-  font-size: 10px;
+.mbl-card-name {
+  font-size: 12px;
   line-height: 14px;
   color: #4e4e4e;
 }
+.mbl-card-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
 .mbl-status {
-  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
   padding: 4px 10px;
-  border-radius: 30px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: normal;
+  white-space: nowrap;
+}
+.mbl-status--cancel {
   background: #ffebed;
-  font-size: 10px;
-  font-weight: 600;
   color: #520008;
 }
-.mbl-info-tag {
+.mbl-invoice {
   display: flex;
   align-items: center;
   gap: 8px;
+  width: 155px;
+  height: 38px;
+  padding: 0 12px;
+  border: none;
+  border-bottom: 1px solid #000;
+  background: none;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 24px;
+  color: #3d3d3d;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.mbl-invoice img,
+.mbl-receipt img {
+  display: block;
+  flex-shrink: 0;
+}
+
+/* ── Visa / flight receipt row ── */
+.mbl-rc-foot {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
   width: 100%;
+}
+.mbl-paid {
+  display: inline-flex;
+  align-items: center;
+  height: 27px;
+  padding: 6px 12px 6px 10px;
+  border-radius: 30px;
+  background: #e4f1e0;
+  font-size: 12px;
+  line-height: 21px;
+  color: #435c3d;
+  white-space: nowrap;
+}
+.mbl-receipt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: none;
+  background: none;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 24px;
+  color: #3d3d3d;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* ── Visa card ── */
+.mbl-visa {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 154px;
+  padding: 16px 12px 16px 16px;
+  border-radius: 12px;
+  background: #fff;
+  filter: drop-shadow(0 4px 5.1px rgba(0, 0, 0, 0.1));
+  box-sizing: border-box;
+  cursor: pointer;
+}
+.mbl-visa-top {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.mbl-visa-title {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  color: #3d3d3d;
+}
+.mbl-visa-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 15px;
+  padding-right: 12px;
+  font-size: 12px;
+  line-height: 16px;
+  color: #757575;
+  white-space: nowrap;
+}
+.mbl-visa-meta-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.mbl-visa-meta-item img {
+  display: block;
+}
+.mbl-visa-decision {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 16px;
+  color: #3d3d3d;
+  white-space: nowrap;
+}
+
+/* ── Flight card ── */
+.mbl-flight {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 16px 16px;
+  border-radius: 12px;
+  background: #fff;
+  filter: drop-shadow(0 4px 5.1px rgba(0, 0, 0, 0.1));
+  cursor: pointer;
+}
+.mbl-flight-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.mbl-flight-head-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.mbl-flight-route {
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: normal;
+  color: #3c3c3c;
+}
+.mbl-flight-plane {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 4px 2px;
+  border-radius: 60px;
+  box-sizing: border-box;
+}
+.mbl-flight-plane img,
+.mbl-flight-id img {
+  display: block;
+}
+.mbl-flight-id {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  color: #202020;
+}
+
+/* IGI ✈ ---- date ---- ✈ CDG (shared with the booking detail) */
+.mbl-leg {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  width: 100%;
+  font-family: var(--font);
+}
+.mbl-leg-end {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.mbl-leg-end--right {
+  align-items: flex-end;
+  text-align: right;
+}
+.mbl-leg-code-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.mbl-leg-code {
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 36px;
+  color: #3d3d3d;
+}
+.mbl-leg-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 33px;
+  background: #eaeaea;
+}
+.mbl-leg-icon img {
+  display: block;
+}
+.mbl-leg-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 112px;
+  padding: 6px 0;
+  font-size: 12px;
+  line-height: normal;
+  color: #3c3c3c;
+  text-transform: capitalize;
+}
+.mbl-leg-end--right .mbl-leg-info {
+  align-items: flex-end;
+}
+.mbl-leg-mid {
+  position: relative;
+  flex: 1 0 0;
+  min-width: 0;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.mbl-leg-line {
+  display: block;
+  flex-shrink: 0;
+  width: 172px;
+  height: 1px;
+}
+.mbl-leg-pill {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 16px;
+  border-radius: 46px;
+  background: #eaeaea;
+  font-size: 12px;
+  line-height: normal;
+  color: #3c3c3c;
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+
+/* Yellow info tag ("Confirm flight timings with your PNR.") */
+.mbl-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   padding: 6px 8px;
   border-radius: 8px;
   background: #fff9e7;
-}
-.mbl-info-tag img {
-  width: 16px;
-  height: 16px;
-  flex-shrink: 0;
-}
-.mbl-info-tag p {
-  flex: 1;
+  backdrop-filter: blur(7px);
   font-size: 12px;
   line-height: 16px;
   letter-spacing: 0.048px;
   color: #a27e17;
 }
-.mbl-cancel-note {
-  width: 100%;
-  padding: 6px 8px;
-  border-radius: 6px;
-  background: #f4f1f2;
-  font-size: 12px;
-  line-height: 16px;
-  color: #4e4e4e;
-  text-align: center;
+.mbl-note img {
+  display: block;
+  flex-shrink: 0;
 }
 
-/* ── View cancellation request ── */
-.mbl-cancel-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  height: 44px;
-  width: 100%;
-  border-radius: 12px;
-  background: #fff;
-  box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.04);
-  font-size: 14px;
-  color: #3d3d3d;
-}
-.mbl-cancel-btn img {
-  width: 16px;
-  height: 16px;
+/* Grey sign-off (Figma "Black" heart + 30px grey copy, 60px vertical padding) */
+.mbl-page .pwm {
+  padding: 60px 20px;
+  box-sizing: border-box;
 }

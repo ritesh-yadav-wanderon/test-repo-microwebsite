@@ -184,57 +184,45 @@
   text-transform: capitalize;
 }
 
-/* ── Mobile standalone page (<1024px) ──────────────────────────────── */
+/* ── Mobile standalone page (<1024px) — Figma 6750:15557 ───────────── */
 .ctv-mpage {
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
-  background: #f5f5f5;
+  background: #fff;
   max-width: var(--app-width);
   margin: 0 auto;
   font-family: var(--font);
 }
-.ctv-mheader {
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  width: 100%;
-  height: 64px;
-  display: flex;
-  align-items: center;
-  padding: 20px 16px;
-  box-sizing: border-box;
-  background: #fff;
-  border-bottom: 1px solid #e5e5e5;
-}
-.ctv-mheader-back {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-  padding: 0;
-  border: none;
-  background: none;
-  cursor: pointer;
-}
-.ctv-mheader-back img {
-  display: block;
-  flex-shrink: 0;
-}
-.ctv-mheader-title {
-  font-family: var(--font);
-  font-size: 16px;
-  font-weight: 400;
-  line-height: 24px;
-  letter-spacing: 0.08px;
-  color: #202020;
-  white-space: nowrap;
-}
+/* Header: shared MobileAccountHeader (10079:22683) */
 .ctv-mbody {
-  flex: 1;
   padding: 20px 16px 40px;
 }
 .ctv-mbody .ctv-grid {
   grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
+  gap: 20px;
+}
+.ctv-mbody .ctv-card {
+  height: 135px;
+}
+/* "+ Add New Traveller" (6750:16073) */
+.ctv-madd {
+  width: 100%;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 10px;
+  box-sizing: border-box;
+  border: none;
+  border-radius: 8px;
+  background: #fff;
+  filter: drop-shadow(0 0 10px rgba(0, 0, 0, 0.06));
+  cursor: pointer;
+  font-family: var(--font);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 21px;
+  color: #3d3d3d;
+  white-space: nowrap;
 }

@@ -515,58 +515,247 @@
   color: #2f5a25;
 }
 
-/* ── Mobile ────────────────────────────────────────────────── */
+/* ── Mobile (<1024px) — Figma 10079:22045 ─────────────────── */
 .pdu-page--mobile {
   min-height: 100dvh;
   max-width: var(--app-width);
   margin: 0 auto;
-  background: #f5f5f5;
-}
-.pdu-mheader {
-  position: sticky;
-  top: 0;
-  z-index: 100;
   display: flex;
-  align-items: center;
-  width: 100%;
-  height: 64px;
-  padding: 20px 16px;
+  flex-direction: column;
   background: #fff;
-  border-bottom: 1px solid #e5e5e5;
 }
-.pdu-mheader-left {
+.pdm-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  padding: 20px 16px 0;
+}
+
+/* Trip block */
+.pdm-trip {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.pdm-trip-img {
+  height: 122px;
+  border: 6px solid #fff;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+  overflow: hidden;
+}
+.pdm-trip-img img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pdm-trip-info {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.pdm-trip-title {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 21px;
+  color: #202020;
+}
+.pdm-route {
+  display: flex;
+  flex-direction: column;
+}
+.pdm-route-ends {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 12px;
+  justify-content: space-between;
+  gap: 4px;
+}
+.pdm-route-end {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: #757575;
+  white-space: nowrap;
+}
+.pdm-route-end img {
+  display: block;
+  width: 10.064px;
+  height: 12.293px;
+}
+.pdm-route-line {
+  display: block;
+  width: 240px;
   min-width: 0;
+  height: 1px;
+  flex-shrink: 1;
+}
+.pdm-route-dur {
+  position: absolute;
+  left: calc(50% + 0.5px);
+  top: 50%;
+  transform: translate(-50%, -50%);
+  padding: 2px 10px;
+  border-radius: 60px;
+  background: #fff;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  color: #4e4e4e;
+  white-space: nowrap;
+}
+.pdm-route-places {
+  display: flex;
+  align-items: center;
+  padding: 8px 0;
+}
+.pdm-route-place {
+  flex: 1 0 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+  line-height: 21px;
+}
+.pdm-route-place--end {
+  align-items: flex-end;
+  text-align: right;
+}
+.pdm-route-name {
+  color: #3d3d3d;
+}
+.pdm-route-date {
+  color: #4e4e4e;
+}
+.pdm-cities {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: #f2f2f2;
+  overflow: hidden;
+}
+
+/* Use Wallet: the mobile checked glyph is a true 20px box. */
+.pdu-page--mobile .pdu-check-on {
+  position: static;
+  width: 20px;
+  height: 20px;
+}
+
+/* Payment Summary card */
+.pdu-page--mobile .pdu-summary {
+  box-shadow: none;
+  filter: drop-shadow(0 1px 3px rgba(14, 14, 14, 0.06));
+}
+.pdu-page--mobile .pdu-sum-trip-name {
+  width: 222px;
+  max-width: none;
+}
+
+/* Sign-off */
+.pdm-end {
+  width: 350px;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 27px 0 60px;
+}
+.pdm-end img {
+  display: block;
+  margin-bottom: 10px;
+}
+.pdm-end-line {
+  font-size: 30px;
+  font-weight: 600;
+  line-height: normal;
+  color: #d2d2d2;
+}
+.pdm-end-line--first {
+  font-weight: 500;
+  margin-bottom: 7px;
+}
+
+/* Sticky pay bar */
+.pdm-cta {
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 13px 16px calc(13px + env(safe-area-inset-bottom, 0px));
+  background: #fff;
+  filter: drop-shadow(0 0 6px rgba(0, 0, 0, 0.17));
+}
+.pdm-field {
+  display: flex;
+  flex-direction: column;
+  height: 48px;
+  padding: 4px 12px 0;
+  border: 1px solid #3ca124;
+  border-radius: 8px;
+  background: #f6fff5;
+}
+.pdm-field--error {
+  border-color: #900;
+}
+.pdm-field-label {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  color: #757575;
+}
+.pdm-field-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.pdm-field-amt {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  color: #3d3d3d;
+}
+.pdm-field-input {
+  field-sizing: content;
+  min-width: 1ch;
+  max-width: 100%;
+  height: 24px;
+  padding: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: var(--font);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  color: #3d3d3d;
+}
+.pdm-field-edit {
+  display: flex;
+  flex-shrink: 0;
   padding: 0;
   border: none;
   background: none;
   cursor: pointer;
 }
-.pdu-mheader-left img {
+.pdm-field-edit img {
   display: block;
-  flex-shrink: 0;
 }
-.pdu-mheader-title {
-  font-family: var(--font);
-  font-size: 16px;
-  font-weight: 400;
-  line-height: 24px;
-  letter-spacing: 0.08px;
-  color: #202020;
-  white-space: nowrap;
-}
-.pdu-mbody {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 16px 16px 32px;
-}
-.pdu-page--mobile .pdu-trip-thumb {
-  width: 96px;
-  height: 96px;
-}
-.pdu-page--mobile .pdu-sum-trip-name {
-  max-width: none;
+.pdm-paynow {
+  background-image: linear-gradient(15.235deg, #0093b0 16.495%, #667eff 83.505%);
 }

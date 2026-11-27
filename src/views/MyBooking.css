@@ -1,626 +1,427 @@
-/* MyBooking — booking open view (Figma 5131:6268) */
+/* Mobile booking detail — Figma 3626:10239 (KYC), 3715:6667 (Co-Travellers),
+   3715:6331 (Payments), 10224:19502 (cancellation requested), visa 10059:20432,
+   flight 10224:20753. Desktop renders DesktopMyBooking instead. */
 
-.mb-page {
-  position: relative;
+.mbk-page {
   min-height: 100vh;
-  background: #ffffff;
-  padding-bottom: 110px;
-  /* Flex column so the sign-off (.ftmsg) can pin to the bottom */
+  max-width: var(--app-width);
+  margin: 0 auto;
   display: flex;
   flex-direction: column;
-}
-.mb-page--no-due {
-  padding-bottom: 20px;
-}
-
-/* ── Top nav ── */
-.mb-nav {
-  position: sticky;
-  top: 0;
-  z-index: 21;
-  height: 70px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 20px 16px;
-  background: #ffffff;
-  border-bottom: 1px solid #e5e5e5;
-}
-.mb-nav-left {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-}
-.mb-nav-back {
-  width: 24px;
-  height: 24px;
-  padding: 0;
-  flex-shrink: 0;
-}
-.mb-nav-crumb {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  min-width: 0;
-}
-.mb-nav-crumb-root {
-  font-size: 16px;
-  line-height: 24px;
-  letter-spacing: 0.08px;
-  color: #202020;
-  white-space: nowrap;
-}
-.mb-nav-crumb-sep {
-  font-size: 16px;
-  color: #202020;
-}
-.mb-nav-crumb-id {
-  font-size: 14px;
-  font-weight: 600;
-  color: #202020;
-  white-space: nowrap;
-}
-.mb-nav-close {
-  width: 30px;
-  height: 30px;
-  padding: 0;
-  flex-shrink: 0;
-}
-
-/* ── Tabs ── */
-.mb-tabs {
-  position: sticky;
-  top: 70px;
-  z-index: 20;
-  height: 40px;
-  display: flex;
-  align-items: stretch;
-  padding: 0 20px;
-  background: #ffffff;
-  box-shadow: 0px 6px 20px rgba(0, 0, 0, 0.04);
-}
-.mb-tab {
-  flex: 1;
-  padding: 10px 0;
-  font-size: 14px;
-  font-weight: 400;
-  line-height: 20px;
-  color: #4e4e4e;
-  border-bottom: 2px solid transparent;
-}
-.mb-tab--active {
-  font-weight: 600;
-  color: #015f74;
-  border-bottom-color: #015f74;
-}
-
-.mb-body {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  align-items: stretch;
-  padding: 20px 16px;
-}
-
-/* ── Info tag ── */
-.mb-info-tag {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  padding: 6px 8px;
-  border-radius: 8px;
-  background: #fff9e7;
-  -webkit-backdrop-filter: blur(7px);
-  backdrop-filter: blur(7px);
-}
-.mb-info-tag img {
-  width: 16px;
-  height: 16px;
-  flex-shrink: 0;
-}
-.mb-info-tag p {
-  flex: 1;
-  font-size: 12px;
-  line-height: 16px;
-  letter-spacing: 0.048px;
-  color: #a27e17;
-}
-.mb-info-tag--full {
-  width: 100%;
-  max-width: 100%;
-}
-
-/* ── KYC ── */
-.mb-kyc {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-.mb-kyc-title {
-  text-align: center;
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 21px;
-  color: #202020;
-}
-.mb-kyc-rule {
-  height: 1px;
-  width: 100%;
-  background: #ededed;
-}
-.mb-subhead {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.mb-subhead img {
-  width: 20px;
-  height: 20px;
-}
-.mb-subhead span {
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 18.2px;
-  color: #202020;
-}
-.mb-form {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-/* Field / floating label (matches Booking) */
-.mb-field {
-  position: relative;
-  width: 100%;
-}
-.mb-input {
-  width: 100%;
-  height: 48px;
-  padding: 8px 12px;
-  border: 1px solid #e5e5e5;
-  border-radius: 8px;
-  background: #ffffff;
+  background: #fff;
   font-family: var(--font);
-  font-size: 14px;
-  font-weight: 400;
-  line-height: 21px;
-  color: #3c3c3c;
+  color: #202020;
+  overflow-x: clip;
 }
-.mb-input:focus {
-  border-color: #01afd1;
-  outline: none;
+.mbk-page p {
+  margin: 0;
 }
-.mb-input::placeholder {
-  color: #ababab;
-  font-size: 12px;
-}
-.mb-label {
-  position: absolute;
-  left: 12px;
-  top: 50%;
-  transform: translateY(-50%);
-  font-size: 14px;
-  line-height: 21px;
-  color: #ababab;
-  pointer-events: none;
-  transition: all 0.15s ease;
-}
-.mb-input:focus + .mb-label,
-.mb-input:not(:placeholder-shown) + .mb-label {
-  top: -8px;
-  transform: none;
-  padding: 2px 4px;
-  font-size: 10px;
-  line-height: 14px;
-  left: 10px;
-  background: #ffffff;
-}
-.mb-field-icon {
-  position: absolute;
-  right: 12px;
-  top: 50%;
-  transform: translateY(-50%);
-  display: flex;
-  align-items: center;
-  pointer-events: none;
-}
-.mb-select {
-  -webkit-appearance: none;
-  appearance: none;
-  cursor: pointer;
-  padding-right: 40px;
-}
-.mb-select + .mb-label {
-  top: -8px;
-  transform: none;
-  padding: 2px 4px;
-  font-size: 10px;
-  line-height: 14px;
-  left: 10px;
-  background: #ffffff;
-}
-.mb-phone {
-  display: flex;
-  gap: 6px;
-  width: 100%;
-}
-.mb-phone-code {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 48px;
-  padding: 14px 10px;
-  border: 1px solid #e5e5e5;
-  border-radius: 8px;
-  background: #ffffff;
-  font-size: 14px;
-  color: #4e4e4e;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-.mb-phone-code img {
-  width: 8px;
-  height: 6px;
-}
-.mb-field--grow {
-  flex: 1;
-  min-width: 0;
-}
-.mb-field-group {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.mb-hint {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.mb-hint img {
-  width: 13px;
-  height: 13px;
-  flex-shrink: 0;
-}
-.mb-hint span {
-  font-size: 10px;
-  line-height: 12px;
-  color: #757575;
-}
-.mb-row2 {
-  display: flex;
-  gap: 16px;
-  width: 100%;
-}
-.mb-row2 > * {
-  flex: 1;
-  min-width: 0;
+/* Leave room for the floating Due Balance bar. */
+.mbk-page--due {
+  padding-bottom: 92px;
 }
 
-/* Full-bleed grey strip between sections */
-.mb-kyc-strip {
+/* ── KYC / Co-Travellers / Payments tabs (Component 152) ── */
+.mbk-tabs {
+  position: sticky;
+  top: 64px;
+  z-index: 20;
+  display: flex;
+  align-items: stretch;
+  height: 40px;
+  padding: 0 20px;
+  background: #fff;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.04);
+}
+.mbk-tab {
+  flex: 1 0 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 0;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: none;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 19.6px;
+  color: #4e4e4e;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.mbk-tab--active {
+  border-bottom-color: #015f74;
+  font-weight: 500;
+  line-height: 18.2px;
+  color: #015f74;
+}
+
+/* ── Body: 358px column, 20px between blocks ── */
+.mbk-body {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 20px 16px 0;
+}
+.mbk-body--co {
+  padding: 20px 0 24px;
+}
+
+/* Full-bleed 8px grey divider */
+.mbk-strip {
+  flex-shrink: 0;
   height: 8px;
-  width: calc(100% + 32px);
   margin: 0 -16px;
   background: #f5f5f5;
 }
 
-.mb-doc-block {
+.mbk-rule {
+  display: block;
+  width: 100%;
+  height: 1px;
+}
+
+/* ── Summary (banner + trip / visa / flight details) ── */
+.mbk-summary {
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
-.mb-doc-title {
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 16px;
+.mbk-summary--compact {
+  gap: 12px;
+}
+.mbk-banner {
+  position: relative;
+  height: 122px;
+  border: 6px solid #fff;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+  box-sizing: border-box;
+}
+.mbk-banner > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 6px;
+  object-fit: cover;
+}
+/* "Cancellation Requested!" band across the banner (400px, overhangs the column) */
+.mbk-cancel-band {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 400px;
+  height: 34px;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 10px;
+  border-top: 2px solid #ad1010;
+  border-bottom: 2px solid #ad1010;
+  background: rgba(249, 227, 227, 0.4);
+  backdrop-filter: blur(2px);
+  box-sizing: border-box;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 24px;
+  letter-spacing: 0.54px;
+  color: #ad1010;
+  white-space: nowrap;
+}
+
+.mbk-trip {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.mbk-trip-title {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 21px;
   color: #202020;
 }
-.mb-upload {
+.mbk-trip-route {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  height: 48px;
-  padding: 8px 6px 8px 12px;
-  border: 1px dashed #e5e5e5;
-  border-radius: 8px;
-  background: #ffffff;
 }
-.mb-upload span {
-  font-size: 12px;
-  line-height: 16px;
-  color: #ababab;
-}
-.mb-upload img {
-  width: 20px;
-  height: 20px;
-  flex-shrink: 0;
-}
-.mb-upload--full {
-  width: 100%;
-}
-.mb-save {
-  height: 48px;
-  width: 100%;
-  border-radius: 12px;
-  background: #ffffff;
-  box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.08);
-  font-size: 14px;
-  color: #3d3d3d;
-}
-
-/* Validation */
-.mb-input--error {
-  border-color: #e5484d !important;
-}
-.mb-save-error {
-  font-size: 12px;
-  line-height: 16px;
-  color: #e5484d;
-}
-
-/* ── Payments Details ── */
-.mb-pay {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  width: 100%;
-}
-.mb-pay-billhead {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  font-weight: 600;
-  color: #202020;
-}
-.mb-pay-billhead img {
-  width: 16px;
-  height: 16px;
-}
-.mb-pay-billhead-sep {
-  width: 1px;
-  height: 12px;
-  background: #d9d9d9;
-  margin: 0 2px;
-}
-.mb-pay-items {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.mb-pay-item {
+.mbk-trip-loc {
   display: flex;
   align-items: center;
   gap: 4px;
   font-size: 12px;
   line-height: 16px;
-  color: #3d3d3d;
-}
-.mb-pay-item-label {
-  flex: 1;
-  min-width: 0;
-  font-weight: 400;
-}
-.mb-pay-item-value {
-  font-weight: 400;
+  color: #757575;
   white-space: nowrap;
 }
-.mb-pay-item--total .mb-pay-item-label,
-.mb-pay-item--total .mb-pay-item-value {
-  font-weight: 600;
+.mbk-trip-loc img {
+  display: block;
 }
-.mb-pay-rule {
+.mbk-trip-line {
+  display: block;
+  flex: 0 1 240px;
+  min-width: 0;
   height: 1px;
-  width: 100%;
-  background: #e5e5e5;
 }
-.mb-pay-totals {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+.mbk-trip-dur {
+  position: absolute;
+  top: 50%;
+  left: calc(50% + 0.5px);
+  transform: translate(-50%, -50%);
+  padding: 2px 10px;
+  border-radius: 60px;
+  background: #fff;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  color: #4e4e4e;
+  white-space: nowrap;
 }
-.mb-pay-total-row {
+.mbk-trip-places {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  padding: 8px 0;
+}
+.mbk-trip-place {
+  flex: 1 0 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
   font-size: 14px;
-  font-weight: 600;
   line-height: 21px;
+  color: #4e4e4e;
+}
+.mbk-trip-place-name {
   color: #3d3d3d;
 }
-.mb-pay-cta {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  height: 48px;
-  width: 100%;
-  margin: 8px 0;
-  border-radius: 60px;
-  background: #121212;
-  font-size: 14px;
-  font-weight: 600;
-  color: #fff;
+.mbk-trip-place--right {
+  align-items: flex-end;
+  text-align: right;
 }
-.mb-pay-section {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  width: 100%;
-}
-.mb-pay-section-head {
+.mbk-cities {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 14px;
-  font-weight: 600;
-  color: #4d4d4d;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: #f2f2f2;
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 16.5px;
+  color: #002a33;
+  white-space: nowrap;
 }
-.mb-pay-section-head img {
-  width: 16px;
-  height: 16px;
+.mbk-cities img {
+  display: block;
+  flex-shrink: 0;
 }
-.mb-pay-txns {
+
+/* Visa summary */
+.mbk-visa {
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
-.mb-pay-txn {
+.mbk-visa-title {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  color: #3d3d3d;
+}
+.mbk-visa-dur {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding: 12px;
-  border: 1px solid #f0f0f0;
-  border-radius: 8px;
-  background: #fafafa;
-  text-align: left;
 }
-.mb-pay-txn-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 38px;
-}
-.mb-pay-txn-ref {
-  flex: 1;
-  min-width: 0;
-  font-size: 12px;
-  line-height: 16px;
-  color: #333;
-}
-.mb-pay-txn-amount {
+.mbk-visa-dur-label {
   display: flex;
   align-items: center;
   gap: 4px;
   font-size: 12px;
-  font-weight: 600;
   line-height: 16px;
-  color: #333;
+  color: #757575;
+}
+.mbk-visa-dur-label img {
+  display: block;
+}
+.mbk-visa-dur-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  line-height: 16px;
+  color: #202020;
   white-space: nowrap;
 }
-.mb-pay-txn-amount img {
-  width: 24px;
-  height: 14px;
-}
-.mb-pay-txn-date {
-  font-size: 10px;
-  line-height: 14px;
-  color: #666;
-}
-.mb-pay-gst {
+
+/* Flight summary (reuses the list card's .mbl-* pieces) */
+.mbk-flight {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 12px;
+  padding: 0 12px;
 }
-.mb-pay-gst-row {
+
+/* ── Primary traveller ── */
+.mbk-primary {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.mbk-primary-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 21px;
+  color: #202020;
+}
+.mbk-primary-head > span {
+  flex: 1;
+}
+.mbk-edit {
+  display: flex;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+.mbk-edit img {
+  display: block;
+}
+
+/* Label / value rows */
+.mbk-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.mbk-row {
   display: flex;
   align-items: center;
   gap: 10px;
   font-size: 12px;
   line-height: 16px;
-}
-.mb-pay-gst-label {
-  flex: 1;
-  min-width: 0;
-  color: #333;
-}
-.mb-pay-gst-value {
-  font-weight: 600;
   color: #3d3d3d;
+}
+.mbk-row--top {
+  align-items: flex-start;
+}
+.mbk-row-label {
+  flex: 1 0 0;
+  min-width: 0;
+  font-weight: 400;
+}
+.mbk-row-label::first-letter {
+  text-transform: uppercase;
+}
+.mbk-row-value {
+  flex-shrink: 0;
+  font-weight: 500;
+  white-space: nowrap;
   text-align: right;
 }
-
-/* ── Co-Travellers list ── */
-.mb-co {
+.mbk-row-value--multi {
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  width: 100%;
+  align-items: flex-end;
 }
-.mb-co-head {
+.mbk-rows--gst {
+  gap: 8px;
+}
+.mbk-rows--gst .mbk-row-label {
+  color: #333;
+}
+
+/* ── Buttons ── */
+.mbk-download {
+  height: 48px;
+  padding: 4px 10px;
+  border: none;
+  border-radius: 12px;
+  background: #fee60b;
+  filter: drop-shadow(0 0 10px rgba(0, 0, 0, 0.07));
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 21px;
+  color: #121212;
+  cursor: pointer;
+}
+.mbk-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.mbk-action-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 16px;
 }
-.mb-co-chip {
-  padding: 2px 8px;
-  border-radius: 46px;
-  background: #ebfcff;
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 20px;
-  letter-spacing: 0.25px;
-  color: #015f74;
-  text-transform: capitalize;
+.mbk-action-row--even {
+  gap: 20px;
+  padding: 0 2.5px;
 }
-.mb-co-pending {
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 20px;
-  letter-spacing: 0.25px;
-  color: #757575;
-  text-transform: capitalize;
-}
-.mb-co-card {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 12px;
-  border: 1px solid #e6e6e6;
-  border-radius: 12px;
-  background: #fff;
-}
-.mb-co-card-name {
-  flex: 1;
+.mbk-action {
+  flex: 1 0 0;
   min-width: 0;
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 18.2px;
-  color: #3d3d3d;
-}
-.mb-co-card img {
-  width: 20px;
-  height: 20px;
-  flex-shrink: 0;
-}
-.mb-co-add {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  height: 44px;
-  width: 100%;
-  border: 1px solid #f0f0f0;
+  height: 48px;
+  padding: 4px 10px;
+  border: none;
   border-radius: 12px;
   background: #fff;
-  box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.04);
+  filter: drop-shadow(0 0 10px rgba(0, 0, 0, 0.04));
+  font-family: inherit;
   font-size: 14px;
+  font-weight: 400;
+  line-height: 21px;
   color: #3d3d3d;
+  white-space: nowrap;
+  cursor: pointer;
 }
-.mb-co-add img {
-  width: 20px;
-  height: 20px;
+.mbk-action-row .mbk-action {
+  flex: 0 1 171px;
 }
-.mb-co-empty {
+.mbk-action-row--even .mbk-action {
+  flex: 1 0 0;
+}
+.mbk-action--strong {
+  filter: drop-shadow(0 0 10px rgba(0, 0, 0, 0.08));
+}
+.mbk-action img {
+  display: block;
+}
+
+/* ── Co-Travellers tab ── */
+.mbk-co {
+  display: flex;
+  flex-direction: column;
+}
+.mbk-squad {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 16px;
-  padding-top: 100px;
+  padding: 120px 16px 0;
 }
-.mb-co-empty-text {
-  text-align: center;
+.mbk-squad-text {
+  max-width: 318px;
   font-size: 12px;
   line-height: 19.6px;
   color: #757575;
+  text-align: center;
 }
-.mb-co-share {
+.mbk-share {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -628,308 +429,341 @@
   padding: 12px 12px 12px 16px;
   border-radius: 60px;
   background: #ebfcff;
+  box-sizing: border-box;
 }
-.mb-co-share-label {
+.mbk-share-label {
   flex: 1;
   min-width: 0;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 16px;
   color: #3d3d3d;
-  text-transform: capitalize;
 }
-.mb-co-share-btn {
+.mbk-share-btn {
   display: flex;
   align-items: center;
   gap: 8px;
   height: 36px;
   padding: 0 12px 0 8px;
+  border: none;
   border-radius: 100px;
   background: rgba(1, 95, 116, 0.1);
+  font-family: inherit;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
+  line-height: 20px;
   letter-spacing: 0.25px;
   color: #015f74;
-  text-transform: capitalize;
-  flex-shrink: 0;
+  cursor: pointer;
 }
-.mb-co-share-btn img {
-  width: 20px;
-  height: 20px;
+.mbk-share-btn img {
+  display: block;
 }
 
-/* ── Saved KYC summary ── */
-.mb-saved {
-  gap: 16px;
-}
-
-/* Trip summary card */
-.mb-trip {
+/* ── Payments tab ── */
+.mbk-bill {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  width: 100%;
 }
-.mb-trip-banner {
-  height: 120px;
-  width: 100%;
-  border-radius: 8px;
-  overflow: hidden;
-}
-.mb-trip-banner img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.mb-trip-title {
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 21px;
+.mbk-bill-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
   color: #202020;
+  white-space: nowrap;
 }
-.mb-trip-route {
-  position: relative;
+.mbk-bill-head img {
+  display: block;
+}
+.mbk-bill-head > img:first-child {
+  margin-right: 2px;
+}
+.mbk-bill-vrule {
+  width: 16px;
+  height: 1px;
+  transform: rotate(90deg);
+  margin: 0 -7.5px;
+}
+.mbk-bill-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.mbk-bill-line {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  width: 100%;
-}
-.mb-trip-loc {
-  display: flex;
-  align-items: center;
   gap: 4px;
   font-size: 12px;
   line-height: 16px;
-  color: #757575;
+  color: #3d3d3d;
+}
+.mbk-bill-line span:last-child {
   white-space: nowrap;
 }
-.mb-trip-loc img {
-  width: 10px;
-  height: 12px;
+.mbk-bill-line--total {
+  gap: 8px;
+  font-weight: 500;
 }
-.mb-trip-line {
-  flex: 1;
-  height: 0;
-  margin: 0 8px;
-  border-top: 1px dashed #d9d9d9;
-}
-.mb-trip-dur {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  padding: 2px 10px;
-  border-radius: 60px;
-  background: #ffffff;
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 16px;
-  color: #4e4e4e;
-  white-space: nowrap;
-}
-.mb-trip-places {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 8px 0;
-}
-.mb-trip-place {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-.mb-trip-place--right {
-  align-items: flex-end;
-  text-align: right;
-}
-.mb-trip-place-name {
-  font-size: 14px;
-  line-height: 21px;
-  color: #3d3d3d;
-}
-.mb-trip-place-date {
-  font-size: 14px;
-  line-height: 21px;
-  color: #4e4e4e;
-}
-.mb-download {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  height: 44px;
-  width: 100%;
-  border-radius: 12px;
-  background: #ffffff;
-  box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.04);
-  font-size: 14px;
-  font-weight: 600;
-  color: #4e4e4e;
-}
-.mb-download img {
-  width: 16px;
-  height: 16px;
-}
-
-/* Primary Traveller (read-only) */
-.mb-primary {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  width: 100%;
-}
-.mb-primary-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-.mb-primary-title {
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 21px;
-  color: #202020;
-}
-.mb-primary-edit {
-  width: 24px;
-  height: 24px;
-  padding: 0;
-  flex-shrink: 0;
-}
-.mb-detail-rows {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.mb-detail-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 12px;
-  line-height: 16px;
-  color: #3d3d3d;
-}
-.mb-detail-row--start {
-  align-items: flex-start;
-}
-.mb-detail-label {
-  flex: 1;
-  min-width: 0;
-  font-weight: 400;
-  text-transform: capitalize;
-}
-.mb-detail-value {
-  font-weight: 600;
-  text-align: right;
-}
-.mb-detail-value--multiline {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-}
-
-/* Actions */
-.mb-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  width: 100%;
-}
-.mb-action-row {
-  display: flex;
-  gap: 16px;
-  width: 100%;
-}
-.mb-action-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  flex: 1;
-  height: 48px;
-  border-radius: 12px;
-  background: #ffffff;
-  box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.04);
-  font-size: 14px;
-  color: #3d3d3d;
-}
-.mb-action-btn--full {
-  width: 100%;
-}
-.mb-action-btn--pending {
-  background: #121212;
-  color: #fff;
-  font-weight: 600;
-  box-shadow: none;
-  border-radius: 60px;
-  height: 48px;
-}
-.mb-action-btn img {
-  width: 16px;
-  height: 16px;
-}
-
-/* ── Placeholder tabs ── */
-.mb-placeholder {
-  width: 100%;
-  padding: 20px 16px 40px;
+.mbk-bill-sums {
   display: flex;
   flex-direction: column;
   gap: 8px;
-}
-.mb-placeholder-title {
   font-size: 14px;
-  font-weight: 600;
-  color: #202020;
+  font-weight: 500;
+  line-height: 21px;
+  color: #3d3d3d;
+  white-space: nowrap;
 }
-.mb-placeholder-text {
-  font-size: 12px;
-  line-height: 18px;
-  color: #757575;
+.mbk-bill-sums > div {
+  display: flex;
+  justify-content: space-between;
 }
 
-/* ── Bottom due bar ── */
-.mb-due-bar {
+.mbk-txns,
+.mbk-gst {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.mbk-gst {
+  gap: 20px;
+}
+.mbk-section-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 18px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: normal;
+  color: #4d4d4d;
+}
+.mbk-section-head img {
+  display: block;
+}
+.mbk-txn-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.mbk-txn {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #f0f0f0;
+  border-radius: 8px;
+  background: #fafafa;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.mbk-txn-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 38px;
+}
+.mbk-txn-ref {
+  font-size: 12px;
+  line-height: 16px;
+  color: #333;
+  white-space: nowrap;
+}
+.mbk-txn-amount {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  color: #333;
+  white-space: nowrap;
+}
+.mbk-txn-caret {
+  display: block;
+  transition: transform 0.2s ease;
+}
+.mbk-txn-caret--open {
+  transform: rotate(180deg);
+}
+.mbk-txn-date {
+  font-size: 10px;
+  line-height: 14px;
+  color: #666;
+}
+.mbk-txn-detail {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 6px;
+  font-size: 12px;
+  line-height: 16px;
+  color: #3d3d3d;
+}
+
+/* ── Cancellation requested ── */
+.mbk-contacts {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.mbk-contact-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 12px;
+  line-height: 15.6px;
+  color: #4e4e4e;
+}
+.mbk-contact-title {
+  font-weight: 500;
+  color: #202020;
+}
+.mbk-contact-person {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.mbk-contact-split {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.mbk-cancel-box {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.mbk-charges {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 12px;
+  border: 1px solid #ffd4bc;
+  border-radius: 12px;
+  background: #fdf7ee;
+  box-shadow: 0 1px 6px rgba(14, 14, 14, 0.06);
+  font-size: 14px;
+  line-height: 21px;
+  color: #575757;
+}
+.mbk-charges-title {
+  font-weight: 600;
+  color: #3d3d3d;
+}
+.mbk-withdraw {
+  height: 45px;
+  padding: 4px 10px;
+  border: none;
+  border-radius: 12px;
+  background: #fee60b;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 18.2px;
+  color: #202020;
+  cursor: pointer;
+}
+.mbk-help {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px;
+  border: 1px solid #f0f0f0;
+  border-radius: 8px;
+  background: #fff;
+}
+.mbk-help-text {
+  flex: 1 0 0;
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  color: #202020;
+  white-space: nowrap;
+}
+.mbk-help-btns {
+  flex: 1 0 0;
+  min-width: 0;
+  display: flex;
+  gap: 10px;
+}
+.mbk-help-btn {
+  flex: 1 0 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 12px;
+  border: 1px solid #202020;
+  border-radius: 46px;
+}
+.mbk-help-btn--wa {
+  border-color: #16b420;
+}
+.mbk-help-btn img {
+  display: block;
+}
+
+/* Grey sign-off (Figma "Black" heart + 30px grey copy, 60px vertical padding) */
+.mbk-page .pwm {
+  margin: 0 -16px;
+  width: auto;
+  padding: 60px 20px;
+  box-sizing: border-box;
+}
+
+/* ── Floating Due Balance bar ── */
+.mbk-due-bar {
   position: fixed;
   left: 50%;
-  bottom: 20px;
-  transform: translateX(-50%);
-  width: calc(min(var(--app-width), 100%) - 32px);
-  height: 60px;
+  bottom: 16px;
   z-index: 30;
+  transform: translateX(-50%);
+  width: min(358px, calc(100% - 32px));
+  height: 60px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
   padding: 4px 8px 4px 24px;
+  border: 1px solid #ddd;
   border-radius: 60px;
   background: rgba(255, 255, 255, 0.9);
-  -webkit-backdrop-filter: blur(2px);
   backdrop-filter: blur(2px);
-  border: 1px solid #dddddd;
-  box-shadow: 0px 0px 20px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.12);
+  box-sizing: border-box;
 }
-.mb-due-info {
+.mbk-due-info {
+  flex: 1 0 0;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  min-width: 0;
+  white-space: nowrap;
 }
-.mb-due-label {
+.mbk-due-label {
   font-size: 12px;
   line-height: 21px;
   color: #757575;
 }
-.mb-due-amount {
+.mbk-due-amount {
   font-size: 16px;
   font-weight: 700;
   line-height: 24px;
   color: #3d3d3d;
-  white-space: nowrap;
 }
-.mb-due-btn {
-  height: 44px;
-  width: 140px;
-  flex-shrink: 0;
+.mbk-due-btn {
+  flex: 1 0 0;
+  min-width: 0;
+  height: 48px;
+  padding: 4px 16px;
+  border-radius: 30px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 21px;
+  white-space: nowrap;
 }

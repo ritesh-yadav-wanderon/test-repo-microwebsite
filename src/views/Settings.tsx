@@ -5,11 +5,10 @@ import { useIsDesktop } from "@/hooks/useIsDesktop";
 import PageSkeleton from "@/components/Skeleton";
 import EndMark from "@/components/ui/EndMark";
 import PillSwitch from "@/components/ui/PillSwitch";
+import MobileAccountHeader from "@/components/MobileAccountHeader";
 import { ProfileHeader, ProfileRail, AccountBreadcrumbs } from "@/components/desktop/DesktopProfile";
 import "@/components/desktop/DesktopProfile.css";
 import "./Settings.css";
-
-const P = "/figma/account/";
 
 type PrefKey = "emailOffers" | "whatsappSms" | "push";
 type Prefs = Record<PrefKey, boolean>;
@@ -55,7 +54,7 @@ function Toggle({ on, label, onChange }: { on: boolean; label: string; onChange:
 /** Right-hand content panel — Figma 6978:34347. Shared by desktop and mobile.
  *  Mounted only after auth is ready (client-side), so reading storage in the
  *  state initialiser cannot cause a hydration mismatch. */
-function SettingsPanel() {
+function SettingsPanel({ showHeading = true }: { showHeading?: boolean }) {
   const [prefs, setPrefs] = useState<Prefs>(loadPrefs);
 
   const toggle = (key: PrefKey) =>
@@ -67,10 +66,12 @@ function SettingsPanel() {
 
   return (
     <div className="stg-panel">
-      <div className="stg-heading">
-        <h1 className="stg-title">Settings</h1>
-        <p className="stg-subtitle">Security, communication and privacy preferences.</p>
-      </div>
+      {showHeading && (
+        <div className="stg-heading">
+          <h1 className="stg-title">Settings</h1>
+          <p className="stg-subtitle">Security, communication and privacy preferences.</p>
+        </div>
+      )}
 
       <section className="stg-card" aria-labelledby="stg-communication">
         <h2 className="stg-card-title" id="stg-communication">
@@ -131,23 +132,13 @@ export default function Settings() {
     );
   }
 
+  // Mobile — Figma 10127:23462 (no page title, just the Communication card).
   return (
     <div className="stg-mpage">
-      <header className="stg-mheader">
-        <button
-          type="button"
-          className="stg-mheader-back"
-          aria-label="Back"
-          onClick={() => nav.push("/profile")}
-        >
-          <img src={`${P}icon-arrow-back.svg`} width={24} height={24} alt="" aria-hidden />
-          <span className="stg-mheader-title">Settings</span>
-        </button>
-      </header>
+      <MobileAccountHeader title="Account / Settings" right="menu" />
       <div className="stg-mbody">
-        <SettingsPanel />
+        <SettingsPanel showHeading={false} />
       </div>
-      <EndMark variant="mobile" />
     </div>
   );
 }

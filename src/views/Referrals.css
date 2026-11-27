@@ -249,71 +249,219 @@
   white-space: nowrap;
 }
 
-/* ── Mobile standalone (<1024px) ── */
-.rfr-m {
+/* ── Mobile (<1024px) — Figma 10079:22886 ── */
+.rfm {
   min-height: 100dvh;
   max-width: var(--app-width);
   margin: 0 auto;
-  background: #f5f5f5;
+  background: #fff;
   font-family: var(--font);
 }
-.rfr-m-header {
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  height: 64px;
+.rfm-body {
   display: flex;
-  align-items: center;
-  padding: 20px 16px;
-  box-sizing: border-box;
-  background: #fff;
-  border-bottom: 1px solid #e5e5e5;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 20px;
+  padding: 12px 16px 40px;
 }
-.rfr-m-back {
+.rfm-card {
+  background: #fff;
+  border: 1px solid #f5f5f5;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.06));
+  box-sizing: border-box;
+}
+
+/* Referrals earned (10079:22889) */
+.rfm-stat {
+  height: 91px;
+  padding: 12px;
+  border-radius: 8px;
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 0;
+  gap: 8px;
+}
+.rfm-stat-img {
+  flex-shrink: 0;
+  display: block;
+  width: 71px;
+  height: 71px;
+  object-fit: cover;
+}
+.rfm-stat-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  text-transform: uppercase;
+}
+.rfm-stat-label {
+  height: 15px;
+  display: flex;
+  align-items: center;
+  font-size: 12px;
+  line-height: 24px;
+  letter-spacing: 0.42px;
+  color: #757575;
+  white-space: nowrap;
+}
+.rfm-stat-value {
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 24px;
+  letter-spacing: 0.63px;
+  color: #3d3d3d;
+}
+
+/* Share link card (10079:22896) */
+.rfm-share {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: #fff;
+  filter: drop-shadow(1px 1px 13.2px rgba(0, 0, 0, 0.11));
+}
+.rfm-share-head {
+  height: 58px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.rfm-share-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 21px;
+  text-transform: capitalize;
+  color: #3d3d3d;
+}
+.rfm-share-desc {
+  margin: 0;
+  font-size: 12px;
+  line-height: 20px;
+  color: #3d3d3d;
+}
+.rfm-share-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+.rfm-link {
+  width: 100%;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: #f9fafa;
+  box-sizing: border-box;
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 21px;
+  color: #3d3d3d;
+  outline: none;
+}
+.rfm-link:focus {
+  border-color: #015f74;
+}
+.rfm-copy {
+  width: 133px;
+  height: 36px;
+  padding: 10px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   border: none;
-  background: none;
+  border-radius: 8px;
+  background: #121212;
+  font-family: var(--font);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 21px;
+  color: #fff;
   cursor: pointer;
 }
-.rfr-m-back img {
+.rfm-copy img {
   display: block;
-  flex-shrink: 0;
 }
-.rfr-m-title {
-  font-size: 16px;
+
+/* Referral rewards (10079:22911) */
+.rfm-rewards {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 20px;
+  border-radius: 16px;
+}
+.rfm-rewards-head {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 400;
   line-height: 24px;
-  letter-spacing: 0.08px;
-  color: #202020;
+  letter-spacing: 0.42px;
+  text-transform: uppercase;
+  color: #757575;
 }
-.rfr-m .rfr-panel {
-  padding: 16px 16px 40px;
-}
-.rfr-m .rfr-stats {
+.rfm-rewards-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
   gap: 12px;
 }
-.rfr-m .rfr-stat {
-  padding: 12px 8px;
+.rfm-reward {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
-.rfr-m .rfr-stat-img {
-  width: 52px;
-  height: 52px;
+.rfm-reward + .rfm-reward {
+  padding-top: 12px;
+  border-top: 1px solid #e6e6e6;
 }
-.rfr-m .rfr-stat-label {
-  height: auto;
-  font-size: 11px;
-  line-height: 15px;
-  letter-spacing: 0.2px;
+.rfm-reward-left {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
 }
-.rfr-m .rfr-stat--rewards {
-  padding: 12px 16px;
+.rfm-reward-avatar {
+  width: 29px;
+  height: 30px;
+  position: relative;
 }
-.rfr-m .rfr-copy {
-  width: 104px;
+.rfm-reward-avatar::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 29px;
+  height: 29px;
+  border-radius: 23.2px;
+  background: #f8f8f8;
 }
-.rfr-m .rfr-reward-detail {
+.rfm-reward-avatar img {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  display: block;
+}
+.rfm-reward-detail {
   font-size: 12px;
-  line-height: 18px;
+  line-height: 24px;
+  color: #757575;
+  white-space: nowrap;
+}
+.rfm-reward-amt {
+  flex-shrink: 0;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  color: #316868;
+  white-space: nowrap;
 }

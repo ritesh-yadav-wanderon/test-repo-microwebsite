@@ -6,12 +6,12 @@ import PageSkeleton from "@/components/Skeleton";
 import EndMark from "@/components/ui/EndMark";
 import { ProfileHeader, ProfileRail, AccountBreadcrumbs } from "@/components/desktop/DesktopProfile";
 import "@/components/desktop/DesktopProfile.css";
+import MobileAccountHeader from "@/components/MobileAccountHeader";
 import CoTravellerModal, { type TravellerDetails } from "@/components/CoTravellerModal";
 import { useCoTravellers, travellerFullName } from "@/hooks/useCoTravellers";
 import "./CoTravellers.css";
 
 const CT = "/figma/co-travellers/";
-const P = "/figma/account/";
 
 function ageFrom(dob: string) {
   const d = new Date(dob);
@@ -24,8 +24,9 @@ function ageFrom(dob: string) {
 
 const fullName = travellerFullName;
 
-/** Right-hand content panel — Figma 6964:32520. Shared by desktop and mobile. */
-function CoTravellersPanel() {
+/** Content panel — desktop Figma 6964:32520; mobile (`mobile`) Figma 6750:15557,
+ *  which drops the heading and uses a plain "+ Add New Traveller" button. */
+function CoTravellersPanel({ mobile = false }: { mobile?: boolean }) {
   const { user } = useAuth();
   // Saved in the browser and shared with the booking pages.
   const { travellers, add, update, remove } = useCoTravellers();
@@ -54,11 +55,13 @@ function CoTravellersPanel() {
   const editingTraveller = travellers.find((t) => t.id === editing);
 
   return (
-    <div className="ctv-panel">
-      <div className="ctv-heading">
-        <h1 className="ctv-title">Co-travellers</h1>
-        <p className="ctv-subtitle">Save traveller details once and reuse them on every booking.</p>
-      </div>
+    <div className={`ctv-panel${mobile ? " ctv-panel--mobile" : ""}`}>
+      {!mobile && (
+        <div className="ctv-heading">
+          <h1 className="ctv-title">Co-travellers</h1>
+          <p className="ctv-subtitle">Save traveller details once and reuse them on every booking.</p>
+        </div>
+      )}
 
       {travellers.length > 0 ? (
         <div className="ctv-grid">
@@ -105,18 +108,30 @@ function CoTravellersPanel() {
         <p className="ctv-empty">No co-travellers saved yet.</p>
       )}
 
-      <button type="button" className="ctv-add" onClick={() => setEditing("new")}>
-        <span className="ctv-add-icon" aria-hidden>
-          <img src={`${CT}icon-people-add-20.svg`} width={20} height={20} alt="" />
-        </span>
-        <span className="ctv-add-label">Add Co-Travellers</span>
-      </button>
+      {mobile ? (
+        <button type="button" className="ctv-madd" onClick={() => setEditing("new")}>
+          + Add New Traveller
+        </button>
+      ) : (
+        <button type="button" className="ctv-add" onClick={() => setEditing("new")}>
+          <span className="ctv-add-icon" aria-hidden>
+            <img src={`${CT}icon-people-add-20.svg`} width={20} height={20} alt="" />
+          </span>
+          <span className="ctv-add-label">Add Co-Travellers</span>
+        </button>
+      )}
 
       <CoTravellerModal
         key={editing ?? "closed"}
         open={editing !== null}
         initial={editingTraveller}
         self={self}
+        // Mobile sheet title (Figma 10224:19182): this traveller's position.
+        title={`Traveller ${
+          editing && editing !== "new"
+            ? travellers.findIndex((t) => t.id === editing) + 1
+            : travellers.length + 1
+        }: Personal Details`}
         onSave={save}
         onClose={() => setEditing(null)}
       />
@@ -164,19 +179,9 @@ export default function CoTravellers() {
 
   return (
     <div className="ctv-mpage">
-      <header className="ctv-mheader">
-        <button
-          type="button"
-          className="ctv-mheader-back"
-          aria-label="Back"
-          onClick={() => nav.push("/profile")}
-        >
-          <img src={`${P}icon-arrow-back.svg`} width={24} height={24} alt="" aria-hidden />
-          <span className="ctv-mheader-title">Co-travellers</span>
-        </button>
-      </header>
+      <MobileAccountHeader title="Account / Co-travellers" onBack={() => nav.push("/profile")} />
       <div className="ctv-mbody">
-        <CoTravellersPanel />
+        <CoTravellersPanel mobile />
       </div>
       <EndMark variant="mobile" />
     </div>

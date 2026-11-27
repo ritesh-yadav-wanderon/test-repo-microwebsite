@@ -179,7 +179,7 @@ function SelectField({
     <div
       className={`ctm-field ctm-field--select${value ? " ctm-field--filled" : ""}${
         compact ? " ctm-field--code" : ""
-      }${error ? " ctm-field--error" : ""}`}
+      }${placeholder ? " ctm-field--ph" : ""}${error ? " ctm-field--error" : ""}`}
     >
       <select
         id={id}
@@ -206,7 +206,9 @@ function SelectField({
 
 /**
  * Centered "Traveller Details" modal over a 25% grey scrim — used to add or
- * edit a co-traveller (Figma 11991:36094). Rendered into <body> so it sits
+ * edit a co-traveller (Figma 11991:36094). Below 1024px it becomes a bottom
+ * sheet with a sticky Cancel / Save bar (Figma 10224:19182 account form,
+ * 5131:7005 booking form). Rendered into <body> so it sits
  * above the fixed account rail and header.
  */
 export default function CoTravellerModal({
@@ -214,6 +216,7 @@ export default function CoTravellerModal({
   initial,
   self,
   booking,
+  title,
   onSave,
   onClose,
 }: {
@@ -224,6 +227,10 @@ export default function CoTravellerModal({
   /** When set, renders the booking traveller form (picker, primary flag,
    *  services, ID / PAN / passport). */
   booking?: BookingTravellerConfig;
+  /** Mobile-only heading for the account co-traveller form, e.g.
+   *  "Traveller 3: Personal Details" (Figma 10224:19182). Desktop always reads
+   *  "Traveller Details"; ignored when `booking` is set (it has its own title). */
+  title?: string;
   onSave: (d: TravellerDetails) => void;
   onClose: () => void;
 }) {
@@ -315,7 +322,18 @@ export default function CoTravellerModal({
         <div className="ctm-head">
           <div className="ctm-head-title">
             <img src={`${PF}icon-person.svg`} width={20} height={20} alt="" aria-hidden />
-            <h2 id="ctm-title">{booking ? booking.title : "Traveller Details"}</h2>
+            <h2 id="ctm-title">
+              {booking ? (
+                booking.title
+              ) : title ? (
+                <>
+                  <span className="ctm-title-desk">Traveller Details</span>
+                  <span className="ctm-title-mob">{title}</span>
+                </>
+              ) : (
+                "Traveller Details"
+              )}
+            </h2>
           </div>
           <button type="button" className="ctm-close" aria-label="Close" onClick={onClose}>
             <img src={`${M}icon-close.svg`} width={30} height={30} alt="" aria-hidden />
@@ -466,7 +484,7 @@ export default function CoTravellerModal({
         {booking && (
           <>
             <div className="ctm-divider" aria-hidden />
-            <div className="ctm-row ctm-row--2">
+            <div className="ctm-row ctm-row--2 ctm-row--services">
               <SelectField id="ctm-transport" label="Transport" value={d.transport ?? ""} options={booking.transportOptions} onChange={(v) => set("transport", v)} />
               <SelectField id="ctm-flight" label="Flight" value={d.flight ?? ""} options={booking.flightOptions} onChange={(v) => set("flight", v)} />
             </div>
@@ -475,7 +493,7 @@ export default function CoTravellerModal({
             <div className="ctm-docs">
               <section className="ctm-doc">
                 <p className="ctm-doc-title">Identification Proof</p>
-                <div className="ctm-row ctm-row--2 ctm-row--tight">
+                <div className="ctm-row ctm-row--2 ctm-row--tight ctm-row--id">
                   <SelectField id="ctm-idtype" label="Government Issued ID" value={d.idType ?? ""} options={ID_TYPES} onChange={(v) => set("idType", v)} placeholder="Select a Government Issued ID" />
                   <Field id="ctm-idno" label="ID Number" value={d.idNumber ?? ""} onChange={(v) => set("idNumber", v)} error={errors.idNumber} />
                 </div>
@@ -496,7 +514,7 @@ export default function CoTravellerModal({
                   <img src={`${BT}icon-info.svg`} width={16} height={16} alt="" aria-hidden />
                   Minimum passport validity upto {booking.passportMinLabel}.
                 </p>
-                <div className="ctm-row ctm-row--2 ctm-row--tight">
+                <div className="ctm-row ctm-row--2 ctm-row--tight ctm-row--passport">
                   <Field id="ctm-ppno" label="Passport Number" value={d.passportNo ?? ""} onChange={(v) => set("passportNo", v.toUpperCase())} />
                   <div className={`ctm-field ctm-field--date${d.passportValid ? " ctm-field--filled" : ""}${errors.passportValid ? " ctm-field--error" : ""}`}>
                     <input
