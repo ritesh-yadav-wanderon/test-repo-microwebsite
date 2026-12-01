@@ -4,6 +4,7 @@ import {
   allocated,
   bookingNotes,
   hasRequiredServices,
+  requiredServicesHint,
   visibleRooms,
   type FlightOption,
   type RoomOption,
@@ -64,7 +65,14 @@ export function TripSummary({ co }: { co: Checkout }) {
           {t.cities.length > 0 && (
             <div className="co-trip-cities">
               {t.cities.map((c, i) => (
-                <span key={`${c}-${i}`} style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                <span
+                  key={`${c}-${i}`}
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 6,
+                  }}
+                >
                   {i > 0 && <img src={`${C}dot.svg`} width={3} height={3} alt="" aria-hidden />}
                   {c}
                 </span>
@@ -222,7 +230,13 @@ function FlightCard({ f, co, max }: { f: FlightOption; co: Checkout; max: number
 /** Step 1 — Services (Figma 11029:69938 with transport, 11592:31311 without). */
 export default function ServicesStep({ co }: { co: Checkout }) {
   const { catalog, selection: sel } = co;
-  const [open, setOpen] = useState({ transport: true, rooms: true, flights: true, visa: true, insurance: true });
+  const [open, setOpen] = useState({
+    transport: true,
+    rooms: true,
+    flights: true,
+    visa: true,
+    insurance: true,
+  });
   const [notesOpen, setNotesOpen] = useState(false);
   // "Continue to Book" appears once the Notes (the last section) comes into
   // view — or has been scrolled past — so the services and terms are seen first.
@@ -253,7 +267,7 @@ export default function ServicesStep({ co }: { co: Checkout }) {
   const setWomenOnly = (on: boolean) => {
     if (on) {
       const kept = Object.fromEntries(
-        Object.entries(sel.rooms).filter(([id]) => catalog.rooms.find((r) => r.id === id)?.gender !== "Male")
+        Object.entries(sel.rooms).filter(([id]) => catalog.rooms.find((r) => r.id === id)?.gender !== "Male"),
       );
       co.patch({ womenOnly: true, rooms: kept });
     } else co.patch({ womenOnly: false });
@@ -261,37 +275,40 @@ export default function ServicesStep({ co }: { co: Checkout }) {
 
   return (
     <>
-      <TripSummary co={co} />
+      {/* One "Package Details" card on desktop; no box on mobile. */}
+      <div className="co-group">
+        <TripSummary co={co} />
 
-      <div className="co-strip" />
-      <section className="co-general" aria-label="Travellers">
-        <div className="co-row">
-          <span className="co-row-label">
-            <span className="co-head-icon">
-              <Icon name="icon-women.svg" />
+        <div className="co-strip" />
+        <section className="co-general" aria-label="Travellers">
+          <div className="co-row">
+            <span className="co-row-label">
+              <span className="co-head-icon">
+                <Icon name="icon-women.svg" />
+              </span>
+              Booking For Women Only
             </span>
-            Booking For Women Only
-          </span>
-          <button
-            type="button"
-            className="co-switch"
-            role="switch"
-            aria-checked={sel.womenOnly}
-            aria-label="Booking for women only"
-            onClick={() => setWomenOnly(!sel.womenOnly)}
-          >
-            <img src={`/figma/listing/toggle/toggle-${sel.womenOnly ? "on" : "off"}.svg`} alt="" aria-hidden />
-          </button>
-        </div>
-        <div className="co-row co-row--count">
-          <span>Add no. of travellers</span>
-          <Qty
-            value={sel.travellers}
-            label="number of travellers"
-            onChange={(v) => co.patch({ travellers: Math.max(1, v) })}
-          />
-        </div>
-      </section>
+            <button
+              type="button"
+              className="co-switch"
+              role="switch"
+              aria-checked={sel.womenOnly}
+              aria-label="Booking for women only"
+              onClick={() => setWomenOnly(!sel.womenOnly)}
+            >
+              <img src={`/figma/listing/toggle/toggle-${sel.womenOnly ? "on" : "off"}.svg`} alt="" aria-hidden />
+            </button>
+          </div>
+          <div className="co-row co-row--count">
+            <span>Add no. of travellers</span>
+            <Qty
+              value={sel.travellers}
+              label="number of travellers"
+              onChange={(v) => co.patch({ travellers: Math.max(1, v) })}
+            />
+          </div>
+        </section>
+      </div>
 
       {catalog.transport.length > 0 && (
         <>
@@ -333,7 +350,9 @@ export default function ServicesStep({ co }: { co: Checkout }) {
             />
             {open.rooms && (
               <>
-                <HintTag error={!!co.errors.rooms}>{co.errors.rooms ?? "Add total number of travellers or rooms"}</HintTag>
+                <HintTag error={!!co.errors.rooms}>
+                  {co.errors.rooms ?? "Add total number of travellers or rooms"}
+                </HintTag>
                 <div className="co-cards">
                   {rooms.map((r) => (
                     <RoomCard key={r.id} r={r} co={co} max={left.rooms} />
@@ -375,7 +394,13 @@ export default function ServicesStep({ co }: { co: Checkout }) {
         <>
           <div className="co-strip" />
           <section aria-label="Visa">
-            <SectionHead compact icon={<Icon name="icon-passport.svg" />} title="Visa" open={open.visa} onToggle={() => toggle("visa")} />
+            <SectionHead
+              compact
+              icon={<Icon name="icon-passport.svg" />}
+              title="Visa"
+              open={open.visa}
+              onToggle={() => toggle("visa")}
+            />
             {open.visa && (
               <>
                 <HintTag>Add total number of travellers</HintTag>
@@ -463,7 +488,12 @@ export default function ServicesStep({ co }: { co: Checkout }) {
       <div className="co-strip" />
       <div className="co-notes-wrap" ref={notesRef}>
         <div className="co-notes">
-          <button type="button" className="co-notes-toggle" aria-expanded={notesOpen} onClick={() => setNotesOpen((v) => !v)}>
+          <button
+            type="button"
+            className="co-notes-toggle"
+            aria-expanded={notesOpen}
+            onClick={() => setNotesOpen((v) => !v)}
+          >
             Notes
             <span className={`co-caret${notesOpen ? "" : " co-caret--closed"}`} aria-hidden>
               <Icon name="icon-caret-down.svg" size={24} />
@@ -486,10 +516,10 @@ export default function ServicesStep({ co }: { co: Checkout }) {
         disabled={!canContinue}
         onClick={co.continueFromServices}
         error={errorText}
+        hint={requiredServicesHint(catalog, sel)}
         // Appears once the Notes have come into view.
         showButton={notesReached}
       />
     </>
   );
 }
-

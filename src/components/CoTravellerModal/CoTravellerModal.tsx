@@ -70,6 +70,10 @@ export interface BookingTravellerConfig {
   /** Show the "Mark As Primary Traveller" option (hidden once another
    *  traveller on the booking is primary). Default true. */
   showPrimary?: boolean;
+  /** "Are you booking for yourself?" is on and no other traveller on the
+   *  booking is marked as the account holder: the primary option becomes
+   *  "Mark These Details As Yours." (which also makes them primary). */
+  showSelf?: boolean;
   /** PAN (TCS) and passport only apply to international trips. Default true. */
   showPan?: boolean;
   showPassport?: boolean;
@@ -310,7 +314,7 @@ export default function CoTravellerModal({
     setPickerOpen(false);
     if (id === NEW) {
       // Fresh form for a new traveller; booking-only choices are kept.
-      const next: TravellerDetails = { ...EMPTY_TRAVELLER, isPrimary: d.isPrimary, transport: d.transport, flight: d.flight, gender: booking?.gender ?? "" };
+      const next: TravellerDetails = { ...EMPTY_TRAVELLER, isSelf: d.isSelf, isPrimary: d.isPrimary, transport: d.transport, flight: d.flight, gender: booking?.gender ?? "" };
       setD(next);
       if (submitted) setErrors(validate(next, booking));
       return;
@@ -330,6 +334,9 @@ export default function CoTravellerModal({
       whatsapp: t.whatsapp,
       altCountryCode: t.altCountryCode,
       altPhone: t.altPhone,
+      // "Mark as yours" follows the pick: your own saved entry checks it,
+      // anyone else's clears it (and with it the primary flag).
+      ...(booking?.showSelf ? { isSelf: !!t.isSelf, isPrimary: !!t.isSelf } : {}),
     };
     setD(next);
     if (submitted) setErrors(validate(next, booking));
@@ -414,7 +421,28 @@ export default function CoTravellerModal({
                 )}
               </div>
             )}
-            {booking.showPrimary !== false && (
+            {booking.showSelf ? (
+              <label className="ctm-self">
+                <input
+                  type="checkbox"
+                  className="ctm-self-input"
+                  checked={!!d.isSelf}
+                  onChange={() => setD((p) => ({ ...p, isSelf: !p.isSelf, isPrimary: !p.isSelf }))}
+                />
+                <img
+                  className="ctm-self-box"
+                  src={d.isSelf ? CHECKED : `${BT}form-checkbox.svg`}
+                  width={20}
+                  height={20}
+                  alt=""
+                  aria-hidden
+                />
+                <span className="ctm-self-text">
+                  <span className="ctm-self-title">Mark These Details As Yours.</span>
+                  <span className="ctm-self-note">You will be the primary traveller and receive all the booking details.</span>
+                </span>
+              </label>
+            ) : booking.showPrimary !== false && (
             <label className="ctm-self">
               <input
                 type="checkbox"

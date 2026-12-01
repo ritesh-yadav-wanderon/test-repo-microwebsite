@@ -74,7 +74,8 @@ export default function DesktopBookingTravellers({
   const config: BookingTravellerConfig | undefined = form
     ? {
         title: `Traveller ${travellerNumber(form.traveller)}: Personal Details`,
-        saved: [...selfOption, ...saved.filter((s) => !selfOption.some((o) => o.whatsapp && o.whatsapp === s.whatsapp))],
+        // Empty co-traveller collection → no saved-traveller picker.
+        saved: saved.length === 0 ? [] : [...selfOption, ...saved.filter((s) => !selfOption.some((o) => o.whatsapp && o.whatsapp === s.whatsapp))],
         transportOptions,
         flightOptions,
         passportMinDate,

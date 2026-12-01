@@ -443,14 +443,23 @@ input.ctm-input:not([type="date"]):not(:placeholder-shown) + .ctm-label,
 .ctm-picker {
   position: relative;
 }
+/* Saved-traveller picker: same outlined 56px field as the rest of the form
+   (Figma 11835:12576) — 1px #e6e6e6, radius 8, 16px #3d3d3d text. */
 .ctm-picker-btn {
-  display: flex;
-  align-items: center;
+  display: block;
   width: 100%;
-  border: 0;
-  background: transparent;
+  border: 1px solid #e6e6e6;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #3d3d3d;
   text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   cursor: pointer;
+}
+.ctm-picker-btn[aria-expanded="true"] {
+  border-color: #757575;
 }
 .ctm-picker-ph {
   color: #ababab;
@@ -490,4 +499,12 @@ input.ctm-input:not([type="date"]):not(:placeholder-shown) + .ctm-label,
 }
 .ctm-picker-list button:hover {
   background: #f8f8f8;
+}
+
+/* Desktop: an empty select with a placeholder shows only the floating label
+   (as the placeholder) — the select's own placeholder text overlapped it. */
+@media (min-width: 1024px) {
+  .ctm-field--ph:not(.ctm-field--filled) .ctm-select {
+    color: transparent;
+  }
 }

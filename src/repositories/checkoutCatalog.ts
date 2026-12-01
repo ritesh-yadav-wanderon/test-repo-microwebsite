@@ -15,7 +15,7 @@ import { isRecord } from "./core/http";
 import { IMAGE_WIDTHS, sizedImageUrl } from "./core/images";
 import { FLEX_CANCEL_PP, GST_RATE, TCS_RATE, WANDERON_DISCOUNT } from "./bookingRepository";
 
-export { CHECKOUT_COUPONS, EB_PASS_CREDIT, WALLET_BALANCE, GST_STATES, type CheckoutCoupon } from "./fixtures/checkoutOffers";
+export { CHECKOUT_COUPONS, EB_PASSES, WALLET_BALANCE, GST_STATES, type CheckoutCoupon } from "./fixtures/checkoutOffers";
 
 const C = "/figma/checkout/";
 
@@ -427,6 +427,19 @@ export function hasRequiredServices(catalog: CheckoutCatalog, sel: CheckoutSelec
   return (catalog.transport.length === 0 || pickedTransport) && (rooms.length === 0 || pickedRoom);
 }
 
+/**
+ * Disclaimer under a disabled "Continue": names only the mandatory categories
+ * this trip offers. Null once every one of them has a pick.
+ */
+export function requiredServicesHint(catalog: CheckoutCatalog, sel: CheckoutSelection): string | null {
+  if (hasRequiredServices(catalog, sel)) return null;
+  const needs: string[] = [];
+  if (catalog.transport.length > 0) needs.push("transport");
+  if (visibleRooms(catalog, sel).length > 0) needs.push("accommodation");
+  const what = needs.length === 2 ? "at least one transport and one accommodation option" : `at least one ${needs[0]} option`;
+  return `Selecting ${what} is mandatory to continue.`;
+}
+
 /** Problems blocking "Continue to Book", in display order. */
 export function selectionErrors(catalog: CheckoutCatalog, sel: CheckoutSelection): {
   transport?: string;
@@ -462,7 +475,10 @@ export interface CheckoutPricing {
   coupon: number;
   ebPass: number;
   wallet: number;
+  /** taxes = gst + tcs (TCS only on international trips). */
   taxes: number;
+  gst: number;
+  tcs: number;
   toPay: number;
   /** Pre-discount, pre-strike total — the CTA's struck price. */
   listTotal: number;
@@ -496,7 +512,9 @@ export function pricing(catalog: CheckoutCatalog, sel: CheckoutSelection, adj: A
   const coupon = Math.min(adj.coupon ?? 0, Math.max(0, gross - discount));
   const ebPass = Math.min(adj.ebPass ?? 0, Math.max(0, gross - discount - coupon));
   const net = Math.max(0, gross - discount - coupon - ebPass);
-  const taxes = Math.round(net * catalog.gstRate) + Math.round(net * catalog.tcsRate);
+  const gst = Math.round(net * catalog.gstRate);
+  const tcs = Math.round(net * catalog.tcsRate);
+  const taxes = gst + tcs;
   const wallet = Math.min(adj.wallet ?? 0, net + taxes);
   const toPay = net + taxes - wallet;
   const saved = strikeSavings + discount + coupon + ebPass;
@@ -510,6 +528,8 @@ export function pricing(catalog: CheckoutCatalog, sel: CheckoutSelection, adj: A
     ebPass,
     wallet,
     taxes,
+    gst,
+    tcs,
     toPay,
     listTotal: toPay + saved,
     saved,

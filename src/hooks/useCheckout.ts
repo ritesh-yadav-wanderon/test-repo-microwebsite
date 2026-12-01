@@ -6,7 +6,7 @@ import { useBookingTravellers, type BookingTraveller } from "@/hooks/useBookingT
 import { travellerFullName } from "@/hooks/useCoTravellers";
 import {
   CHECKOUT_COUPONS,
-  EB_PASS_CREDIT,
+  EB_PASSES,
   WALLET_BALANCE,
   allocationGroups,
   createBookingDraft,
@@ -86,7 +86,7 @@ export function useCheckout({
   const [gstState, setGstState] = useState(draft?.billing?.gstState ?? "");
   const [agreed, setAgreed] = useState(false);
   const [couponCode, setCouponCode] = useState<string | null>(draft?.appliedVoucher?.code ?? null);
-  const [ebRedeemed, setEbRedeemed] = useState(false);
+  const [ebCode, setEbCode] = useState<string | null>(null);
   const [useWallet, setUseWallet] = useState(false);
   const [payOption, setPayOption] = useState<PayOption>("full");
   const [paying, setPaying] = useState(false);
@@ -94,14 +94,15 @@ export function useCheckout({
   const [submitted, setSubmitted] = useState(false);
 
   const coupon = CHECKOUT_COUPONS.find((c) => c.code === couponCode) ?? null;
+  const ebPass = EB_PASSES.find((c) => c.code === ebCode) ?? null;
   const price = useMemo(
     () =>
       computePricing(catalog, selection, {
         coupon: coupon?.amount ?? 0,
-        ebPass: ebRedeemed ? EB_PASS_CREDIT.amount : 0,
+        ebPass: ebPass?.amount ?? 0,
         wallet: useWallet ? WALLET_BALANCE : 0,
       }),
-    [catalog, selection, coupon, ebRedeemed, useWallet]
+    [catalog, selection, coupon, ebPass, useWallet]
   );
 
   // Billing defaults: the primary traveller, else the first one added, else
@@ -204,7 +205,7 @@ export function useCheckout({
   };
 
   const billingErrors = {
-    name: billingName.trim() ? "" : "Select the billing name",
+    name: billingName.trim() ? "" : "Enter the billing name",
     email: isValidEmail(normalizeEmail(email)) ? "" : "Enter a valid email",
     phone: isValidPhone(normalizePhone(phone)) ? "" : "Enter a valid WhatsApp number",
     gstState: gstState ? "" : "Select your GST state",
@@ -301,8 +302,8 @@ export function useCheckout({
     agreeError: submitted && !agreed,
     couponCode,
     setCouponCode,
-    ebRedeemed,
-    setEbRedeemed,
+    ebCode,
+    setEbCode,
     useWallet,
     setUseWallet,
     payOption,

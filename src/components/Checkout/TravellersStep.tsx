@@ -9,20 +9,30 @@ import type { Checkout } from "@/hooks/useCheckout";
 import type { BookingTraveller } from "@/hooks/useBookingTravellers";
 import { travellerFullName, useCoTravellers, type SavedCoTraveller } from "@/hooks/useCoTravellers";
 import { selectedFlightLabels, selectedTransportLabels, type AllocationGroup } from "@/repositories";
-import { CtaBar, Icon } from "./parts";
+import { C, CtaBar, Icon, useCheckoutLayout } from "./parts";
 
 const BT = "/figma/booking-travellers/";
 
 /** "6 January 2027" from an ISO date. */
 const longDate = (iso: string) =>
-  new Date(`${iso}T00:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+  new Date(`${iso}T00:00:00`).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
 
 /** Step 2 — Traveller Details (Figma 11029:71786 empty, 11417:10203 filled). */
 export default function TravellersStep({ co }: { co: Checkout }) {
   const { user } = useAuth();
   const { travellers: collection, saveBookingTraveller } = useCoTravellers();
   const { byService, bookedForSelf, setBookedForSelf, save, remove } = co.allocation;
-  const [form, setForm] = useState<{ group: AllocationGroup; traveller?: BookingTraveller } | null>(null);
+  const [form, setForm] = useState<{
+    group: AllocationGroup;
+    traveller?: BookingTraveller;
+  } | null>(null);
+  const { desktop } = useCheckoutLayout();
+  // Desktop: "Fill Details Later" is a checkbox the CTA honours (Figma 12079:14089).
+  const [fillLater, setFillLater] = useState(false);
 
   const allocatedList = co.groups.flatMap((g) => byService[g.id] ?? []);
   const usedSavedIds = new Set(allocatedList.map((t) => t.savedId).filter(Boolean));
@@ -31,7 +41,7 @@ export default function TravellersStep({ co }: { co: Checkout }) {
   // the saved co-travellers not already on this booking.
   const [selfFirst, ...selfRest] = (user?.name ?? "").split(" ");
   const selfEntry: SavedCoTraveller | null = bookedForSelf
-    ? collection.find((t) => t.isSelf) ??
+    ? (collection.find((t) => t.isSelf) ??
       (user
         ? {
             ...EMPTY_TRAVELLER,
@@ -42,16 +52,24 @@ export default function TravellersStep({ co }: { co: Checkout }) {
             countryCode: user.countryCode ?? "+91",
             whatsapp: user.phone ?? "",
           }
-        : null)
+        : null))
     : null;
   const pickable = (t: SavedCoTraveller) => t.id === form?.traveller?.savedId || !usedSavedIds.has(t.id);
-  const saved = [selfEntry, ...collection.filter((t) => t.id !== selfEntry?.id)].filter(
-    (t): t is SavedCoTraveller => !!t && pickable(t)
-  );
+  // No co-travellers in the account's collection → no picker at all (the
+  // form starts blank), even when booking for yourself.
+  const saved =
+    collection.length === 0
+      ? []
+      : [selfEntry, ...collection.filter((t) => t.id !== selfEntry?.id)].filter(
+          (t): t is SavedCoTraveller => !!t && pickable(t),
+        );
 
   const travellerNo = (t?: BookingTraveller) =>
     t ? allocatedList.findIndex((x) => x.id === t.id) + 1 : allocatedList.length + 1;
   const otherPrimary = allocatedList.some((t) => t.isPrimary && t.id !== form?.traveller?.id);
+  // Booking for yourself: one traveller can be marked as you (and is primary).
+  const otherSelf = allocatedList.some((t) => t.isSelf && t.id !== form?.traveller?.id);
+  const showSelf = bookedForSelf && !otherSelf;
 
   const passportMin = (() => {
     // Passport must be valid 6 months past the trip's start.
@@ -72,6 +90,7 @@ export default function TravellersStep({ co }: { co: Checkout }) {
         showPan: co.trip.isInternational,
         showPassport: co.trip.isInternational,
         showPrimary: !otherPrimary,
+        showSelf,
         gender: form.group.gender ?? undefined,
       }
     : undefined;
@@ -111,7 +130,7 @@ export default function TravellersStep({ co }: { co: Checkout }) {
           const list = byService[g.id] ?? [];
           const pending = Math.max(0, g.slots - list.length);
           return (
-            <section key={g.id} aria-label={g.label} style={{ display: "contents" }}>
+            <section key={g.id} aria-label={g.label} className="co-tr-group">
               <div className="co-strip co-bleed" />
               <div className="co-row">
                 <span className={`co-chip co-chip--${g.tone}`}>{g.label}</span>
@@ -156,9 +175,28 @@ export default function TravellersStep({ co }: { co: Checkout }) {
         {nothingAdded && (
           <>
             <div className="co-strip co-bleed" />
-            <button type="button" className="co-add" onClick={() => co.continueFromTravellers(true)}>
-              Fill Details Later
-            </button>
+            {desktop ? (
+              <button
+                type="button"
+                className="co-add co-filllater"
+                role="checkbox"
+                aria-checked={fillLater}
+                onClick={() => setFillLater((v) => !v)}
+              >
+                <img
+                  src={fillLater ? `${C}checkbox-24-checked.svg` : `${C}checkbox.svg`}
+                  width={24}
+                  height={24}
+                  alt=""
+                  aria-hidden
+                />
+                Fill Details Later
+              </button>
+            ) : (
+              <button type="button" className="co-add" onClick={() => co.continueFromTravellers(true)}>
+                Fill Details Later
+              </button>
+            )}
           </>
         )}
       </div>
@@ -166,9 +204,9 @@ export default function TravellersStep({ co }: { co: Checkout }) {
       <CtaBar
         co={co}
         label="Continue to Pay"
-        onClick={() => co.continueFromTravellers()}
+        onClick={() => co.continueFromTravellers(desktop && fillLater && nothingAdded)}
         error={
-          co.showTravellerErrors && co.travellersPending > 0
+          co.showTravellerErrors && co.travellersPending > 0 && !(desktop && fillLater && nothingAdded)
             ? `Add details for ${co.travellersPending} more traveller${co.travellersPending === 1 ? "" : "s"}${nothingAdded ? ", or fill them later" : ""}`
             : undefined
         }
@@ -181,7 +219,10 @@ export default function TravellersStep({ co }: { co: Checkout }) {
           form?.traveller ?? {
             ...EMPTY_TRAVELLER,
             gender: form?.group.gender ?? "",
-            isPrimary: !otherPrimary && allocatedList.length === 0,
+            // Booking for yourself → the first form is you, and you're primary.
+            ...(showSelf
+              ? { isSelf: true, isPrimary: true }
+              : { isPrimary: !otherPrimary && allocatedList.length === 0 }),
             transport: config?.transportOptions.length === 1 ? config.transportOptions[0] : "",
             flight: config?.flightOptions.length === 1 ? config.flightOptions[0] : "",
           }

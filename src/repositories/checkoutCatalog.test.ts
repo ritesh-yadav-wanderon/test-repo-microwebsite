@@ -5,6 +5,7 @@ import {
   bookingNotes,
   buildCheckoutCatalog,
   hasRequiredServices,
+  requiredServicesHint,
   pricing,
   selectionErrors,
   toSelection,
@@ -168,6 +169,9 @@ describe("buildCheckoutCatalog — accommodation trips", () => {
     const net = 170000 - WANDERON_DISCOUNT - 1500 - 1500;
     const taxes = Math.round(net * GST_RATE) + Math.round(net * TCS_RATE);
     expect(p.toPay).toBe(net + taxes - 500);
+    expect(p.gst).toBe(Math.round(net * GST_RATE));
+    expect(p.tcs).toBe(Math.round(net * TCS_RATE));
+    expect(p.gst + p.tcs).toBe(p.taxes);
   });
 });
 
@@ -192,6 +196,21 @@ describe("hasRequiredServices", () => {
   it("a room hidden by women-only no longer counts", () => {
     const cat = buildCheckoutCatalog(europe);
     expect(hasRequiredServices(cat, { ...EMPTY_SELECTION, womenOnly: true, rooms: { "shared-double-male": 1 } })).toBe(false);
+  });
+});
+
+describe("requiredServicesHint", () => {
+  it("names only the categories the trip offers, and clears once satisfied", () => {
+    const ladakhCat = buildCheckoutCatalog(ladakh);
+    expect(requiredServicesHint(ladakhCat, EMPTY_SELECTION)).toBe(
+      "Selecting at least one transport and one accommodation option is mandatory to continue."
+    );
+    expect(
+      requiredServicesHint(ladakhCat, { ...EMPTY_SELECTION, transport: { himalayan1: 1 }, rooms: { "shared-triple-male": 1 } })
+    ).toBeNull();
+    expect(requiredServicesHint(buildCheckoutCatalog(europe), EMPTY_SELECTION)).toBe(
+      "Selecting at least one accommodation option is mandatory to continue."
+    );
   });
 });
 

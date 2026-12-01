@@ -910,6 +910,24 @@ button.co-head {
   text-align: center;
 }
 
+.co-cta-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: -4px 16px 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #fff8e6;
+  font: 400 12px/16px var(--font);
+  color: #3d3d3d;
+}
+.co-cta-hint img {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-top: 1px;
+}
+
 /* ── Bill summary ── */
 .co-bill {
   width: 100%;
@@ -964,11 +982,6 @@ button.co-head {
   background: none;
   cursor: pointer;
   font: 500 12px/15.6px var(--font);
-  color: #757575;
-}
-.co-taxes-note {
-  margin: -6px 0 0;
-  font: 400 10px/14px var(--font);
   color: #757575;
 }
 .co-bill-total {
@@ -1183,7 +1196,7 @@ button.co-head {
   flex-direction: column;
 }
 .co-field-box {
-  height: 44px;
+  height: 56px;
   display: flex;
   align-items: center;
   gap: 2px;
@@ -1222,7 +1235,7 @@ button.co-head {
   left: 10px;
   padding: 2px 4px;
   background: #ffffff;
-  font: 400 10px/14px var(--font);
+  font: 400 12px/16px var(--font);
   color: #ababab;
   pointer-events: none;
 }
@@ -1303,22 +1316,6 @@ button.co-head {
   border-radius: 12px;
   background: #ffffff;
 }
-.co-coupon-row {
-  width: 100%;
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-}
-.co-coupon-text {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-  font: 500 14px/21px var(--font);
-  color: #575757;
-}
 .co-code {
   padding: 2px 4px;
   border: 1px solid #ababab;
@@ -1347,16 +1344,158 @@ button.co-head {
   color: #015f74;
   text-decoration: underline;
 }
-.co-coupon-more {
+.co-pay-btn {
+  width: 100%;
+  height: 48px;
+  border-radius: 16px;
+  font: 500 16px/21px var(--font);
+}
+
+/* ── Coupon / Early Bird cards + sheets (Figma 10119:23330, 11835:16483) ── */
+.co-offer-row {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.co-offer-row > img {
+  margin-right: -4px; /* icon → text gap is 8px */
+}
+.co-offer-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+.co-offer-title {
+  font: 400 14px/21px var(--font);
+  color: #575757;
+}
+.co-coupon--coupon .co-offer-title {
+  font-weight: 500;
+}
+.co-coupon .co-offer-note + .co-code,
+.co-offer-list .co-offer-note + .co-code {
+  margin-top: 4px;
+}
+.co-offer-note {
+  font: 400 12px/16px var(--font);
+  color: #7d7d7d;
+}
+.co-offer-remove {
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  cursor: pointer;
+  flex-shrink: 0;
+  font: 400 14px/normal var(--font);
+  letter-spacing: 0.14px;
+  color: #db0f23;
+}
+.co-offer-sheet .co-offer-sheet-head span {
+  font: 700 14px/19.6px var(--font);
+  color: #666666;
+}
+.co-code-input {
+  width: 100%;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+  background: #ffffff;
+  box-sizing: border-box;
+}
+.co-code-input--error {
+  border-color: #db0f23;
+}
+.co-code-input input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  font: 400 14px/20px var(--font);
+  color: #3d3d3d;
+}
+.co-code-input input::placeholder {
+  font-size: 10px;
+  line-height: 14px;
+  color: #ababab;
+}
+.co-code-input button {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font: 500 14px/normal var(--font);
+  letter-spacing: 0.14px;
+  color: #5681f2;
+}
+.co-code-err {
+  width: 100%;
+  margin: -12px 0 0;
+  font: 400 12px/16px var(--font);
+  color: #db0f23;
+}
+.co-offer-sheet-strip,
+.co-tax-strip {
+  width: calc(100% + 32px);
+  flex-shrink: 0;
+}
+.co-offer-list {
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 20px;
 }
-.co-coupon-more .co-row {
-  font: 400 12px/16px var(--font);
-  color: #575757;
+
+/* ── Taxes & Charges Breakdown sheet (Figma 11029:72015) ── */
+.co-tax-sheet .co-tax-head span {
+  font: 500 16px/24px var(--font);
+  color: #666666;
 }
+.co-tax-rows {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.co-tax-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  font: 400 14px/21px var(--font);
+  color: #666666;
+}
+.co-tax-info {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.co-tax-info h3 {
+  margin: 0;
+  font: 500 16px/24px var(--font);
+  color: #666666;
+}
+.co-tax-info p {
+  margin: 0;
+  font: 400 14px/21px var(--font);
+  color: #666666;
+}
+
+/* ── Use Wallet (Figma 9419:21575) ── */
 .co-wallet {
   width: 100%;
   height: 65px;
@@ -1371,6 +1510,11 @@ button.co-head {
   cursor: pointer;
   text-align: left;
 }
+.co-wallet-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
 .co-wallet-title {
   display: flex;
   align-items: center;
@@ -1379,10 +1523,37 @@ button.co-head {
   color: #3d3d3d;
 }
 .co-wallet-bal {
-  margin-top: 4px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
   font: 400 12px/16px var(--font);
   color: #575757;
+  white-space: nowrap;
 }
+.co-wallet-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #d9d9d9;
+}
+.co-wallet-used {
+  margin-left: -2px;
+  color: #189108;
+}
+.co-wallet-box {
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 6px;
+}
+.co-wallet-box--on {
+  background: #5681f2;
+}
+
+/* ── Pay In Full / Pay to Book (Figma 9421:21965) ── */
 .co-payopts {
   width: 100%;
   display: flex;
@@ -1390,6 +1561,7 @@ button.co-head {
   gap: 16px;
 }
 .co-payopt {
+  width: 100%;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -1398,17 +1570,17 @@ button.co-head {
   border-radius: 12px;
   background: #ffffff;
   filter: drop-shadow(0 4px 8.6px rgba(14, 14, 14, 0.02));
+  text-align: left;
+}
+.co-payopt--off {
+  border-color: #f2f2f2;
+  cursor: pointer;
 }
 .co-payopt-head {
   width: 100%;
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  padding: 0;
-  border: 0;
-  background: none;
-  text-align: left;
-  cursor: pointer;
 }
 .co-payopt-radio {
   padding: 2px 0;
@@ -1417,6 +1589,7 @@ button.co-head {
 }
 .co-payopt-text {
   flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -1429,28 +1602,19 @@ button.co-head {
   font: 400 12px/16px var(--font);
   color: #7d7d7d;
 }
-.co-pay-btn {
-  width: 100%;
-  height: 48px;
-  border-radius: 16px;
-  font: 500 16px/21px var(--font);
+.co-payopt-main {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
-.co-payopt-collapsed {
+/* Pay to Book always sits on the green "No hidden charges" strip. */
+.co-payopt-wrap {
   width: 100%;
-  padding: 0;
-  border: 0;
+  display: flex;
+  flex-direction: column;
   border-radius: 12px;
   background: linear-gradient(to bottom, #e8f6ec 86%, rgba(255, 255, 255, 0.4));
   overflow: hidden;
-  cursor: pointer;
-  text-align: left;
-}
-.co-payopt-collapsed .co-payopt-inner {
-  display: block;
-  padding: 12px;
-  border: 1px solid #f2f2f2;
-  border-radius: 12px;
-  background: #ffffff;
 }
 .co-payopt-perks {
   height: 32px;
@@ -1461,9 +1625,404 @@ button.co-head {
   font: 400 10px/12px var(--font);
   color: #25793d;
 }
+.co-payopt-perks-dot {
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: #25793d;
+}
+/* Payment schedule: ₹ coin — dotted rail — ₹ coin beside two rows. */
+.co-schedule {
+  display: flex;
+  align-items: stretch;
+  gap: 14px;
+  padding-left: 2px;
+}
+.co-schedule-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding-top: 2px;
+}
+.co-schedule-coin {
+  width: 12px;
+  height: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5px 0 0 1px;
+  box-sizing: border-box;
+  border: 0.5px solid #ababab;
+  border-radius: 30px;
+  font: 400 10px/10px var(--font);
+  color: #ababab;
+}
+.co-schedule-line {
+  flex: 1;
+  border-left: 1px dashed #ababab;
+}
+.co-schedule-rows {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.co-schedule-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font: 400 12px/16px var(--font);
+  color: #202020;
+}
+.co-schedule-row span:last-child {
+  white-space: nowrap;
+}
 .co-pay-error {
   margin: 0;
   font: 400 12px/16px var(--font);
   color: #c0392b;
   text-align: center;
+}
+
+/* Wrappers that only box content on desktop. */
+.co-group,
+.co-tr-group {
+  display: contents;
+}
+.co-bill-note {
+  margin: 0;
+  padding: 12px;
+  border: 1px solid #ffe5d6;
+  border-radius: 8px;
+  background: #fdf7ee;
+  box-shadow: 0 1px 6px rgba(14, 14, 14, 0.06);
+  font: 400 12px/16px var(--font);
+  color: #575757;
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   Desktop checkout (≥1024px) — Figma 11630:13463 (Services),
+   11029:73692 (Traveller Details), 11029:73967 (Payment). The same step
+   components in a 715px column + a 386px right-hand summary column.
+   ════════════════════════════════════════════════════════════════════ */
+@media (min-width: 1024px) {
+  .app-shell:has(.co-dpage) {
+    max-width: none;
+    box-shadow: none;
+    background: #ffffff;
+  }
+  .app-shell:has(.co-dpage) .site-header,
+  .app-shell:has(.co-dpage) .ostn,
+  .app-shell:has(.co-dpage) .bottom-nav {
+    display: none;
+  }
+}
+
+.co-dpage {
+  --co-gutter: max(80px, calc((100% - 1120px) / 2));
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  font-family: var(--font);
+  color: #202020;
+}
+.co-dpage button {
+  font-family: inherit;
+}
+
+/* ── Header: back · title · steps (70px) ── */
+.co-dtop {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-height: 70px;
+  padding: 0 var(--co-gutter);
+  border-bottom: 1px solid #f0f0f0;
+}
+.co-back--long {
+  width: 20.5px;
+  height: 38px;
+}
+.co-dtop-title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font: 500 16px/24px var(--font);
+  color: #3d3d3d;
+}
+.co-dtop .co-steps {
+  flex: none;
+  width: 390px;
+  box-shadow: none;
+  background: transparent;
+}
+.co-dtop--pay {
+  display: block;
+}
+.co-dtop--pay .co-bar {
+  height: 70px;
+  padding: 0;
+}
+.co-dtop--pay .co-bar-left {
+  gap: 20px;
+}
+.co-dtop--pay .co-bar-title h1 {
+  font-weight: 500;
+  color: #3d3d3d;
+}
+.co-dtop--pay .co-bar-sub {
+  font: 400 12px/16px var(--font);
+}
+.co-dtop--pay .co-secure {
+  gap: 0;
+  padding: 5.5px 12px 5.5px 8px;
+  font: 400 14px/21px var(--font);
+}
+.co-dtop--pay .co-secure img {
+  width: 20px;
+  height: 20px;
+}
+.co-dtop--pay .co-strip {
+  display: none;
+}
+
+/* ── Columns ── */
+.co-dgrid {
+  flex: 1;
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+  padding: 40px var(--co-gutter) 50px;
+}
+.co-dgrid--payment {
+  gap: 19px;
+}
+.co-dgrid > .co-body {
+  flex: 1 1 715px;
+  min-width: 0;
+  gap: 20px;
+}
+.co-daside {
+  flex: 0 0 386px;
+  display: flex;
+  flex-direction: column;
+  gap: 19px;
+}
+.co-dgrid:not(.co-dgrid--payment) > .co-daside {
+  position: sticky;
+  top: 90px;
+}
+.co-dfoot {
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 var(--co-gutter);
+  background: #f7f7f7;
+}
+.co-dfoot p {
+  margin: 0;
+  font: 400 14px/21px var(--font);
+  color: #757575;
+}
+
+/* White cards in the main column (Services sections, Payment blocks). */
+.co-dpage .co-body > section,
+.co-dpage .co-body > .co-group,
+.co-dpage .co-tr-group {
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+}
+.co-dpage .co-body > .co-strip,
+.co-dpage .co-group > .co-strip,
+.co-dpage .co-tr > .co-strip,
+.co-dpage .co-tr-group > .co-strip,
+.co-dpage .co-pay-stack > .co-strip {
+  display: none;
+}
+.co-dpage .co-body > .co-group {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 8px;
+}
+.co-dpage .co-notes-wrap {
+  padding: 0;
+}
+
+/* Your Trip: 157px image beside the details (Figma 12079:15070). */
+.co-dpage .co-trip-cardwrap {
+  width: calc(100% - 32px);
+}
+.co-dpage .co-trip-card {
+  display: grid;
+  grid-template-columns: 157px minmax(0, 1fr);
+  column-gap: 20px;
+  row-gap: 12px;
+  align-content: start;
+  padding: 16px 20px;
+}
+.co-dpage .co-trip-top {
+  display: contents;
+}
+.co-dpage .co-trip-thumb {
+  grid-column: 1;
+  grid-row: 1 / span 6;
+  width: 157px;
+  height: 157px;
+}
+.co-dpage .co-trip-card > :not(.co-trip-top),
+.co-dpage .co-trip-title {
+  grid-column: 2;
+}
+.co-dpage .co-trip-title {
+  font: 500 16px/24px var(--font);
+  color: #3d3d3d;
+}
+.co-dpage .co-trip-divider {
+  display: none;
+}
+.co-dpage .co-trip-dur-row,
+.co-dpage .co-trip-pd p {
+  font: 400 12px/16px var(--font);
+}
+.co-dpage .co-trip-cities {
+  border-radius: 25px;
+}
+
+/* Traveller Details: one card per service (Figma 12079:13987). */
+.co-dpage .co-tr {
+  padding: 0 16px;
+}
+.co-dpage .co-tr-group {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 20px 16px;
+}
+.co-filllater {
+  justify-content: flex-start;
+  gap: 12px;
+  font-weight: 500;
+}
+
+/* Payment: Billing Details card + offer/wallet cards (Figma 12079:15593). */
+.co-dpage .co-billing-card {
+  padding: 20px 16px;
+  gap: 0;
+}
+.co-dpage .co-billing-card .co-pay-title {
+  margin: 0;
+  padding: 0;
+}
+.co-dpage .co-billing-card .co-billing {
+  padding: 4px 0 0;
+}
+.co-dpage .co-pay-stack {
+  padding: 0;
+  gap: 20px;
+}
+.co-dpage .co-coupon,
+.co-dpage .co-wallet {
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+}
+
+/* ── Right-hand summary card (Figma 12080:16574 / 12080:16105) ── */
+.co-dsum {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding-top: 20px;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+  overflow: hidden;
+}
+.co-dsum .co-bill {
+  gap: 20px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+}
+.co-dsum .co-bill-line,
+.co-dsum .co-bill-total {
+  font: 400 14px/21px var(--font);
+  letter-spacing: 0;
+  color: #575757;
+}
+.co-dsum .co-bill-lines .co-bill-line {
+  min-height: 16px;
+  align-items: center;
+}
+.co-dsum .co-taxes {
+  font: 400 14px/21px var(--font);
+  color: #575757;
+}
+.co-dsum .co-bill--large .co-bill-head {
+  align-items: center;
+  font: 500 16px/24px var(--font);
+}
+.co-dsum .co-bill--large .co-bill-total {
+  font: 500 16px/24px var(--font);
+  letter-spacing: 0.04px;
+  color: #333333;
+}
+.co-dsum .co-bill--large .co-saved {
+  margin: 0 -16px;
+}
+.co-dsum-cta {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.co-dsum-cta .co-cta-tags {
+  height: 26px;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  color: #1b0052;
+}
+.co-dsum-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 21.76px;
+  padding: 16px;
+}
+.co-dsum-bar .co-cta-btn {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+}
+.co-dsum-cta .co-cta-error,
+.co-dsum-cta .co-cta-hint {
+  margin: -16px 16px 16px;
+}
+.co-daside .co-payopts {
+  gap: 16px;
+}
+
+/* Desktop: coupons / EB vouchers expanded in the card instead of a sheet. */
+.co-coupon--open {
+  gap: 16px;
+}
+.co-coupon-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: 700 14px/19.6px var(--font);
+  color: #666666;
+}
+.co-coupon--open .co-offer-sheet-strip {
+  width: 100%;
+  height: 1px;
+  background: #f0f0f0;
+}
+.co-coupon--open .co-code-err {
+  margin-top: -8px;
 }
