@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { WALLET_BALANCE } from "@/repositories";
 import { useAuth } from "@/context/AuthContext";
 import { useAppNav } from "@/hooks/useAppNav";
 import { useIsDesktop } from "@/hooks/useIsDesktop";
@@ -20,7 +21,7 @@ interface WalletActivity {
 }
 
 /** Fixture data — Figma 6964:31455 ("Recent activity"). */
-const INITIAL_BALANCE = 14100;
+const INITIAL_BALANCE = WALLET_BALANCE;
 const EXPIRING_SOON = 4000;
 const INITIAL_ACTIVITY: WalletActivity[] = [
   { id: "a1", title: "Payment received", detail: "Date: 13 July 2026 | Paid via: UPI", amount: 24000 },

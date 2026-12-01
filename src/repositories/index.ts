@@ -10,5 +10,6 @@ export * from "./productRepository";
 export * from "./batchRepository";
 export * from "./destinationRepository";
 export * from "./bookingRepository";
+export * from "./checkoutCatalog";
 export * from "./paymentRepository";
 export * from "./contentRepository";

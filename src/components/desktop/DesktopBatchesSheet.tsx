@@ -32,6 +32,8 @@ interface Props {
   nights?: number;
   ctaLabel?: string;
   onSelectBatch?: (batch: BatchItem, startDate: Date, endDate: Date) => void;
+  /** Product slug — the checkout prices off the product (+ batch). */
+  slug?: string;
 }
 
 function addDays(iso: string, days: number): Date {
@@ -170,6 +172,7 @@ export default function DesktopBatchesSheet({
   nights = 10,
   ctaLabel = "Book Trip",
   onSelectBatch,
+  slug,
 }: Props) {
   const nav = useAppNav();
   const [selectedMonth, setSelectedMonth] = useState("");
@@ -194,7 +197,21 @@ export default function DesktopBatchesSheet({
     [batches, activeMonth]
   );
 
-  const goToBooking = (state: Record<string, unknown>) => nav.push("/booking", { state });
+  // Query params, not router state: Next.js drops `state` on navigation.
+  const goToBooking = (state: Record<string, string | number>, batchDate: string) => {
+    const qs = new URLSearchParams(
+      Object.entries({
+        tripTitle: state.tripTitle,
+        dateRange: state.dateRange,
+        duration: state.durationLabel,
+        perPerson: state.perPerson,
+        travelers: state.travelers,
+        slug: slug ?? "",
+        batch: batchDate,
+      }).filter(([, v]) => v !== "" && v !== undefined).map(([k, v]) => [k, String(v)])
+    );
+    nav.push(`/booking?${qs.toString()}`, { state });
+  };
 
   const handleBook = (batch: BatchItem, startDate: Date, endDate: Date) => {
     if (onSelectBatch) {
@@ -212,7 +229,7 @@ export default function DesktopBatchesSheet({
       travelers: 2,
     };
     onClose();
-    goToBooking(bookingState);
+    goToBooking(bookingState, batch.startDate);
   };
 
   return (

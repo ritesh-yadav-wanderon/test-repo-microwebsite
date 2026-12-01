@@ -151,6 +151,17 @@ ul {
   /* padding-bottom handled per-page or by last component (e.g. footer) */
 }
 
+/* Mobile view: the app scrolls inside .app-shell, so hide its scrollbar
+   (scrolling, touch and wheel still work). Desktop keeps its scrollbar. */
+@media (max-width: 1023px) {
+  .app-shell {
+    scrollbar-width: none;
+  }
+  .app-shell::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 .section {
   padding: 22px var(--pad);
 }

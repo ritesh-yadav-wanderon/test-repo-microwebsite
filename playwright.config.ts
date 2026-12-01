@@ -14,7 +14,7 @@ export default defineConfig({
     trace: "on-first-retry",
   },
   projects: [
-    { name: "chromium", use: { ...devices["Desktop Chrome"] } },
+    { name: "chromium", use: { ...devices["Desktop Chrome"], channel: "chrome" } },
   ],
   webServer: {
     // Reuses the app's own dev server + .env (co-located with next.config.ts

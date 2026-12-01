@@ -4,7 +4,7 @@ const BASE = "http://localhost:5199";
 const MOBILE = { width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 };
 const DESKTOP = { width: 1440, height: 900 };
 
-const browser = await puppeteer.launch({ headless: "new", args: ["--no-sandbox"] });
+const browser = await puppeteer.launch({ headless: "new", executablePath: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", args: ["--no-sandbox"] });
 const errors = [];
 
 async function page(viewport) {

@@ -119,6 +119,19 @@ export default function BottomNav({ variant = "light" }: BottomNavProps) {
 
       <div className={`bn-pill${dark ? " bn-pill--dark" : ""}`}>
 
+        {/* Group trips first — the default tab on a fresh app load. */}
+        <NavItem
+          to="/"
+          end
+          className="bn-item"
+          ariaLabel="Group trips"
+          isActive={!onOtherTab && !isPrivate}
+          onNavigate={() => setPrivate(false)}
+        >
+          <NavIcon name="icon-group-trips" />
+          <span className="bn-label">Group trips</span>
+        </NavItem>
+
         <NavItem
           to="/"
           className="bn-item"
@@ -140,17 +153,6 @@ export default function BottomNav({ variant = "light" }: BottomNavProps) {
           <span className="bn-label">Weekend trips</span>
         </NavItem>
 
-        <NavItem
-          to="/"
-          end
-          className="bn-item"
-          ariaLabel="Group trips"
-          isActive={!onOtherTab && !isPrivate}
-          onNavigate={() => setPrivate(false)}
-        >
-          <NavIcon name="icon-group-trips" />
-          <span className="bn-label">Group trips</span>
-        </NavItem>
 
         <NavItem to={EVENTS_TO} className="bn-item" ariaLabel="Events">
           <NavIcon name="icon-events" />

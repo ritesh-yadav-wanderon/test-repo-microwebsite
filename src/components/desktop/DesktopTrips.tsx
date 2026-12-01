@@ -92,6 +92,7 @@ function DesktopTrips({
         isOpen={!!batchesTrip}
         onClose={() => setBatchesTrip(null)}
         tripTitle={batchesTrip?.title}
+        slug={batchesTrip?.slug}
         nights={batchesTrip?.duration?.nights ?? 7}
         ctaLabel="View Trip"
         onSelectBatch={(batch, start, end) => {

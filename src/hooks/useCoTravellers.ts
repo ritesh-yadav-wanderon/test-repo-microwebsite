@@ -3,6 +3,7 @@ import { STORAGE_KEYS } from "@/repositories";
 import { usePersistentState } from "./usePersistentState";
 import {
   EMPTY_TRAVELLER,
+  PERSONAL_FIELDS,
   type TravellerDetails,
 } from "@/components/CoTravellerModal/CoTravellerModal";
 import type { CoTravellerData } from "@/components/CoTravellerSheet";
@@ -137,6 +138,27 @@ export function useCoTravellers() {
     [setValue]
   );
 
+  /** Booking traveller form → collection (the booking flow's rule):
+   *  - picked from the collection and left as-is → nothing is written;
+   *  - picked and any personal field edited (even one letter) → saved as a
+   *    NEW co-traveller, the original stays untouched;
+   *  - a brand-new traveller → added.
+   *  Booking-only fields (primary, services, ID, PAN, passport) are never
+   *  copied into the collection. Returns the collection id it maps to. */
+  const saveBookingTraveller = useCallback(
+    (d: TravellerDetails, source?: TravellerDetails & { id: string }) => {
+      const personal = { ...EMPTY_TRAVELLER } as TravellerDetails;
+      for (const k of PERSONAL_FIELDS) personal[k] = d[k] ?? "";
+      if (source && PERSONAL_FIELDS.every((k) => (source[k] ?? "") === (personal[k] ?? ""))) {
+        return source.id;
+      }
+      const id = newId();
+      setValue((list) => [...list, { ...personal, isSelf: false, id }]);
+      return id;
+    },
+    [setValue]
+  );
+
   /** Save a traveller entered on a booking into the collection: updates the
    *  saved entry it came from (`linkedId`, or a phone/name match), otherwise
    *  adds it as a new co-traveller. Returns the saved id. */
@@ -164,5 +186,5 @@ export function useCoTravellers() {
     [setValue]
   );
 
-  return { travellers, ready, add, update, remove, saveFromBooking, saveDetails };
+  return { travellers, ready, add, update, remove, saveFromBooking, saveDetails, saveBookingTraveller };
 }

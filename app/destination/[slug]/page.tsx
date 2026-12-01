@@ -11,10 +11,16 @@ export default async function DestinationPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  // Private-trip mode lists only that destination's private trips (the home
-  // page only links destinations that have some).
+  // The trip strips follow the trip mode: Group mode lists only group (fixed
+  // departure) trips — so the first catalogue, Best Summer Deals included, is
+  // always group trips — and private mode only private ones (the home page
+  // only links destinations that have some). The destination's private trips
+  // also feed the "Customise Your Trips" strip.
   const isPrivate = await getIsPrivateMode();
-  const { items } = await getProductListServer({ destination: slug, tripType: isPrivate ? "private" : undefined });
+  const [main, custom] = await Promise.all([
+    getProductListServer({ destination: slug, tripType: isPrivate ? "private" : "group" }),
+    isPrivate ? null : getProductListServer({ destination: slug, tripType: "private" }),
+  ]);
 
-  return <DestinationPageClient slug={slug} destTrips={items} />;
+  return <DestinationPageClient slug={slug} destTrips={main.items} customTrips={custom?.items ?? main.items} />;
 }

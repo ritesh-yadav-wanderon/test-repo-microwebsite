@@ -5,7 +5,9 @@ import { createContext, useCallback, useContext, useMemo, useState } from "react
 import { TRIP_MODE_COOKIE } from "@/utils/cookies";
 
 // The mode lives in a cookie (not localStorage) so server-rendered pages
-// (home, search) fetch the right trips on the first paint.
+// (home, search) fetch the right trips on the first paint. It's a session
+// cookie: a fresh app load always starts in Group trips (the default tab),
+// while reloads within the same session keep the visitor's choice.
 
 interface TripModeValue {
   isPrivate: boolean;
@@ -29,7 +31,7 @@ export function TripModeProvider({ initialPrivate, children }: { initialPrivate:
   const [isPrivate, setIsPrivate] = useState(initialPrivate);
   const setPrivate = useCallback((on: boolean) => {
     document.cookie = on
-      ? `${TRIP_MODE_COOKIE}=private; path=/; max-age=31536000; samesite=lax`
+      ? `${TRIP_MODE_COOKIE}=private; path=/; samesite=lax`
       : `${TRIP_MODE_COOKIE}=; path=/; max-age=0; samesite=lax`;
     setIsPrivate(on);
   }, []);

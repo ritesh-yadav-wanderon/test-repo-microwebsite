@@ -58,6 +58,14 @@ export interface BookingDoc extends Document {
   paidAt?: string;
   /** Razorpay payment ids recorded against this order (api/_lib/payments.ts). */
   paymentIds?: string[];
+  /** Product + batch the checkout prices against (rebuilds its catalog). */
+  slug?: string;
+  batchDate?: string;
+  /** Services-step quantities (src/repositories/checkoutCatalog.ts). */
+  selection?: Record<string, unknown>;
+  /** Travellers filled per service on the Traveller Details step. */
+  allocations?: Record<string, unknown>;
+  billing?: { name?: string; gstState?: string };
   createdAt: string;
   updatedAt: string;
 }
@@ -77,7 +85,7 @@ function sanitize(fields: Record<string, unknown>): BookingInput {
     "traveller", "tripTitle", "tripName", "dateRange", "durationLabel", "pickUp", "drop",
     "pickUpDate", "dropDate", "cities", "perPerson", "perPersonStrike", "travelers",
     "flexibleCancel", "appliedVoucher", "travellerName", "amountPaid", "dueBalance",
-    "paymentMethod", "paidAt",
+    "paymentMethod", "paidAt", "slug", "batchDate", "selection", "allocations", "billing",
   ];
   const out: Record<string, unknown> = {};
   for (const key of allowed) {

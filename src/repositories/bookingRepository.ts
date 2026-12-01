@@ -131,6 +131,14 @@ export interface BookingDraft {
   paymentMethod?: string;
   paidAt?: string;
   paymentIds?: string[];
+  /** Product + batch the checkout prices against (rebuilds its catalog). */
+  slug?: string;
+  batchDate?: string;
+  /** Services-step quantities — see checkoutCatalog.ts `CheckoutSelection`. */
+  selection?: Record<string, unknown>;
+  /** Travellers filled per service on the Traveller Details step. */
+  allocations?: Record<string, unknown>;
+  billing?: { name?: string; gstState?: string };
   createdAt: string;
   updatedAt: string;
 }

@@ -91,7 +91,7 @@ export interface TripDetailViewProps {
   /** React Router history state carrying a batch picked upstream (e.g. from
    *  Home/Destination's BatchesSheet) — has no Next.js equivalent yet, so
    *  it's undefined there until the sending page threads it through too. */
-  navState?: { from?: string; selectedBatch?: { dateRange: string; price: string } } | null;
+  navState?: { from?: string; selectedBatch?: { dateRange: string; price: string; startDate?: string } } | null;
 }
 
 // ── Main component ────────────────────────────────────────────────────────────
@@ -100,7 +100,7 @@ export function TripDetailView({ slug: routeSlug, initialData, navState }: TripD
   const isDesktop = useIsDesktop();
   const nav = useAppNav();
   const stickyTitle = data.breadcrumbs?.[1] ? `${data.breadcrumbs[1]} Trip` : data.tripTypeLabel;
-  const [selectedBatch, setSelectedBatch] = useState<{ dateRange: string; price: string } | null>(
+  const [selectedBatch, setSelectedBatch] = useState<{ dateRange: string; price: string; startDate?: string } | null>(
     navState?.from === "batches" ? navState.selectedBatch ?? null : null
   );
   // Itinerary customiser sheet (interactive train model). `tripSel` holds
@@ -138,6 +138,9 @@ export function TripDetailView({ slug: routeSlug, initialData, navState }: TripD
       perPerson: bookingState.perPerson,
       travelers: String(bookingState.travelers),
     });
+    // The checkout prices off the product (+ batch) by slug.
+    if (routeSlug) qs.set("slug", routeSlug);
+    if (selectedBatch?.startDate) qs.set("batch", selectedBatch.startDate);
     nav.push(`/booking?${qs.toString()}`, { state: bookingState });
   };
   const compareSlug = routeSlug ?? "current-trip";
@@ -258,7 +261,12 @@ export function TripDetailView({ slug: routeSlug, initialData, navState }: TripD
 
   // Related trips filtered by this product's destination (last breadcrumb).
   const productDest = data.breadcrumbs[data.breadcrumbs.length - 1] ?? "";
-  const { items: destTrips } = useProductList({ destination: productDest });
+  const { items: destTrips } = useProductList({
+    destination: productDest,
+    // Similar trips match this trip's type: group trips never lead into
+    // private ("Enquire Now") ones, and vice versa.
+    tripType: data.isCustomised ? "private" : "group",
+  });
   const relatedTrips = destTrips.filter(t => t.slug !== routeSlug).slice(0, 6);
   const moreVmA = relatedTrips[0]?.image ?? MORE_TRIP_A;
   const moreVmB = relatedTrips[1]?.image ?? MORE_TRIP_B;
@@ -827,6 +835,7 @@ export function TripDetailView({ slug: routeSlug, initialData, navState }: TripD
         isOpen={batchesOpen}
         onClose={() => setBatchesOpen(false)}
         tripTitle={data.title}
+        slug={routeSlug}
         nights={7}
         ctaLabel={selectedBatch ? "Select Batch" : "Book Trip"}
         onSelectBatch={
@@ -842,6 +851,7 @@ export function TripDetailView({ slug: routeSlug, initialData, navState }: TripD
                 setSelectedBatch({
                   dateRange: `${fmt(start, false)} - ${fmt(end, true)}`,
                   price: `${price}/-`,
+                  startDate: batch.startDate,
                 });
                 setBatchesOpen(false);
               }

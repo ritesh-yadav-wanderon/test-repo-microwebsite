@@ -82,11 +82,10 @@ function TripCard({ trip, onSeeAllDates, eager, showFeatures = true }: TripCardP
       ? `${duration.nights}N/${duration.days}D`
       : STATIC_DURATION;
 
-  // Static skeleton itinerary from the design — same across all cards.
-  const route = STATIC_ROUTE;
-
-  // Static feature highlights from the design — same across all cards.
-  const featureList = STATIC_FEATURES;
+  // The trip's own route and USPs; the design's sample copy only when the
+  // product has none.
+  const route = skeletonItinerary.length ? skeletonItinerary.join(" → ") : STATIC_ROUTE;
+  const featureList = trip.features?.length ? trip.features : STATIC_FEATURES;
 
   const batchesFmt = batches.map(fmtDate);
   const datesLine = batchesFmt.length
@@ -127,6 +126,7 @@ function TripCard({ trip, onSeeAllDates, eager, showFeatures = true }: TripCardP
             {inCompare ? "Remove from Compare" : "Add to Compare"}
           </button>
         </div>
+        {isPrivate && <span className="tc-type">Private Trip</span>}
       </div>
 
       {recommended && (

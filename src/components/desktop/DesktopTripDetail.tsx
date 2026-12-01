@@ -205,7 +205,12 @@ export default function DesktopTripDetail({ data, slug }: DesktopTripDetailProps
   // ── Related "More Europe Trips" (same filter as mobile) ──────────────────
   // ── Similar Trips (Figma 10948:66117) — live trips for this destination ──
   const productDest = data.breadcrumbs[data.breadcrumbs.length - 1] ?? "";
-  const { items: destTrips, loading: similarLoading } = useProductList({ destination: productDest });
+  const { items: destTrips, loading: similarLoading } = useProductList({
+    destination: productDest,
+    // Similar trips match this trip's type: group trips never lead into
+    // private ("Enquire Now") ones, and vice versa.
+    tripType: data.isCustomised ? "private" : "group",
+  });
   const relatedGroups = useMemo<TripGroup[]>(
     () => [{
       title: "", year: "", month: "",
@@ -640,6 +645,7 @@ export default function DesktopTripDetail({ data, slug }: DesktopTripDetailProps
         onClose={() => setBatchesOpen(false)}
         tripTitle={data.title}
         duration={data.duration}
+        slug={slug}
         nights={7}
       />
 

@@ -45,7 +45,7 @@ export default function DesktopBookingTravellers({
   passportRequired: boolean;
 }) {
   const { user } = useAuth();
-  const { travellers: saved, saveDetails } = useCoTravellers();
+  const { travellers: saved, saveBookingTraveller } = useCoTravellers();
   const { bookedForSelf, byService, setBookedForSelf, save, remove } = useBookingTravellers(bookingRef);
 
   /** Open form: which service, and the traveller being viewed (or a new one). */
@@ -83,10 +83,12 @@ export default function DesktopBookingTravellers({
       }
     : undefined;
 
-  const onSave = (d: TravellerDetails) => {
+  const onSave = (d: TravellerDetails, sourceId?: string) => {
     if (!form) return;
-    // Every traveller filled here is also kept in the account's Co-travellers.
-    const savedId = saveDetails(d, form.traveller?.savedId);
+    // Collection rule: unedited pick → no write; any edit or a new
+    // traveller → a new co-traveller (booking-only fields never copied).
+    const source = sourceId ? config?.saved.find((x) => x.id === sourceId) : undefined;
+    const savedId = saveBookingTraveller(d, source);
     save(form.serviceId, { ...d, id: form.traveller?.id, savedId });
     setForm(null);
   };

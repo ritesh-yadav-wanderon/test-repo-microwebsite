@@ -6,6 +6,8 @@ const M = "/figma/co-traveller-modal/";
 const PF = "/figma/desktop-profile-form/";
 const CHECKED = "/figma/booking/checkbox-checked.svg";
 const BT = "/figma/booking-travellers/";
+/** Picker value for "+ Add New Traveller". */
+const NEW = "__new__";
 
 export const ID_TYPES = ["Aadhaar Card", "Passport", "Driving Licence", "Voter ID"];
 
@@ -65,7 +67,31 @@ export interface BookingTravellerConfig {
   passportMinLabel: string;
   /** International bookings need the passport front uploaded. */
   passportRequired: boolean;
+  /** Show the "Mark As Primary Traveller" option (hidden once another
+   *  traveller on the booking is primary). Default true. */
+  showPrimary?: boolean;
+  /** PAN (TCS) and passport only apply to international trips. Default true. */
+  showPan?: boolean;
+  showPassport?: boolean;
+  /** Gendered services (e.g. "Sharing — Triple (Female)") preset the gender. */
+  gender?: string;
 }
+
+/** "Shivam Trivedi (Self) | 06 Dec 1994" — the saved-traveller picker row. */
+export function savedTravellerLabel(t: TravellerDetails): string {
+  const name = [t.firstName, t.middleName, t.lastName].map((x) => (x ?? "").trim()).filter(Boolean).join(" ");
+  const d = t.dob ? new Date(`${t.dob}T00:00:00`) : null;
+  const dob = d && !isNaN(d.getTime())
+    ? d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })
+    : "";
+  return [`${name}${t.isSelf ? " (Self)" : ""}`, dob].filter(Boolean).join(" | ");
+}
+
+/** The personal (co-traveller collection) fields of a traveller. */
+export const PERSONAL_FIELDS = [
+  "firstName", "middleName", "lastName", "gender", "nationality", "dob",
+  "email", "countryCode", "whatsapp", "altCountryCode", "altPhone",
+] as const satisfies readonly (keyof TravellerDetails)[];
 
 export const EMPTY_TRAVELLER: TravellerDetails = {
   isSelf: false,
@@ -87,11 +113,14 @@ type Errors = Partial<Record<keyof TravellerDetails, string>>;
 function validate(d: TravellerDetails, booking?: BookingTravellerConfig): Errors {
   const e: Errors = {};
   if (booking) {
+    if (booking.gender && d.gender && d.gender !== booking.gender)
+      e.gender = `This service is for ${booking.gender.toLowerCase()} travellers`;
     if (d.idType && !d.idNumber?.trim()) e.idNumber = "Enter the ID number";
     if (d.pan && !/^[A-Z]{5}\d{4}[A-Z]$/.test(d.pan)) e.pan = "Enter a valid PAN (e.g. ABCDE1234F)";
     if (d.passportValid && d.passportValid < booking.passportMinDate)
       e.passportValid = `Passport must be valid till ${booking.passportMinLabel}`;
-    if (booking.passportRequired && !d.passportFile) e.passportFile = "Upload the passport front page";
+    if (booking.passportRequired && booking.showPassport !== false && !d.passportFile)
+      e.passportFile = "Upload the passport front page";
   }
   if (!d.firstName.trim()) e.firstName = "Enter first name";
   if (!d.gender) e.gender = "Select gender";
@@ -231,7 +260,8 @@ export default function CoTravellerModal({
    *  "Traveller 3: Personal Details" (Figma 10224:19182). Desktop always reads
    *  "Traveller Details"; ignored when `booking` is set (it has its own title). */
   title?: string;
-  onSave: (d: TravellerDetails) => void;
+  /** `sourceId` is the saved traveller picked in the booking form, if any. */
+  onSave: (d: TravellerDetails, sourceId?: string) => void;
   onClose: () => void;
 }) {
   const [d, setD] = useState<TravellerDetails>(initial ?? EMPTY_TRAVELLER);
@@ -241,6 +271,7 @@ export default function CoTravellerModal({
   const validRef = useRef<HTMLInputElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const [pickedId, setPickedId] = useState("");
+  const [pickerOpen, setPickerOpen] = useState(false);
 
   // Escape closes the modal.
   useEffect(() => {
@@ -270,12 +301,20 @@ export default function CoTravellerModal({
     setSubmitted(true);
     const errs = validate(d, booking);
     setErrors(errs);
-    if (Object.keys(errs).length === 0) onSave({ ...d, firstName: d.firstName.trim() });
+    if (Object.keys(errs).length === 0) onSave({ ...d, firstName: d.firstName.trim() }, pickedId && pickedId !== NEW ? pickedId : undefined);
   };
 
   /** Picker: copy a saved traveller's personal details into the form. */
   const pick = (id: string) => {
     setPickedId(id);
+    setPickerOpen(false);
+    if (id === NEW) {
+      // Fresh form for a new traveller; booking-only choices are kept.
+      const next: TravellerDetails = { ...EMPTY_TRAVELLER, isPrimary: d.isPrimary, transport: d.transport, flight: d.flight, gender: booking?.gender ?? "" };
+      setD(next);
+      if (submitted) setErrors(validate(next, booking));
+      return;
+    }
     const t = booking?.saved.find((x) => x.id === id);
     if (!t) return;
     const next: TravellerDetails = {
@@ -342,24 +381,40 @@ export default function CoTravellerModal({
 
         {booking ? (
           <>
-            {/* Saved co-traveller picker (Figma 11988:35932) */}
-            <div className={`ctm-field ctm-field--select${pickedId ? " ctm-field--filled" : ""}`}>
-              <select
-                id="ctm-pick"
-                className="ctm-input ctm-select"
-                value={pickedId}
-                aria-label="Choose a saved traveller"
-                onChange={(e) => pick(e.target.value)}
-              >
-                <option value="">Select a saved traveller or fill in below</option>
-                {booking.saved.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {[t.firstName, t.middleName, t.lastName].filter(Boolean).join(" ")}
-                  </option>
-                ))}
-              </select>
-              <img className="ctm-trailing ctm-arrow" src={`${PF}icon-dropdown.svg`} width={24} height={24} alt="" aria-hidden />
-            </div>
+            {/* Saved co-traveller picker (Figma 11417:9898) — only when the
+                account has saved travellers; "+ Add New Traveller" starts blank. */}
+            {booking.saved.length > 0 && (
+              <div className={`ctm-field ctm-field--select ctm-picker${pickedId ? " ctm-field--filled" : ""}`}>
+                <button
+                  type="button"
+                  id="ctm-pick"
+                  className="ctm-input ctm-select ctm-picker-btn"
+                  aria-haspopup="listbox"
+                  aria-expanded={pickerOpen}
+                  onClick={() => setPickerOpen((v) => !v)}
+                >
+                  {pickedId === NEW
+                    ? "Add New Traveller"
+                    : pickedId
+                      ? [d.firstName, d.middleName, d.lastName].filter(Boolean).join(" ") || "Select Traveller"
+                      : <span className="ctm-picker-ph">Select Traveller</span>}
+                </button>
+                <img className="ctm-trailing ctm-arrow" src={`${PF}icon-dropdown.svg`} width={24} height={24} alt="" aria-hidden />
+                {pickerOpen && (
+                  <ul className="ctm-picker-list" role="listbox" aria-label="Saved travellers">
+                    {booking.saved.map((t) => (
+                      <li key={t.id} role="option" aria-selected={pickedId === t.id}>
+                        <button type="button" onClick={() => pick(t.id)}>{savedTravellerLabel(t)}</button>
+                      </li>
+                    ))}
+                    <li role="option" aria-selected={pickedId === NEW}>
+                      <button type="button" onClick={() => pick(NEW)}>+ Add New Traveller</button>
+                    </li>
+                  </ul>
+                )}
+              </div>
+            )}
+            {booking.showPrimary !== false && (
             <label className="ctm-self">
               <input
                 type="checkbox"
@@ -380,6 +435,7 @@ export default function CoTravellerModal({
                 <span className="ctm-self-note">All the booking details will be shared with this traveller.</span>
               </span>
             </label>
+            )}
           </>
         ) : (
           <label className="ctm-self">
@@ -483,11 +539,19 @@ export default function CoTravellerModal({
 
         {booking && (
           <>
-            <div className="ctm-divider" aria-hidden />
-            <div className="ctm-row ctm-row--2 ctm-row--services">
-              <SelectField id="ctm-transport" label="Transport" value={d.transport ?? ""} options={booking.transportOptions} onChange={(v) => set("transport", v)} />
-              <SelectField id="ctm-flight" label="Flight" value={d.flight ?? ""} options={booking.flightOptions} onChange={(v) => set("flight", v)} />
-            </div>
+            {(booking.transportOptions.length > 0 || booking.flightOptions.length > 0) && (
+              <>
+                <div className="ctm-divider" aria-hidden />
+                <div className="ctm-row ctm-row--2 ctm-row--services">
+                  {booking.transportOptions.length > 0 && (
+                    <SelectField id="ctm-transport" label="Transport" value={d.transport ?? ""} options={booking.transportOptions} onChange={(v) => set("transport", v)} />
+                  )}
+                  {booking.flightOptions.length > 0 && (
+                    <SelectField id="ctm-flight" label="Flight" value={d.flight ?? ""} options={booking.flightOptions} onChange={(v) => set("flight", v)} />
+                  )}
+                </div>
+              </>
+            )}
 
             <div className="ctm-divider" aria-hidden />
             <div className="ctm-docs">
@@ -499,6 +563,7 @@ export default function CoTravellerModal({
                 </div>
               </section>
 
+              {booking.showPan !== false && (
               <section className="ctm-doc">
                 <p className="ctm-doc-title">PAN Card</p>
                 <p className="ctm-note">
@@ -507,7 +572,9 @@ export default function CoTravellerModal({
                 </p>
                 <Field id="ctm-pan" label="PAN Number" value={d.pan ?? ""} onChange={(v) => set("pan", v.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10))} error={errors.pan} />
               </section>
+              )}
 
+              {booking.showPassport !== false && (
               <section className="ctm-doc">
                 <p className="ctm-doc-title">Passport</p>
                 <p className="ctm-note">
@@ -550,6 +617,7 @@ export default function CoTravellerModal({
                   {errors.passportFile && <p className="ctm-error">{errors.passportFile}</p>}
                 </div>
               </section>
+              )}
             </div>
           </>
         )}

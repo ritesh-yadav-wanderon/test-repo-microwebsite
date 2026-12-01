@@ -1,8 +1,8 @@
-import { getBookingDraftServer } from "../_lib/bookingDraftServer";
+import { getCheckoutPageData } from "../_lib/checkoutServer";
 import BookingPageClient from "./BookingPageClient";
 
-// Reads the `?orderId=` query param (the draft-fallback path for a reload or a
-// hard nav back from personal-details) — must not be statically prerendered.
+// Step 1 — Services. Reads `?slug=&batch=` (from the trip page) or
+// `?orderId=` (a reload / coming back from a later step).
 export const dynamic = "force-dynamic";
 
 export default async function BookingPage({
@@ -10,9 +10,6 @@ export default async function BookingPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const sp = await searchParams;
-  const orderId = Array.isArray(sp.orderId) ? sp.orderId[0] : sp.orderId;
-  const initialDraftData = orderId ? await getBookingDraftServer(orderId) : null;
-
-  return <BookingPageClient initialDraftData={initialDraftData} />;
+  const { draft, catalog } = await getCheckoutPageData(await searchParams);
+  return <BookingPageClient step="services" catalog={catalog} initialDraftData={draft} />;
 }

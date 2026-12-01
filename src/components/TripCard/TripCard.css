@@ -8,7 +8,7 @@
   padding: 12px 12px 16px;
   background: #fcfcfc;
   border: 1px solid #ebebeb;
-  border-radius: 12px;
+  border-radius: 22px;
   overflow: hidden;
   font-family: "Roboto", sans-serif;
 }
@@ -24,8 +24,11 @@
   height: 240px;
   box-sizing: border-box;
   padding: 12px;
-  border-radius: 18px;
+  border-radius: 12px;
   overflow: hidden;
+  /* Own stacking context so the compare pill's backdrop blur samples the
+     photo (and the radius clip holds in Safari). */
+  isolation: isolate;
 }
 
 .tc-img {
@@ -54,19 +57,43 @@
   align-items: center;
   gap: 6px;
   height: 32px;
-  padding: 0 10px;
+  padding: 8px;
   border: none;
   border-radius: 30px;
+  /* Frosted glass (Figma 4506:5830): translucent dark tint over a blurred
+     photo. -webkit- prefix is required for Safari/iOS. */
   background: rgba(0, 0, 0, 0.4);
+  -webkit-backdrop-filter: blur(8px) saturate(140%);
+  backdrop-filter: blur(8px) saturate(140%);
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.18);
   color: #fff;
   font-family: inherit;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
+  line-height: 12px;
   letter-spacing: 0.03px;
   white-space: nowrap;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition: background 0.15s ease;
+}
+.tc-compare[aria-pressed="true"] {
+  background: rgba(0, 0, 0, 0.55);
+}
+
+/* Trip type tag, bottom-left of the photo */
+.tc-type {
+  position: relative;
+  z-index: 1;
+  align-self: flex-start;
+  padding: 2px 8px;
+  border-radius: 12px;
+  background: #e0f5f9;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 21px;
+  color: #3d3d3d;
+  white-space: nowrap;
 }
 .tc-compare-ico {
   display: block;
@@ -99,7 +126,7 @@
 }
 .tc-ribbon span {
   font-size: 10px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 16px;
   color: #202020;
   white-space: nowrap;
@@ -122,7 +149,7 @@
 .tc-title {
   margin: 0;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 21px;
   color: #202020;
   overflow: hidden;
@@ -188,7 +215,7 @@
   color: #015f74;
   font-family: inherit;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 14px;
   text-decoration: underline;
   cursor: pointer;
@@ -248,11 +275,10 @@
 .tc-price-row {
   display: flex;
   align-items: center;
-  gap: 4px;
 }
 .tc-price-old {
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 16px;
   color: #ababab;
   text-decoration: line-through;
@@ -275,9 +301,10 @@
   justify-content: center;
   gap: 8px;
   flex-shrink: 0;
-  width: 120px;
+  width: 148px;
   height: 44px;
-  padding: 0 16px;
+  padding: 4px 30px;
+  font-weight: 500;
   white-space: nowrap;
   -webkit-tap-highlight-color: transparent;
   transition: filter 0.15s ease;

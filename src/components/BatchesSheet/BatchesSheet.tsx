@@ -23,6 +23,8 @@ interface BatchesSheetProps {
    * (e.g. "View Trip" from the listing) or to update a selected date.
    */
   onSelectBatch?: (batch: BatchItem, startDate: Date, endDate: Date) => void;
+  /** Product slug — the checkout prices off the product (+ batch). */
+  slug?: string;
 }
 
 const WEEK_DAYS = [
@@ -196,6 +198,7 @@ export default function BatchesSheet({
   nights = 10,
   ctaLabel = "Book Trip",
   onSelectBatch,
+  slug,
 }: BatchesSheetProps) {
   const nav = useAppNav();
   const [selectedMonth, setSelectedMonth] = useState("");
@@ -207,7 +210,7 @@ export default function BatchesSheet({
     durationLabel: string;
     perPerson: string;
     travelers: number;
-  }) => {
+  }, batchDate: string) => {
     // Carried as query params too (in addition to `state`, Vite's fast
     // same-tab path) — Next.js's AppNav drops `state` (no location.state
     // equivalent), so /booking reads these instead. See
@@ -219,6 +222,8 @@ export default function BatchesSheet({
       perPerson: state.perPerson,
       travelers: String(state.travelers),
     });
+    if (slug) qs.set("slug", slug);
+    if (batchDate) qs.set("batch", batchDate);
     nav.push(`/booking?${qs.toString()}`, { state });
   };
 
@@ -245,7 +250,7 @@ export default function BatchesSheet({
     };
 
     onClose();
-    goToBooking(bookingState);
+    goToBooking(bookingState, batch.startDate);
   };
 
   const months = useMemo(() => {

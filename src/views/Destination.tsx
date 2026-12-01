@@ -103,11 +103,13 @@ export interface DestinationViewProps {
    *  destination — same source/filter semantics as the listing page. Fetched
    *  server-side by Next.js's page.tsx (getProductListServer). */
   destTrips: Trip[];
+  /** The destination's private (customised) trips — "Customise Your Trips". */
+  customTrips?: Trip[];
   loading: boolean;
 }
 
 /** Pure presentational shell — takes `slug`/`destTrips`/`loading` as props. */
-export function DestinationView({ slug, destTrips, loading }: DestinationViewProps) {
+export function DestinationView({ slug, destTrips, customTrips = [], loading }: DestinationViewProps) {
   const nav = useAppNav();
   const isDesktop = useIsDesktop();
   const data = getDestinationPage(slug);
@@ -119,12 +121,13 @@ export function DestinationView({ slug, destTrips, loading }: DestinationViewPro
   const [showFeatures, setShowFeatures] = useState(true);
   const hasUpcoming = destTrips.length > 0;
   const stripTrips = destTrips;
-  // Customise strip: real destination trips when available, otherwise
-  // destination-branded synthetic cards (never other destinations' trips).
+  // Customise strip: the destination's private trips when it has any,
+  // otherwise destination-branded synthetic cards (never other
+  // destinations' trips).
   const moreHref = `/search?destination=${encodeURIComponent(slug)}`;
   const customiseTrips = useMemo(
-    () => hasUpcoming ? destTrips : buildCustomiseTrips(slug, data),
-    [data, destTrips, hasUpcoming, slug]
+    () => customTrips.length ? customTrips : buildCustomiseTrips(slug, data),
+    [customTrips, data, slug]
   );
   const vmSource = hasUpcoming ? stripTrips : customiseTrips;
   const vmImgA = vmSource[0]?.image ?? "/figma/trips/trip-1.jpg";
@@ -331,6 +334,7 @@ export function DestinationView({ slug, destTrips, loading }: DestinationViewPro
         isOpen={!!batchesTrip}
         onClose={() => setBatchesTrip(null)}
         tripTitle={batchesTrip?.title}
+        slug={batchesTrip?.slug}
         nights={batchesTrip?.duration?.nights ?? 7}
         ctaLabel="View Trip"
         onSelectBatch={(batch, start, end) => {

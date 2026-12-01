@@ -1,17 +1,14 @@
-import { getBookingDraftServer } from "../../_lib/bookingDraftServer";
+import { getCheckoutPageData } from "../../_lib/checkoutServer";
 import BookingPageClient from "../BookingPageClient";
 
-// Live per-order draft data (`?orderId=`) — must not be statically prerendered.
+// Step 2 — Traveller Details, for the draft in `?orderId=` (login required).
 export const dynamic = "force-dynamic";
 
-export default async function BookingPersonalDetailsPage({
+export default async function BookingTravellersPage({
   searchParams,
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const sp = await searchParams;
-  const orderId = Array.isArray(sp.orderId) ? sp.orderId[0] : sp.orderId;
-  const initialDraftData = orderId ? await getBookingDraftServer(orderId) : null;
-
-  return <BookingPageClient initialDraftData={initialDraftData} />;
+  const { draft, catalog } = await getCheckoutPageData(await searchParams);
+  return <BookingPageClient step="travellers" catalog={catalog} initialDraftData={draft} />;
 }
