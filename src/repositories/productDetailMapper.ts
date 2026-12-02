@@ -125,6 +125,22 @@ export function deriveTripEnds(doc: ProductDetail): { start: string; end: string
   return { start, end };
 }
 
+const optStr = (v: unknown): string | undefined => (typeof v === "string" && v.trim() ? v.trim() : undefined);
+const optList = (v: unknown): string[] | undefined => {
+  const list = strings(v);
+  return list.length ? list.map(toGumletUrl) : undefined;
+};
+
+/**
+ * Optional, additive day fields (all absent on most products, so those keep
+ * rendering exactly as before):
+ * - `dayWiseAccommodation[]`: `images: string[]` (hotel photos), `nights`,
+ *   `checkIn`, `checkOut`, `note`.
+ * - `dayWiseActivities[]`: `title` (the day's heading); per activity
+ *   `leisure: true` (leisure card — a day whose only activity is leisure is a
+ *   leisure day, one alongside other activities is leisure hours),
+ *   `description`, `descriptionBold`, `images: string[]`.
+ */
 function mapItinerary(doc: ProductDetail): DayItinerary[] {
   const accByDay = new Map<number, Record<string, unknown>>();
   for (const entry of Array.isArray(doc.dayWiseAccommodation) ? doc.dayWiseAccommodation : []) {
@@ -145,7 +161,17 @@ function mapItinerary(doc: ProductDetail): DayItinerary[] {
       .map((a) => ({
         title: typeof a.title === "string" ? a.title : "",
         photos: typeof a.image === "string" ? [toGumletUrl(a.image)] : undefined,
+        ...(a.leisure === true
+          ? {
+              isLeisure: true,
+              leisureDesc: optStr(a.description),
+              leisureDescBold: optStr(a.descriptionBold),
+              leisurePhotos: optList(a.images),
+            }
+          : {}),
       }));
+    const nights = isRecord(acc) && typeof acc.nights === "number" && acc.nights > 0 ? acc.nights : undefined;
+    const dayTitle = isRecord(act) ? optStr(act.title) : undefined;
 
     return {
       days: `Day ${day}`,
@@ -154,9 +180,49 @@ function mapItinerary(doc: ProductDetail): DayItinerary[] {
       items: activities.map((a) => a.title).filter(Boolean),
       stayName: isRecord(acc) && typeof acc.accommodationName === "string" ? acc.accommodationName : undefined,
       stayMeals: isRecord(acc) && Array.isArray(acc.meals) ? (acc.meals as string[]) : undefined,
+      stayPhotos: isRecord(acc) ? optList(acc.images) : undefined,
+      stayNights: nights,
+      stayCheckIn: isRecord(acc) ? optStr(acc.checkIn) : undefined,
+      stayCheckOut: isRecord(acc) ? optStr(acc.checkOut) : undefined,
+      stayNote: isRecord(acc) ? optStr(acc.note) : undefined,
+      summary: dayTitle ? [dayTitle] : undefined,
       activities: activities.length ? activities : undefined,
     };
   });
+}
+
+/** The departure day ("end") shows a drop transfer instead of activities:
+ *  last hotel → airport on international trips, last stay → the drop point
+ *  (Delhi, the airport town…) in India. */
+function withDepartureTransfer(days: DayItinerary[], doc: ProductDetail, ends: { start: string; end: string }): DayItinerary[] {
+  const last = days[days.length - 1];
+  if (!last || last.city !== "Departure") return days;
+  const stays = days.slice(0, -1).filter((d) => d.city && !isPlaceholderCity(d.city));
+  const lastStay = stays[stays.length - 1];
+  if (!lastStay) return days;
+  const intl = isRecord(doc.destination) && doc.destination.isInternational === true;
+  const hotel = [...stays].reverse().find((d) => d.stayName && !d.stayName.startsWith("Same Accommodation"))?.stayName;
+  const drop = cleanPlace(ends.end || lastStay.city);
+  const departure = intl
+    ? { from: hotel ?? `${lastStay.city} Hotel`, to: `${drop} Airport` }
+    : { from: lastStay.city, to: placeKey(drop) === placeKey(lastStay.city) ? `${drop} Airport` : drop };
+  return [...days.slice(0, -1), { ...last, departure, activities: undefined, items: [] }];
+}
+
+/** The struck "list" price for the starting price: the fare priced at
+ *  `startingPrice` (else the cheapest) keeps its `slashedCost − cost`
+ *  discount, added onto the starting price. */
+function startingSlashedCost(doc: ProductDetail): number | undefined {
+  const costing = isRecord(doc.costing) ? doc.costing : null;
+  const prices = (Array.isArray(costing?.prices) ? costing.prices : []).filter(isRecord);
+  const fares = prices
+    .map((p) => ({ cost: Number(p.cost), slashed: Number(p.slashedCost) }))
+    .filter((p) => p.cost > 0 && p.slashed > p.cost)
+    .sort((a, b) => a.cost - b.cost);
+  const start = Number(doc.startingPrice);
+  const fare = fares.find((f) => f.cost === start) ?? fares[0];
+  if (!fare || !(start > 0)) return undefined;
+  return start + (fare.slashed - fare.cost);
 }
 
 /** Overlay real product fields onto the static Figma fixture wherever they
@@ -181,7 +247,7 @@ export function mergeProductData(doc: ProductDetail): ProductData {
   const destination = isRecord(doc.destination) ? doc.destination : null;
   const vibe = Array.isArray(doc.productVibe) ? doc.productVibe : [];
   const captain = isRecord(doc.tripCaptainHost) ? doc.tripCaptainHost : null;
-  const itinerary = mapItinerary(doc);
+  const itinerary = withDepartureTransfer(mapItinerary(doc), doc, deriveTripEnds(doc));
   const batches = Array.isArray(doc.batches) ? doc.batches : [];
   const ends = deriveTripEnds(doc);
 
@@ -192,9 +258,11 @@ export function mergeProductData(doc: ProductDetail): ProductData {
     gallery: gallery.length ? gallery : STATIC_DATA.gallery,
     displayPrice:
       doc.startingPrice != null ? `${formatPrice(doc.startingPrice).replace("₹", "")}/-` : STATIC_DATA.displayPrice,
+    slashedPrice: startingSlashedCost(doc),
     breadcrumbs: destination && typeof destination.title === "string" ? [destination.title] : STATIC_DATA.breadcrumbs,
     totalBatches: batches.length ? `${batches.length} Batches` : STATIC_DATA.totalBatches,
     inclusions: Array.isArray(doc.inclusions) && doc.inclusions.length ? (doc.inclusions as string[]) : STATIC_DATA.inclusions,
+    exclusions: strings(doc.exclusions).length ? strings(doc.exclusions) : STATIC_DATA.exclusions,
     itinerary: itinerary.length ? itinerary : STATIC_DATA.itinerary,
     duration:
       typeof doc.durationNights === "number" && typeof doc.durationDays === "number"

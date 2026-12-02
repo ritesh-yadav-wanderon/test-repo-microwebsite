@@ -15,7 +15,18 @@ import { isRecord } from "./core/http";
 import { IMAGE_WIDTHS, sizedImageUrl } from "./core/images";
 import { FLEX_CANCEL_PP, GST_RATE, TCS_RATE, WANDERON_DISCOUNT } from "./bookingRepository";
 
-export { CHECKOUT_COUPONS, EB_PASSES, WALLET_BALANCE, GST_STATES, type CheckoutCoupon } from "./fixtures/checkoutOffers";
+export {
+  CHECKOUT_COUPONS,
+  EB_PASSES,
+  WALLET_BALANCE,
+  GST_STATES,
+  PIN_VOUCHERS,
+  verifyVoucher,
+  type CheckoutCoupon,
+  type PinVoucher,
+  type VoucherKind,
+  type VoucherCheck,
+} from "./fixtures/checkoutOffers";
 
 const C = "/figma/checkout/";
 
@@ -74,6 +85,8 @@ export interface FlightOption {
   id: string;
   airline: string;
   logo: string;
+  /** Carrier icon background (Figma 11592:31716 IndiGo, 11592:31667 Air India). */
+  logoBg: string;
   /** "Bengaluru to Paris | Economy" */
   route: string;
   duration: string;
@@ -105,9 +118,14 @@ export interface CheckoutCatalog {
 }
 
 /** Quantities picked on the Services step. */
+/** "Booking For ?" on the Services step (Figma 12111:38001). */
+export type BookingFor = "female" | "male" | "mixed";
+
 export interface CheckoutSelection {
   travellers: number;
-  womenOnly: boolean;
+  /** Female / male only: rooms of the other gender are hidden and every
+   *  traveller allocation is for that gender. */
+  bookingFor: BookingFor;
   /** transport id → travellers */
   transport: Record<string, number>;
   /** room id → rooms (private) or travellers (shared) */
@@ -121,7 +139,7 @@ export interface CheckoutSelection {
 
 export const EMPTY_SELECTION: CheckoutSelection = {
   travellers: 1,
-  womenOnly: false,
+  bookingFor: "mixed",
   transport: {},
   rooms: {},
   flights: {},
@@ -261,6 +279,7 @@ function flightOption(f: Record<string, unknown>, i: number): FlightOption {
     id: str(f.id) || `flight-${i + 1}`,
     airline: str(f.airline),
     logo: str(f.logo),
+    logoBg: str(f.logoBg),
     route: [str(f.route), str(f.cabin)].filter(Boolean).join(" | "),
     duration: str(f.duration),
     stops: str(f.stops),
@@ -405,8 +424,14 @@ export function roomTravellers(room: RoomOption, qty: number): number {
   return room.kind === "private" ? qty * room.occupancy : qty;
 }
 
+/** The gender a female-/male-only booking is for (null when mixed). */
+export function bookingGender(sel: Pick<CheckoutSelection, "bookingFor">): "Female" | "Male" | null {
+  return sel.bookingFor === "female" ? "Female" : sel.bookingFor === "male" ? "Male" : null;
+}
+
 export function visibleRooms(catalog: CheckoutCatalog, sel: CheckoutSelection): RoomOption[] {
-  return sel.womenOnly ? catalog.rooms.filter((r) => r.gender !== "Male") : catalog.rooms;
+  const g = bookingGender(sel);
+  return g ? catalog.rooms.filter((r) => !r.gender || r.gender === g) : catalog.rooms;
 }
 
 export function allocated(catalog: CheckoutCatalog, sel: CheckoutSelection) {
@@ -562,7 +587,8 @@ export function allocationGroups(catalog: CheckoutCatalog, sel: CheckoutSelectio
             label: r.shortLabel.replace("Private Room", `Private Room:${i}`),
             tone: "peach",
             slots: r.occupancy,
-            gender: null,
+            // Female-/male-only booking: every allocation is for that gender.
+            gender: bookingGender(sel),
           });
         }
       } else {
@@ -579,7 +605,8 @@ export function allocationGroups(catalog: CheckoutCatalog, sel: CheckoutSelectio
   }
   for (const t of catalog.transport) {
     const qty = sel.transport[t.id] ?? 0;
-    if (qty > 0) groups.push({ id: t.id, label: t.label, tone: "lavender", slots: qty, gender: null });
+    if (qty > 0)
+      groups.push({ id: t.id, label: t.label, tone: "lavender", slots: qty, gender: bookingGender(sel) });
   }
   return groups;
 }
@@ -604,7 +631,13 @@ export function toSelection(raw: unknown): CheckoutSelection {
       : {};
   return {
     travellers: Math.max(1, num(raw.travellers) || 1),
-    womenOnly: Boolean(raw.womenOnly),
+    // Older drafts stored `womenOnly: boolean`.
+    bookingFor:
+      raw.bookingFor === "female" || raw.bookingFor === "male" || raw.bookingFor === "mixed"
+        ? raw.bookingFor
+        : raw.womenOnly
+          ? "female"
+          : "mixed",
     transport: counts(raw.transport),
     rooms: counts(raw.rooms),
     flights: counts(raw.flights),

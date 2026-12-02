@@ -170,7 +170,27 @@ describe("filterSortPaginate — sort", () => {
     expect(result.items.map((i) => i.productId)).toEqual(["pricey", "mid", "cheap"]);
   });
 
-  it("sorts by duration ascending", () => {
+  it("puts showcase trips first by default, keeping the rest in order", () => {
+    const mixed = [
+      makeProduct({ productId: "a" }),
+      makeProduct({ productId: "show", showcase: true }),
+      makeProduct({ productId: "b" }),
+    ];
+    expect(filterSortPaginate(mixed, {}).items.map((i) => i.productId)).toEqual(["show", "a", "b"]);
+    // On a destination page, that destination's own showcase leads.
+    const europe = [
+      makeProduct({ productId: "georgia", showcase: true, destination: { title: "Georgia" }, region: "Europe" }),
+      makeProduct({ productId: "eu", showcase: true, destination: { title: "Europe", slug: "europe" } }),
+    ];
+    expect(filterSortPaginate(europe, { destination: "europe" }).items.map((i) => i.productId)).toEqual(["eu", "georgia"]);
+    // An explicit sort wins over the showcase pin.
+    expect(
+      filterSortPaginate([makeProduct({ productId: "x", startingPrice: 1 }), mixed[1]], { sort: "price-asc" }).items[0]
+        .productId
+    ).toBe("x");
+  });
+
+    it("sorts by duration ascending", () => {
     const byDuration = [
       makeProduct({ productId: "long", durationNights: 10 }),
       makeProduct({ productId: "short", durationNights: 2 }),

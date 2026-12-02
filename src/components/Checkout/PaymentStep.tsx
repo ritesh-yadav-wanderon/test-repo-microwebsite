@@ -3,7 +3,8 @@ import AppLink from "@/components/ui/AppLink";
 import CtaButton from "@/components/ui/CtaButton";
 import { formatINR, type Checkout } from "@/hooks/useCheckout";
 import Sheet from "@/components/ui/Sheet";
-import { CHECKOUT_COUPONS, EB_PASSES, GST_STATES, WALLET_BALANCE, type CheckoutCoupon } from "@/repositories";
+import OtpBoxes from "@/components/ui/OtpBoxes";
+import { GST_STATES, WALLET_BALANCE, verifyVoucher, type CheckoutCoupon } from "@/repositories";
 import { BillSummary, C, DesktopAside, Icon, useCheckoutLayout } from "./parts";
 
 const COUNTRY_CODES = ["+91", "+977", "+975", "+94", "+880", "+1", "+44", "+971"];
@@ -86,6 +87,13 @@ function OfferRow({
 
 /** Coupons (Figma 10119:23330) and Early Bird vouchers (Figma 11835:16483)
  *  cards: the applied offer, else the featured one, plus "View all …". */
+/** Which sheet / in-page panel is open: coupons, Early Bird vouchers or
+ *  Add Vouchers. */
+type PanelKind = OfferKind | "add";
+const PANEL_TITLE: Record<PanelKind, string> = { coupon: "Coupons", eb: "Early Bird Vouchers", add: "Add Vouchers" };
+
+/** Coupons (Figma 10119:23330) and Early Bird vouchers (Figma 11835:16483)
+ *  cards: the applied offer, else the featured one, plus "View all …". */
 function OfferCard({
   kind,
   co,
@@ -99,9 +107,10 @@ function OfferCard({
   expandable?: boolean;
 }) {
   const [expanded, setExpanded] = useState(false);
-  const list = kind === "coupon" ? CHECKOUT_COUPONS : EB_PASSES;
+  const list = co.vouchers[kind];
   const appliedCode = kind === "coupon" ? co.couponCode : co.ebCode;
   const setCode = kind === "coupon" ? co.setCouponCode : co.setEbCode;
+  if (list.length === 0) return null;
   const shown = list.find((c) => c.code === appliedCode) ?? list[0];
   const applied = appliedCode === shown.code;
   const more = list.length - 1;
@@ -111,15 +120,9 @@ function OfferCard({
       : `View all early bird passes${!applied && more > 0 ? ` +${more}more` : ""}`;
   if (expandable && expanded) {
     return (
-      <div className={`co-coupon co-coupon--${kind} co-coupon--open`}>
-        <div className="co-coupon-head">
-          <span>{kind === "eb" ? "Early Bird Vouchers" : "Coupons"}</span>
-          <button type="button" className="co-link" aria-expanded onClick={() => setExpanded(false)}>
-            Show less
-          </button>
-        </div>
+      <ExpandedPanel kind={kind} onCollapse={() => setExpanded(false)}>
         <OfferPanel kind={kind} co={co} onDone={() => setExpanded(false)} />
-      </div>
+      </ExpandedPanel>
     );
   }
   return (
@@ -143,13 +146,122 @@ function OfferCard({
   );
 }
 
-/** Code entry + every offer of a kind (Figma 11616:10008, 11707:33426).
- *  Shown in the mobile sheet and, on desktop, expanded inside the card.
- *  `onDone` runs after an offer is applied. */
+/** Desktop: a sheet's contents opened inside the page. */
+function ExpandedPanel({
+  kind,
+  onCollapse,
+  children,
+}: {
+  kind: PanelKind;
+  onCollapse: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <div className={`co-coupon co-coupon--${kind} co-coupon--open`}>
+      <div className="co-coupon-head">
+        <span>{PANEL_TITLE[kind]}</span>
+        <button type="button" className="co-link" aria-expanded onClick={onCollapse}>
+          Show less
+        </button>
+      </div>
+      {children}
+    </div>
+  );
+}
+
+/** "Add Vouchers" row (Figma 12111:36882): adds any voucher with its PIN —
+ *  also how an account without Early Bird vouchers gets one. */
+function AddVouchersButton({ onClick }: { onClick: () => void }) {
+  return (
+    <button type="button" className="co-add-vouchers" aria-haspopup="dialog" onClick={onClick}>
+      Add Vouchers
+      <span className="co-add-vouchers-arrow" aria-hidden>
+        <Icon name="icon-arrow-drop.svg" size={24} />
+      </span>
+    </button>
+  );
+}
+
+/** Voucher code + 4-digit PIN + Redeem (Figma 11707:33426, 12111:37039).
+ *  A voucher already linked to the account applies straight away; any other
+ *  is verified with its PIN, linked to the account, then applied. `only`
+ *  limits it to Early Bird vouchers. */
+function VoucherRedeemForm({ co, only, onDone }: { co: Checkout; only?: OfferKind; onDone: () => void }) {
+  const [code, setCode] = useState("");
+  const [pin, setPin] = useState(["", "", "", ""]);
+  const [error, setError] = useState<{ field: "code" | "pin"; text: string } | null>(null);
+  const apply = (kind: OfferKind, voucherCode: string) =>
+    (kind === "eb" ? co.setEbCode : co.setCouponCode)(voucherCode);
+
+  const redeem = () => {
+    const c = code.trim().toUpperCase();
+    const kinds: OfferKind[] = only ? [only] : ["eb", "coupon"];
+    const linkedKind = kinds.find((k) => co.vouchers[k].some((v) => v.code === c));
+    if (c && linkedKind) {
+      apply(linkedKind, c);
+      onDone();
+      return;
+    }
+    const check = verifyVoucher(c, pin.join(""), only);
+    if (!check.ok) {
+      setError({ field: check.field, text: check.error });
+      return;
+    }
+    co.vouchers.link(check.voucher.kind, check.voucher);
+    apply(check.voucher.kind, check.voucher.code);
+    onDone();
+  };
+
+  return (
+    <form
+      className="co-voucher-form"
+      onSubmit={(e) => {
+        e.preventDefault();
+        redeem();
+      }}
+    >
+      <input
+        className={`co-voucher-code${error?.field === "code" ? " co-voucher-code--error" : ""}`}
+        aria-label="Voucher code"
+        placeholder="Enter Voucher Code"
+        autoComplete="off"
+        value={code}
+        onChange={(e) => {
+          setCode(e.target.value.toUpperCase());
+          setError(null);
+        }}
+      />
+      <OtpBoxes
+        value={pin}
+        label="Voucher PIN digit"
+        className="co-pin-box"
+        groupClassName="co-pin-boxes"
+        error={error?.field === "pin"}
+        onChange={(next) => {
+          setPin(next);
+          setError(null);
+        }}
+      />
+      {error && (
+        <p className="co-code-err co-voucher-err" role="alert">
+          {error.text}
+        </p>
+      )}
+      <CtaButton type="submit" className="co-redeem-btn">
+        Redeem
+      </CtaButton>
+    </form>
+  );
+}
+
+/** Code entry + every offer of a kind (Figma 11616:10008 coupons; Early Bird
+ *  vouchers 11707:33426 take a code + PIN instead). Shown in the mobile sheet
+ *  and, on desktop, expanded inside the card. `onDone` runs after an offer
+ *  is applied. */
 function OfferPanel({ kind, co, onDone }: { kind: OfferKind; co: Checkout; onDone: () => void }) {
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
-  const list = kind === "eb" ? EB_PASSES : CHECKOUT_COUPONS;
+  const list = co.vouchers[kind];
   const appliedCode = kind === "eb" ? co.ebCode : co.couponCode;
   const setApplied = kind === "eb" ? co.setEbCode : co.setCouponCode;
   const applyTyped = () => {
@@ -164,71 +276,82 @@ function OfferPanel({ kind, co, onDone }: { kind: OfferKind; co: Checkout; onDon
   };
   return (
     <>
-      <form
-        className={`co-code-input${error ? " co-code-input--error" : ""}`}
-        onSubmit={(e) => {
-          e.preventDefault();
-          applyTyped();
-        }}
-      >
-        <input
-          aria-label={kind === "eb" ? "Enter Voucher Code" : "Enter Coupon Code"}
-          placeholder="Enter Coupon Code"
-          value={code}
-          onChange={(e) => {
-            setCode(e.target.value.toUpperCase());
-            setError("");
-          }}
-        />
-        <button type="submit">Apply</button>
-      </form>
-      {error && (
-        <p className="co-code-err" role="alert">
-          {error}
-        </p>
-      )}
-      <div className="co-strip co-offer-sheet-strip" />
-      <div className="co-offer-list">
-        {list.map((c) => {
-          const applied = appliedCode === c.code;
-          return (
-            <OfferRow
-              key={c.code}
-              offer={c}
-              headline={c.title}
-              applied={applied}
-              verb="Apply"
-              onToggle={() => {
-                setApplied(applied ? null : c.code);
-                if (!applied) onDone();
+      {kind === "eb" ? (
+        <VoucherRedeemForm co={co} only="eb" onDone={onDone} />
+      ) : (
+        <>
+          <form
+            className={`co-code-input${error ? " co-code-input--error" : ""}`}
+            onSubmit={(e) => {
+              e.preventDefault();
+              applyTyped();
+            }}
+          >
+            <input
+              aria-label="Enter Coupon Code"
+              placeholder="Enter Coupon Code"
+              value={code}
+              onChange={(e) => {
+                setCode(e.target.value.toUpperCase());
+                setError("");
               }}
             />
-          );
-        })}
-      </div>
+            <button type="submit">Apply</button>
+          </form>
+          {error && (
+            <p className="co-code-err" role="alert">
+              {error}
+            </p>
+          )}
+        </>
+      )}
+      {list.length > 0 && (
+        <>
+          <div className="co-strip co-offer-sheet-strip" />
+          <div className="co-offer-list">
+            {list.map((c) => {
+              const applied = appliedCode === c.code;
+              return (
+                <OfferRow
+                  key={c.code}
+                  offer={c}
+                  headline={c.title}
+                  applied={applied}
+                  verb="Apply"
+                  onToggle={() => {
+                    setApplied(applied ? null : c.code);
+                    if (!applied) onDone();
+                  }}
+                />
+              );
+            })}
+          </div>
+        </>
+      )}
     </>
   );
 }
 
-/** "Coupons" / "Early Bird Vouchers" bottom sheet (mobile). */
-function OfferSheet({ kind, co, onClose }: { kind: OfferKind | null; co: Checkout; onClose: () => void }) {
+/** Coupons / Early Bird Vouchers / Add Vouchers bottom sheet (mobile). */
+function OfferSheet({ kind, co, onClose }: { kind: PanelKind | null; co: Checkout; onClose: () => void }) {
   return (
     <Sheet
       isOpen={!!kind}
       onClose={onClose}
       overlayClassName="co-sheet-overlay"
       panelClassName="co-sheet co-offer-sheet"
-      ariaLabel={kind === "eb" ? "Early Bird Vouchers" : "Coupons"}
+      ariaLabel={kind ? PANEL_TITLE[kind] : "Vouchers"}
       portal
     >
       <div className="co-sheet-head co-offer-sheet-head">
-        <span>{kind === "eb" ? "Early Bird Vouchers" : "Coupons"}</span>
+        <span>{kind ? PANEL_TITLE[kind] : ""}</span>
         <button type="button" className="co-sheet-close" aria-label="Close" onClick={onClose}>
           <Icon name="icon-close32.svg" size={32} />
         </button>
       </div>
       {/* Remounted per open, so a half-typed code doesn't linger. */}
-      {kind && <OfferPanel key={kind} kind={kind} co={co} onDone={onClose} />}
+      {kind === "add" && <VoucherRedeemForm key="add" co={co} onDone={onClose} />}
+      {kind && kind !== "add" && <OfferPanel key={kind} kind={kind} co={co} onDone={onClose} />}
     </Sheet>
   );
 }
@@ -383,7 +506,9 @@ export default function PaymentStep({ co }: { co: Checkout }) {
   const b = co.billing;
   const p = co.price;
   const canPayToBook = p.advance > 0 && p.advance < p.toPay;
-  const [sheet, setSheet] = useState<OfferKind | null>(null);
+  const [sheet, setSheet] = useState<PanelKind | null>(null);
+  // Desktop: Add Vouchers opens in the page instead of a sheet.
+  const [addOpen, setAddOpen] = useState(false);
   const phoneOk = /^\d{10}$/.test(b.phone.replace(/\D/g, "").slice(-10));
   const { desktop } = useCheckoutLayout();
 
@@ -520,6 +645,13 @@ export default function PaymentStep({ co }: { co: Checkout }) {
         <div className="co-strip" />
         <OfferCard kind="coupon" co={co} expandable={desktop} onViewAll={() => setSheet("coupon")} />
         <OfferCard kind="eb" co={co} expandable={desktop} onViewAll={() => setSheet("eb")} />
+        {desktop && addOpen ? (
+          <ExpandedPanel kind="add" onCollapse={() => setAddOpen(false)}>
+            <VoucherRedeemForm co={co} onDone={() => setAddOpen(false)} />
+          </ExpandedPanel>
+        ) : (
+          <AddVouchersButton onClick={() => (desktop ? setAddOpen(true) : setSheet("add"))} />
+        )}
         <WalletCard co={co} />
 
         {desktop ? <DesktopAside>{summary}</DesktopAside> : summary}

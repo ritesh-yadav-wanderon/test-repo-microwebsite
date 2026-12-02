@@ -660,7 +660,7 @@ export function CtaBar({
           <div className="co-dsum-cta">
             {tags}
             <div className="co-dsum-bar">
-              {amount}
+              {hasService && amount}
               <CtaButton
                 className="co-cta-btn"
                 onClick={onClick}
@@ -682,21 +682,22 @@ export function CtaBar({
       <div className="co-cta-spacer" style={{ height }} aria-hidden />
       <div className="co-cta" ref={barRef}>
         {tags}
-        <div className="co-cta-bar">
-          {/* Figma 12066:13926 — "Default" vs "service-selected". The bar shows
-              the per-person amount so its "per person" label holds for any
-              number of travellers; the full total is in the break-up. */}
-          {amount}
-          <button
-            type="button"
-            className="co-breakup-btn"
-            disabled={!hasService}
-            onClick={() => co.setBreakupOpen(true)}
-          >
-            <Icon name="icon-info-grey.svg" />
-            View Price Break-Up
-          </button>
-        </div>
+        {/* Figma 12066:13926: the price row appears once at least one
+            service is selected (no "₹ 0/-" placeholder). It shows the
+            per-person amount; the full total is in the break-up. */}
+        {hasService && (
+          <div className="co-cta-bar">
+            {amount}
+            <button
+              type="button"
+              className="co-breakup-btn"
+              onClick={() => co.setBreakupOpen(true)}
+            >
+              <Icon name="icon-info-grey.svg" />
+              View Price Break-Up
+            </button>
+          </div>
+        )}
         {showButton && notice}
         {showButton && (
           <CtaButton

@@ -37,11 +37,17 @@ export interface DayItinerary {
   stayMeals?: string[];
   activities?: DayActivity[];
   photos?: string[];
+  /** Closing day: the drop transfer shown instead of activities (last stay →
+   *  airport abroad, last stay → drop point in India). */
+  departure?: { from: string; to: string };
 }
 export interface ProductData {
   title: string;
   heroImages: string[];
   displayPrice: string;
+  /** List price for the starting fare (the cheapest `costing.prices` entry's
+   *  `slashedCost`), shown struck through next to the price. */
+  slashedPrice?: number;
   batchLabel: string;
   breadcrumbs: string[];
   batchCount: string;

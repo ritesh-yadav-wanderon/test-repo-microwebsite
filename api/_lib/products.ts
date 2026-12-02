@@ -160,7 +160,7 @@ export const LIST_PROJECTION = {
   startingPrice: 1, priceRange: 1, departureCityOptions: 1, recommendationTag: 1,
   durationNights: 1, durationDays: 1, subDestinations: 1, productUSP: 1,
   "batches.date": 1, themeTags: 1, tripTypeTags: 1, intentTag: 1, category: 1,
-  destination: 1, region: 1, visibility: 1,
+  destination: 1, region: 1, visibility: 1, showcase: 1,
 } as const;
 
 const LIST_TTL_MS = 60_000;
@@ -206,6 +206,11 @@ export interface ProductListResult {
  *  "Fixed Departure". */
 export function isCustomisedDoc(doc: ProductDoc): boolean {
   return typeof doc.packageType === "string" && /custom/i.test(doc.packageType);
+}
+
+/** Flagged with `showcase: true` by the showcase seed (scripts/seedShowcaseTrips.mjs). */
+export function isShowcaseDoc(doc: ProductDoc): boolean {
+  return doc.showcase === true;
 }
 
 /** Apply the listing page's filters, sort, and 6-per-page pagination in memory. */
@@ -262,7 +267,18 @@ export function filterSortPaginate(all: ProductDoc[], query: ProductListQuery): 
     });
   }
 
-  if (sort) {
+  if (!sort) {
+    // Showcase trips (one per destination, carrying every data variation the
+    // UI supports) lead every default-ordered list — on a destination page,
+    // that destination's own showcase first (Georgia's matches "Europe" by
+    // region too). The rest keep their order.
+    const own = (doc: ProductDoc) =>
+      destinations.some((d) =>
+        closeMatch(d, [doc.destination?.title, doc.destination?.slug].filter((t): t is string => typeof t === "string"))
+      );
+    const rank = (doc: ProductDoc) => (isShowcaseDoc(doc) ? (own(doc) ? 0 : 1) : 2);
+    filtered = filtered.map((doc, i) => ({ doc, i })).sort((a, b) => rank(a.doc) - rank(b.doc) || a.i - b.i).map((x) => x.doc);
+  } else {
     filtered = [...filtered];
     switch (sort) {
       case "price-asc":

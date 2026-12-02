@@ -52,14 +52,16 @@ export interface TransferLeg {
 }
 
 /** Transfer legs implied by the itinerary skeleton: a day whose city differs
- *  from the day before is a travel day. The closing day is the journey home
- *  rather than a city-to-city leg, so it carries no transfer. */
+ *  from the day before is a travel day. The closing day carries its drop
+ *  transfer (`day.departure`) when the product has a departure day. */
 export function itineraryTransfers(data: ProductData): (TransferLeg | undefined)[] {
   const days = data.itinerary;
   return days.map((day, i) =>
-    i === 0 || i === days.length - 1 || days[i - 1].city === day.city
-      ? undefined
-      : { from: days[i - 1].city, to: day.city }
+    i === days.length - 1
+      ? day.departure
+      : i === 0 || days[i - 1].city === day.city
+        ? undefined
+        : { from: days[i - 1].city, to: day.city }
   );
 }
 
@@ -120,7 +122,8 @@ export interface GlanceActivity {
  *  hotel ratings and premium activities, which come from placeholders.ts
  *  until the schema has them (SCHEMA_TODO.md #1, #2). */
 export interface TripGlance {
-  stays: { name: string; rating: number }[];
+  /** `photo`: the hotel's first photo from the day cards, when it has one. */
+  stays: { name: string; rating: number; photo?: string }[];
   activities: GlanceActivity[];
   /** Activities only included in the Premium package. */
   premium: GlanceActivity[];
@@ -133,7 +136,11 @@ export function tripGlance(data: ProductData): TripGlance {
     data.itinerary
       .map((d) => d.stayName?.trim())
       .filter((n): n is string => Boolean(n) && !n!.startsWith("Same Accommodation"))
-  )].map((name) => ({ name, rating: placeholderHotelRating(name) }));
+  )].map((name) => ({
+    name,
+    rating: placeholderHotelRating(name),
+    photo: data.itinerary.find((d) => d.stayName?.trim() === name && d.stayPhotos?.length)?.stayPhotos?.[0],
+  }));
 
   const activities: GlanceActivity[] = data.itinerary.flatMap((d) =>
     d.activities?.length
@@ -152,7 +159,8 @@ export function tripGlance(data: ProductData): TripGlance {
   const community = lead ? { title: lead.text, subtitle: second?.text } : null;
 
   const premium = placeholderPremiumActivities(
-    cityAnchors(data.itinerary).map((a) => a.city),
+    // Real places only — not overnight journeys or the departure day.
+    cityAnchors(data.itinerary).map((a) => a.city).filter((c) => !/^(overnight|departure$)/i.test(c.trim())),
     activities.map((a) => a.photo)
   );
 

@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { formatINR, type Checkout } from "@/hooks/useCheckout";
 import {
   allocated,
+  bookingGender,
   bookingNotes,
+  type BookingFor,
   hasRequiredServices,
   requiredServicesHint,
   visibleRooms,
@@ -91,6 +93,45 @@ export function TripSummary({ co }: { co: Checkout }) {
         )}
       </div>
     </section>
+  );
+}
+
+const BOOKING_FOR: { value: BookingFor; label: string; icon: string }[] = [
+  { value: "female", label: "Female Only", icon: "booking-female.png" },
+  { value: "male", label: "Male Only", icon: "booking-male.png" },
+  { value: "mixed", label: "Mixed Gender", icon: "booking-mixed.png" },
+];
+
+/** "Booking For ?" — Female Only / Male Only / Mixed Gender (Figma 12111:38001). */
+function BookingForPicker({ value, onChange }: { value: BookingFor; onChange: (v: BookingFor) => void }) {
+  return (
+    <div className="co-bookfor">
+      <span className="co-row-label" id="co-bookfor-label">
+        <span className="co-head-icon">
+          <Icon name="icon-women.svg" />
+        </span>
+        Booking For ?
+      </span>
+      <div className="co-bookfor-opts" role="radiogroup" aria-labelledby="co-bookfor-label">
+        {BOOKING_FOR.map((o) => (
+          <button
+            key={o.value}
+            type="button"
+            role="radio"
+            aria-checked={value === o.value}
+            className={`co-bookfor-opt${value === o.value ? " co-bookfor-opt--on" : ""}`}
+            onClick={() => onChange(o.value)}
+          >
+            <span className="co-bookfor-face">
+              <span className="co-bookfor-inner">
+                <img src={`${C}${o.icon}`} width={20} height={20} alt="" aria-hidden />
+                {o.label}
+              </span>
+            </span>
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -184,7 +225,7 @@ function FlightCard({ f, co, max }: { f: FlightOption; co: Checkout; max: number
   return (
     <div className="co-flight">
       <div className="co-flight-head">
-        <span className="co-flight-logo">{f.logo && <img src={f.logo} alt="" />}</span>
+        <span className="co-flight-logo" style={f.logoBg ? { background: f.logoBg } : undefined}>{f.logo && <img src={f.logo} alt="" />}</span>
         <div>
           <div>{f.airline}</div>
           <div>{f.route}</div>
@@ -262,15 +303,23 @@ export default function ServicesStep({ co }: { co: Checkout }) {
   const rooms = visibleRooms(catalog, sel);
   const errorText = co.errors.transport || co.errors.rooms;
   const canContinue = hasRequiredServices(catalog, sel);
+  // Once the end of the page is reached with the button enabled, the button
+  // stays in the bar even when scrolling back up.
+  const [pinned, setPinned] = useState(false);
+  if (notesReached && canContinue && !pinned) setPinned(true);
 
-  // Turning women-only on drops any male rooms already picked.
-  const setWomenOnly = (on: boolean) => {
-    if (on) {
-      const kept = Object.fromEntries(
-        Object.entries(sel.rooms).filter(([id]) => catalog.rooms.find((r) => r.id === id)?.gender !== "Male"),
-      );
-      co.patch({ womenOnly: true, rooms: kept });
-    } else co.patch({ womenOnly: false });
+  // Female / male only drops any rooms of the other gender already picked.
+  const setBookingFor = (bookingFor: BookingFor) => {
+    const g = bookingGender({ bookingFor });
+    const rooms = g
+      ? Object.fromEntries(
+          Object.entries(sel.rooms).filter(([id]) => {
+            const rg = catalog.rooms.find((r) => r.id === id)?.gender;
+            return !rg || rg === g;
+          }),
+        )
+      : sel.rooms;
+    co.patch({ bookingFor, rooms });
   };
 
   return (
@@ -281,24 +330,8 @@ export default function ServicesStep({ co }: { co: Checkout }) {
 
         <div className="co-strip" />
         <section className="co-general" aria-label="Travellers">
-          <div className="co-row">
-            <span className="co-row-label">
-              <span className="co-head-icon">
-                <Icon name="icon-women.svg" />
-              </span>
-              Booking For Women Only
-            </span>
-            <button
-              type="button"
-              className="co-switch"
-              role="switch"
-              aria-checked={sel.womenOnly}
-              aria-label="Booking for women only"
-              onClick={() => setWomenOnly(!sel.womenOnly)}
-            >
-              <img src={`/figma/listing/toggle/toggle-${sel.womenOnly ? "on" : "off"}.svg`} alt="" aria-hidden />
-            </button>
-          </div>
+          <BookingForPicker value={sel.bookingFor} onChange={setBookingFor} />
+          <div className="co-rule" aria-hidden />
           <div className="co-row co-row--count">
             <span>Add no. of travellers</span>
             <Qty
@@ -518,7 +551,7 @@ export default function ServicesStep({ co }: { co: Checkout }) {
         error={errorText}
         hint={requiredServicesHint(catalog, sel)}
         // Appears once the Notes have come into view.
-        showButton={notesReached}
+        showButton={notesReached || pinned}
       />
     </>
   );

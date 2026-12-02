@@ -1,0 +1,28 @@
+/* Same look as `.co-strike` on the checkout service rows. */
+.wo-strike {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 0;
+  font-family: var(--font);
+  font-weight: 500;
+  color: #ababab;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.wo-strike--10 {
+  font-size: 10px;
+  line-height: 13px;
+}
+.wo-strike--12 {
+  font-size: 12px;
+  line-height: 16px;
+}
+.wo-strike::after {
+  content: "";
+  position: absolute;
+  left: 1px;
+  right: 0;
+  top: 50%;
+  border-top: 1px solid #ababab;
+}

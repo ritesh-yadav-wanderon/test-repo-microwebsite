@@ -77,9 +77,41 @@ export interface BookingTravellerConfig {
   /** PAN (TCS) and passport only apply to international trips. Default true. */
   showPan?: boolean;
   showPassport?: boolean;
-  /** Gendered services (e.g. "Sharing — Triple (Female)") preset the gender. */
+  /** Gendered services (e.g. "Sharing — Triple (Female)") preset the gender;
+   *  female-only allocations lock it to Female. */
   gender?: string;
+  /** Set by checkout: documents then follow nationality × destination (see
+   *  `travellerDocs`) instead of showPan / showPassport. */
+  international?: boolean;
+  /** Lock `gender` even when it isn't Female (a male-only booking). */
+  lockGender?: boolean;
 }
+
+/** Which documents a booking traveller provides:
+ *  Indian + domestic trip → Identification Proof; Indian + international →
+ *  PAN Card and Passport; any other nationality → Passport only. Without
+ *  `international` (My Bookings) the older showPan / showPassport flags apply. */
+export function travellerDocs(nationality: string, booking: BookingTravellerConfig) {
+  if (booking.international === undefined)
+    return {
+      id: true,
+      pan: booking.showPan !== false,
+      passport: booking.showPassport !== false,
+      required: false,
+    };
+  const indian = nationality === "Indian";
+  return {
+    id: indian && !booking.international,
+    pan: indian && booking.international,
+    passport: booking.international || !indian,
+    required: true,
+  };
+}
+
+/** Female-only allocations (and every allocation on a female-/male-only
+ *  booking) can't be changed to another gender. */
+const lockedGender = (booking?: BookingTravellerConfig) =>
+  booking?.gender && (booking.gender === "Female" || booking.lockGender) ? booking.gender : undefined;
 
 /** "Shivam Trivedi (Self) | 06 Dec 1994" — the saved-traveller picker row. */
 export function savedTravellerLabel(t: TravellerDetails): string {
@@ -119,12 +151,23 @@ function validate(d: TravellerDetails, booking?: BookingTravellerConfig): Errors
   if (booking) {
     if (booking.gender && d.gender && d.gender !== booking.gender)
       e.gender = `This service is for ${booking.gender.toLowerCase()} travellers`;
-    if (d.idType && !d.idNumber?.trim()) e.idNumber = "Enter the ID number";
-    if (d.pan && !/^[A-Z]{5}\d{4}[A-Z]$/.test(d.pan)) e.pan = "Enter a valid PAN (e.g. ABCDE1234F)";
-    if (d.passportValid && d.passportValid < booking.passportMinDate)
-      e.passportValid = `Passport must be valid till ${booking.passportMinLabel}`;
-    if (booking.passportRequired && booking.showPassport !== false && !d.passportFile)
-      e.passportFile = "Upload the passport front page";
+    const docs = travellerDocs(d.nationality, booking);
+    if (docs.id) {
+      if (docs.required && !d.idType) e.idType = "Select an ID type";
+      if ((d.idType || docs.required) && !d.idNumber?.trim()) e.idNumber = "Enter the ID number";
+    }
+    if (docs.pan) {
+      if (docs.required && !d.pan) e.pan = "Enter the PAN number";
+      else if (d.pan && !/^[A-Z]{5}\d{4}[A-Z]$/.test(d.pan)) e.pan = "Enter a valid PAN (e.g. ABCDE1234F)";
+    }
+    if (docs.passport) {
+      if (docs.required && !d.passportNo?.trim()) e.passportNo = "Enter the passport number";
+      if (docs.required && !d.passportValid) e.passportValid = "Enter the passport validity";
+      else if (d.passportValid && d.passportValid < booking.passportMinDate)
+        e.passportValid = `Passport must be valid till ${booking.passportMinLabel}`;
+      if ((docs.required || booking.passportRequired) && !d.passportFile)
+        e.passportFile = "Upload the passport front page";
+    }
   }
   if (!d.firstName.trim()) e.firstName = "Enter first name";
   if (!d.gender) e.gender = "Select gender";
@@ -196,11 +239,14 @@ function SelectField({
   compact,
   labels,
   placeholder,
+  disabled,
 }: {
   id: string;
   label: string;
   value: string;
   options: string[];
+  /** Locked (e.g. gender on a female-only allocation). */
+  disabled?: boolean;
   labels?: Record<string, string>;
   /** Text shown in the closed select while empty (label stays as placeholder). */
   placeholder?: string;
@@ -212,12 +258,13 @@ function SelectField({
     <div
       className={`ctm-field ctm-field--select${value ? " ctm-field--filled" : ""}${
         compact ? " ctm-field--code" : ""
-      }${placeholder ? " ctm-field--ph" : ""}${error ? " ctm-field--error" : ""}`}
+      }${placeholder ? " ctm-field--ph" : ""}${error ? " ctm-field--error" : ""}${disabled ? " ctm-field--locked" : ""}`}
     >
       <select
         id={id}
         className="ctm-input ctm-select"
         value={value}
+        disabled={disabled}
         aria-invalid={!!error}
         onChange={(e) => onChange(e.target.value)}
       >
@@ -287,6 +334,11 @@ export default function CoTravellerModal({
 
   if (!open || typeof document === "undefined") return null;
 
+  const docs = booking
+    ? travellerDocs(d.nationality, booking)
+    : { id: false, pan: false, passport: false, required: false };
+  const req = docs.required ? "*" : "";
+
   const set = <K extends keyof TravellerDetails>(k: K, v: TravellerDetails[K]) => {
     const next = { ...d, [k]: v };
     setD(next);
@@ -303,9 +355,20 @@ export default function CoTravellerModal({
   const submit = (e: FormEvent) => {
     e.preventDefault();
     setSubmitted(true);
-    const errs = validate(d, booking);
+    const fixed = { ...d, gender: lockedGender(booking) ?? d.gender };
+    const errs = validate(fixed, booking);
     setErrors(errs);
-    if (Object.keys(errs).length === 0) onSave({ ...d, firstName: d.firstName.trim() }, pickedId && pickedId !== NEW ? pickedId : undefined);
+    if (Object.keys(errs).length > 0) return;
+    const out: TravellerDetails = { ...fixed, firstName: d.firstName.trim() };
+    if (booking) {
+      // Keep only the documents this traveller provides (nationality may
+      // have changed after some were filled in).
+      const docs = travellerDocs(d.nationality, booking);
+      if (!docs.id) Object.assign(out, { idType: "", idNumber: "" });
+      if (!docs.pan) out.pan = "";
+      if (!docs.passport) Object.assign(out, { passportNo: "", passportValid: "", passportFile: "" });
+    }
+    onSave(out, pickedId && pickedId !== NEW ? pickedId : undefined);
   };
 
   /** Picker: copy a saved traveller's personal details into the form. */
@@ -326,7 +389,7 @@ export default function CoTravellerModal({
       firstName: t.firstName,
       middleName: t.middleName,
       lastName: t.lastName,
-      gender: t.gender,
+      gender: lockedGender(booking) ?? t.gender,
       nationality: t.nationality || d.nationality,
       dob: t.dob,
       email: t.email,
@@ -495,7 +558,15 @@ export default function CoTravellerModal({
           </div>
 
           <div className="ctm-row ctm-row--3">
-            <SelectField id="ctm-gender" label="Gender*" value={d.gender} options={GENDERS} onChange={(v) => set("gender", v)} error={errors.gender} />
+            <SelectField
+              id="ctm-gender"
+              label="Gender*"
+              value={lockedGender(booking) ?? d.gender}
+              options={GENDERS}
+              onChange={(v) => set("gender", v)}
+              error={errors.gender}
+              disabled={!!lockedGender(booking)}
+            />
             <SelectField id="ctm-nat" label="Nationality" value={d.nationality} options={NATIONALITIES} onChange={(v) => set("nationality", v)} />
             <div className={`ctm-field ctm-field--date${d.dob ? " ctm-field--filled" : ""}${errors.dob ? " ctm-field--error" : ""}`}>
               <input
@@ -583,26 +654,28 @@ export default function CoTravellerModal({
 
             <div className="ctm-divider" aria-hidden />
             <div className="ctm-docs">
+              {docs.id && (
               <section className="ctm-doc">
                 <p className="ctm-doc-title">Identification Proof</p>
                 <div className="ctm-row ctm-row--2 ctm-row--tight ctm-row--id">
-                  <SelectField id="ctm-idtype" label="Government Issued ID" value={d.idType ?? ""} options={ID_TYPES} onChange={(v) => set("idType", v)} placeholder="Select a Government Issued ID" />
-                  <Field id="ctm-idno" label="ID Number" value={d.idNumber ?? ""} onChange={(v) => set("idNumber", v)} error={errors.idNumber} />
+                  <SelectField id="ctm-idtype" label={`Government Issued ID${req}`} value={d.idType ?? ""} options={ID_TYPES} onChange={(v) => set("idType", v)} placeholder="Select a Government Issued ID" error={errors.idType} />
+                  <Field id="ctm-idno" label={`ID Number${req}`} value={d.idNumber ?? ""} onChange={(v) => set("idNumber", v)} error={errors.idNumber} />
                 </div>
               </section>
+              )}
 
-              {booking.showPan !== false && (
+              {docs.pan && (
               <section className="ctm-doc">
                 <p className="ctm-doc-title">PAN Card</p>
                 <p className="ctm-note">
                   <img src={`${BT}icon-info.svg`} width={16} height={16} alt="" aria-hidden />
                   TCS will be split among all PAN provided.
                 </p>
-                <Field id="ctm-pan" label="PAN Number" value={d.pan ?? ""} onChange={(v) => set("pan", v.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10))} error={errors.pan} />
+                <Field id="ctm-pan" label={`PAN Number${req}`} value={d.pan ?? ""} onChange={(v) => set("pan", v.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10))} error={errors.pan} />
               </section>
               )}
 
-              {booking.showPassport !== false && (
+              {docs.passport && (
               <section className="ctm-doc">
                 <p className="ctm-doc-title">Passport</p>
                 <p className="ctm-note">
@@ -610,7 +683,7 @@ export default function CoTravellerModal({
                   Minimum passport validity upto {booking.passportMinLabel}.
                 </p>
                 <div className="ctm-row ctm-row--2 ctm-row--tight ctm-row--passport">
-                  <Field id="ctm-ppno" label="Passport Number" value={d.passportNo ?? ""} onChange={(v) => set("passportNo", v.toUpperCase())} />
+                  <Field id="ctm-ppno" label={`Passport Number${req}`} value={d.passportNo ?? ""} onChange={(v) => set("passportNo", v.toUpperCase())} error={errors.passportNo} />
                   <div className={`ctm-field ctm-field--date${d.passportValid ? " ctm-field--filled" : ""}${errors.passportValid ? " ctm-field--error" : ""}`}>
                     <input
                       ref={validRef}
@@ -622,7 +695,7 @@ export default function CoTravellerModal({
                       aria-invalid={!!errors.passportValid}
                       onChange={(e) => set("passportValid", e.target.value)}
                     />
-                    <label htmlFor="ctm-ppvalid" className="ctm-label">Valid Upto</label>
+                    <label htmlFor="ctm-ppvalid" className="ctm-label">{`Valid Upto${req}`}</label>
                     <button type="button" className="ctm-trailing ctm-cal" aria-label="Open calendar" onClick={() => openPicker(validRef.current)}>
                       <img src={`${M}icon-calendar.svg`} width={20} height={20} alt="" aria-hidden />
                     </button>
@@ -639,7 +712,7 @@ export default function CoTravellerModal({
                     onChange={(e) => set("passportFile", e.target.files?.[0]?.name ?? "")}
                   />
                   <label htmlFor="ctm-ppfile" className="ctm-upload-label">
-                    <span>{d.passportFile || `Upload Passport Front${booking.passportRequired ? "*" : ""}`}</span>
+                    <span>{d.passportFile || `Upload Passport Front${docs.required || booking.passportRequired ? "*" : ""}`}</span>
                     <img src={`${BT}icon-upload.svg`} width={20} height={20} alt="" aria-hidden />
                   </label>
                   {errors.passportFile && <p className="ctm-error">{errors.passportFile}</p>}

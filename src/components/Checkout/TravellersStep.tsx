@@ -87,11 +87,12 @@ export default function TravellersStep({ co }: { co: Checkout }) {
         passportMinDate: passportMin,
         passportMinLabel: longDate(passportMin),
         passportRequired: co.trip.isInternational,
-        showPan: co.trip.isInternational,
-        showPassport: co.trip.isInternational,
+        // Documents follow nationality × destination (travellerDocs).
+        international: co.trip.isInternational,
         showPrimary: !otherPrimary,
         showSelf,
         gender: form.group.gender ?? undefined,
+        lockGender: co.selection.bookingFor !== "mixed",
       }
     : undefined;
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { deriveTripEnds, isCustomisedPackage } from "./productDetailMapper";
+import { deriveTripEnds, isCustomisedPackage, mergeProductData } from "./productDetailMapper";
 import type { ProductDetail } from "@/repositories";
 
 describe("isCustomisedPackage", () => {
@@ -58,5 +58,70 @@ describe("deriveTripEnds", () => {
       departureCityOptions: ["Paris Airport"],
       dayWiseAccommodation: acc("Paris", "Rome", "end"),
     }))).toEqual({ start: "Paris Airport", end: "Rome" });
+  });
+});
+
+describe("mergeProductData — optional showcase fields", () => {
+  const doc = (d: Record<string, unknown>) => d as unknown as ProductDetail;
+
+  it("maps hotel photos, nights, check-in/out, note, day title and leisure activities", () => {
+    const data = mergeProductData(doc({
+      dayWiseAccommodation: [
+        { day: 1, city: "Paris", accommodationName: "Hotel A", nights: 2, checkIn: "2:00 PM", checkOut: "11:00 AM",
+          note: "Or similar", images: ["/a.jpg", "/b.jpg"] },
+        { day: 2, city: "Paris", accommodationName: "Same Accommodation as of Day-1" },
+      ],
+      dayWiseActivities: [
+        { day: 1, title: "Arrival in Paris", activities: [{ title: "Evening at leisure", leisure: true, description: "Walk the Seine", images: ["/l.jpg"] }] },
+        { day: 2, activities: [{ title: "City tour", image: "/t.jpg" }] },
+      ],
+      exclusions: ["Lunch"],
+    }));
+    const [d1, d2] = data.itinerary;
+    expect(d1).toMatchObject({
+      summary: ["Arrival in Paris"], stayNights: 2, stayCheckIn: "2:00 PM", stayCheckOut: "11:00 AM",
+      stayNote: "Or similar", stayPhotos: ["/a.jpg", "/b.jpg"],
+    });
+    expect(d1.activities?.[0]).toMatchObject({ isLeisure: true, leisureDesc: "Walk the Seine", leisurePhotos: ["/l.jpg"] });
+    expect(d2.summary).toBeUndefined();
+    expect(d2.stayPhotos).toBeUndefined();
+    expect(d2.activities?.[0].isLeisure).toBeUndefined();
+    expect(data.exclusions).toEqual(["Lunch"]);
+  });
+});
+
+describe("mergeProductData — departure transfer and struck price", () => {
+  const doc = (d: Record<string, unknown>) => d as unknown as ProductDetail;
+  const days = {
+    dayWiseAccommodation: [
+      { day: 1, city: "Rome", accommodationName: "Hotel Roma" },
+      { day: 2, city: "end" },
+    ],
+    dayWiseActivities: [{ day: 2, activities: [{ title: "Fly home" }] }],
+  };
+
+  it("international: last hotel → airport, no activities on the departure day", () => {
+    const last = mergeProductData(doc({ ...days, destination: { isInternational: true } })).itinerary.at(-1)!;
+    expect(last.departure).toEqual({ from: "Hotel Roma", to: "Rome Airport" });
+    expect(last.activities).toBeUndefined();
+  });
+
+  it("domestic: last stay → drop point", () => {
+    const last = mergeProductData(doc({
+      dayWiseAccommodation: [{ day: 1, city: "Manali", accommodationName: "Snow Inn" }, { day: 2, city: "end" }],
+      itineraryRoute: ["Delhi", "Manali", "Delhi"],
+      departureCityOptions: ["Delhi"],
+      destination: { isInternational: false },
+    })).itinerary.at(-1)!;
+    expect(last.departure).toEqual({ from: "Manali", to: "Delhi" });
+  });
+
+  it("struck price = starting price + its fare's discount", () => {
+    const data = mergeProductData(doc({
+      startingPrice: 41999,
+      costing: { prices: [{ cost: 27999, slashedCost: 31999 }, { cost: 41999, slashedCost: 45999 }] },
+    }));
+    expect(data.slashedPrice).toBe(45999);
+    expect(mergeProductData(doc({ startingPrice: 5000, costing: { prices: [{ cost: 5000 }] } })).slashedPrice).toBeUndefined();
   });
 });

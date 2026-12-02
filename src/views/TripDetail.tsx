@@ -24,6 +24,7 @@ import { getScrollTop, onAppScroll } from "@/utils/scroll";
 import CtaButton from "@/components/ui/CtaButton";
 import ContactFormSheet from "@/components/ContactFormSheet";
 import { useTripEnquiry } from "@/hooks/useTripEnquiry";
+import StrikePrice from "@/components/ui/StrikePrice";
 
 // ── Figma-downloaded assets ──────────────────────────────────────────────────
 /* Same on/off switch art the listing page uses for its "Show Features" toggle. */
@@ -116,6 +117,11 @@ export function TripDetailView({ slug: routeSlug, initialData, navState }: TripD
   // the applied selection, priced off the chosen batch when there is one.
   const basePrice = Number(String(selectedBatch?.price ?? data.displayPrice).replace(/[^\d]/g, ""));
   const trip = useMemo(() => selectedTrip(data, tripSel, basePrice), [data, tripSel, basePrice]);
+  // Struck list price: the starting fare's discount carried over to the
+  // selected package's price.
+  const priceNum = (label: string) => Number(String(label).replace(/[^\d]/g, ""));
+  const discount = data.slashedPrice ? data.slashedPrice - priceNum(data.displayPrice) : 0;
+  const strikeAmount = discount > 0 ? priceNum(trip.priceLabel) + discount : 0;
 
   const buildBookingState = () => ({
     tripTitle: stickyTitle,
@@ -765,7 +771,7 @@ export function TripDetailView({ slug: routeSlug, initialData, navState }: TripD
               <span className="tdp2-sticky-amount">
                 &#8377;{trip.priceLabel}
               </span>
-              <div className="tdp2-sticky-discount">-10%</div>
+              {strikeAmount > 0 && <StrikePrice amount={strikeAmount} />}
             </div>
             <span className="tdp2-sticky-label">Starting price per person</span>
           </div>

@@ -21,6 +21,11 @@ export function DayTransfer({ from: fromCity, to: toCity, duration }: TransferLe
   );
 }
 
+/** "1- Title", unless the source title is already numbered ("1- …", "2. …"). */
+function numbered(title: string, n: number): string {
+  return /^\s*\d+\s*[-.)]/.test(title) ? title : `${n}- ${title}`;
+}
+
 export interface DayCardProps {
   day: DayItinerary;
   index: number;
@@ -157,7 +162,7 @@ export default function DayCard({ day, index, isOpen, onToggle, transfer }: DayC
                   <img src="/figma/itin-section/itinerary-activity.svg" alt="" className="tdp2-day-tl-sec-icon tdp2-day-tl-sec-icon--act" aria-hidden loading="lazy" />
                   <span className="tdp2-day-tl-sec-label">Activity</span>
                 </div>
-                {day.activities!.map((act, ai) => (
+                {day.activities!.map((act, ai, all) => (
                   <div key={ai} className="tdp2-day-activity-item">
                     {ai > 0 && <div className="tdp2-day-act-divider" />}
                     {act.isLeisure ? (
@@ -168,7 +173,8 @@ export default function DayCard({ day, index, isOpen, onToggle, transfer }: DayC
                     ) : (
                       <div className="tdp2-day-act-row">
                         <div className="tdp2-day-act-text">
-                          <p className="tdp2-day-act-title">{act.title}</p>
+                          {/* "1- …" numbering counts only non-leisure activities (Figma 8173:10968). */}
+                          <p className="tdp2-day-act-title">{numbered(act.title, all.slice(0, ai + 1).filter((a) => !a.isLeisure).length)}</p>
                         </div>
                         {act.photos?.[0] && (
                           <img src={act.photos[0]} alt="" className="tdp2-day-act-thumb" loading="lazy" />

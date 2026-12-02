@@ -9,6 +9,8 @@ import {
   pricing,
   selectionErrors,
   toSelection,
+  verifyVoucher,
+  visibleRooms,
 } from "./checkoutCatalog";
 import { GST_RATE, TCS_RATE, WANDERON_DISCOUNT } from "./bookingRepository";
 
@@ -138,8 +140,21 @@ describe("buildCheckoutCatalog — transport trips (Ladakh)", () => {
     ]);
   });
 
+  it("female-/male-only bookings make every allocation that gender", () => {
+    const sel = { ...EMPTY_SELECTION, travellers: 2, bookingFor: "female" as const, rooms: { "private-double": 1 } };
+    expect(allocationGroups(cat, sel).map((g) => g.gender)).toEqual(["Female"]);
+    expect(allocationGroups(cat, { ...sel, bookingFor: "male" }).map((g) => g.gender)).toEqual(["Male"]);
+    expect(allocationGroups(cat, { ...sel, bookingFor: "mixed" }).map((g) => g.gender)).toEqual([null]);
+  });
+
+  it("male-only hides female rooms", () => {
+    const sel = { ...EMPTY_SELECTION, bookingFor: "male" as const };
+    expect(visibleRooms(cat, sel).some((r) => r.gender === "Female")).toBe(false);
+    expect(visibleRooms(cat, sel).some((r) => r.kind === "private")).toBe(true);
+  });
+
   it("women-only hides male rooms from selection, billing and groups", () => {
-    const sel = { ...EMPTY_SELECTION, womenOnly: true, rooms: { "shared-double-male": 2 } };
+    const sel = { ...EMPTY_SELECTION, bookingFor: "female" as const, rooms: { "shared-double-male": 2 } };
     expect(allocationGroups(cat, sel)).toEqual([]);
     expect(pricing(cat, sel).lines).toEqual([]);
   });
@@ -195,7 +210,7 @@ describe("hasRequiredServices", () => {
 
   it("a room hidden by women-only no longer counts", () => {
     const cat = buildCheckoutCatalog(europe);
-    expect(hasRequiredServices(cat, { ...EMPTY_SELECTION, womenOnly: true, rooms: { "shared-double-male": 1 } })).toBe(false);
+    expect(hasRequiredServices(cat, { ...EMPTY_SELECTION, bookingFor: "female" as const, rooms: { "shared-double-male": 1 } })).toBe(false);
   });
 });
 
@@ -248,10 +263,31 @@ describe("fallbacks", () => {
     expect(cat.rooms[0]).toMatchObject({ cost: 62999, kind: "shared" });
   });
 
+  it("toSelection maps an old women-only draft to a female-only booking", () => {
+    expect(toSelection({ womenOnly: true }).bookingFor).toBe("female");
+    expect(toSelection({ bookingFor: "male" }).bookingFor).toBe("male");
+    expect(toSelection({ bookingFor: "nope" }).bookingFor).toBe("mixed");
+  });
+
   it("toSelection drops junk from a client-written draft", () => {
     expect(toSelection({ travellers: 0, rooms: { a: 2, b: -1, c: "x" } })).toMatchObject({
       travellers: 1,
       rooms: { a: 2 },
     });
+  });
+});
+
+describe("verifyVoucher", () => {
+  it("needs a known code and its 4-digit PIN", () => {
+    expect(verifyVoucher("", "")).toMatchObject({ ok: false, field: "code" });
+    expect(verifyVoucher("NOPE", "1234")).toMatchObject({ ok: false, field: "code" });
+    expect(verifyVoucher("eb20k", "12")).toMatchObject({ ok: false, field: "pin", error: "Enter the 4-digit PIN." });
+    expect(verifyVoucher("EB20K", "9999")).toMatchObject({ ok: false, field: "pin" });
+    expect(verifyVoucher(" eb20k ", "0462")).toMatchObject({ ok: true, voucher: { code: "EB20K", kind: "eb" } });
+  });
+
+  it("the Early Bird sheet only takes Early Bird vouchers", () => {
+    expect(verifyVoucher("GIFT750", "7500", "eb")).toMatchObject({ ok: false, field: "code" });
+    expect(verifyVoucher("GIFT750", "7500")).toMatchObject({ ok: true, voucher: { kind: "coupon" } });
   });
 });

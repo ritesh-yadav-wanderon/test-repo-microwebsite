@@ -6,6 +6,8 @@ import HotelRating from "./HotelRating";
 const G = "/figma/trip-glance/";
 /** Activities listed before the "+N more Activities" link (Figma 8779:9155). */
 const VISIBLE_ACTIVITIES = 3;
+/** Hotels listed under Stay (Figma 8779:9102). */
+const VISIBLE_STAYS = 2;
 
 export interface TripGlanceProps {
   glance: TripGlanceData;
@@ -54,14 +56,21 @@ export default function TripGlance({ glance, captain, premiumSelected = false }:
     blocks.push(
       <div className="tdp2-glance-block tdp2-glance-block--stay" key="stay">
         <GlanceHeading icon="icon-villa.svg" label="Stay" />
-        <ul className="tdp2-glance-stays">
-          {stays.map((s) => (
-            <li key={s.name}>
-              <span className="tdp2-glance-stay-name">{s.name}</span>
-              <HotelRating hotel={s.name} rating={s.rating} />
+        {/* Numbered hotels with their photo (Figma 8779:9102). */}
+        <ol className="tdp2-glance-acts tdp2-glance-stays">
+          {stays.slice(0, VISIBLE_STAYS).map((s, i) => (
+            <li className="tdp2-glance-act tdp2-glance-stay" key={s.name}>
+              <div className="tdp2-glance-stay-text">
+                <span className="tdp2-glance-stay-name">{`${i + 1}- ${s.name}`}</span>
+                <HotelRating hotel={s.name} rating={s.rating} />
+              </div>
+              {s.photo && <img className="tdp2-glance-act-img" src={s.photo} alt="" loading="lazy" />}
             </li>
           ))}
-        </ul>
+        </ol>
+        {stays.length > VISIBLE_STAYS && (
+          <p className="tdp2-glance-stays-total">{`+${stays.length - VISIBLE_STAYS} more · ${stays.length} stays in total`}</p>
+        )}
         <div className="tdp2-glance-note">
           <img src={`${G}icon-info.svg`} width={16} height={16} alt="" aria-hidden loading="lazy" />
           <p>Stays will be allocated based on availability or similar category.</p>

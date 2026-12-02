@@ -4,9 +4,8 @@ import { useAppNav } from "@/hooks/useAppNav";
 import { useAppSearchParams } from "@/hooks/useAppSearchParams";
 import { useBookingTravellers, type BookingTraveller } from "@/hooks/useBookingTravellers";
 import { travellerFullName } from "@/hooks/useCoTravellers";
+import { useLinkedVouchers } from "@/hooks/useLinkedVouchers";
 import {
-  CHECKOUT_COUPONS,
-  EB_PASSES,
   WALLET_BALANCE,
   allocationGroups,
   createBookingDraft,
@@ -93,8 +92,10 @@ export function useCheckout({
   const [payError, setPayError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
 
-  const coupon = CHECKOUT_COUPONS.find((c) => c.code === couponCode) ?? null;
-  const ebPass = EB_PASSES.find((c) => c.code === ebCode) ?? null;
+  // Offers come from the vouchers linked to the account.
+  const vouchers = useLinkedVouchers();
+  const coupon = vouchers.coupon.find((c) => c.code === couponCode) ?? null;
+  const ebPass = vouchers.eb.find((c) => c.code === ebCode) ?? null;
   const price = useMemo(
     () =>
       computePricing(catalog, selection, {
@@ -300,6 +301,7 @@ export function useCheckout({
     agreed,
     setAgreed,
     agreeError: submitted && !agreed,
+    vouchers,
     couponCode,
     setCouponCode,
     ebCode,

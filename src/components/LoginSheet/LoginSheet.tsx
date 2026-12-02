@@ -4,6 +4,7 @@ import { useAuth } from "@/context/AuthContext";
 import Sheet from "@/components/ui/Sheet";
 import "./LoginSheet.css";
 import CtaButton from "@/components/ui/CtaButton";
+import OtpBoxes from "@/components/ui/OtpBoxes";
 
 const LS = "/figma/login-sheet/";
 const TIMER_START = 25;
@@ -90,21 +91,6 @@ export default function LoginSheet({ isOpen, onClose, onSuccess }: LoginSheetPro
     }
     setPhoneError(undefined);
     setStep(2);
-  }
-
-  function handleOtpChange(index: number, value: string) {
-    const digit = value.replace(/\D/g, "").slice(-1);
-    const next = [...otp];
-    next[index] = digit;
-    setOtp(next);
-    setOtpError(undefined);
-    if (digit && index < 3) otpRefs.current[index + 1]?.focus();
-  }
-
-  function handleOtpKeyDown(index: number, e: React.KeyboardEvent<HTMLInputElement>) {
-    if (e.key === "Backspace" && !otp[index] && index > 0) {
-      otpRefs.current[index - 1]?.focus();
-    }
   }
 
   function handleAuthenticate() {
@@ -211,22 +197,15 @@ export default function LoginSheet({ isOpen, onClose, onSuccess }: LoginSheetPro
 
             <div className="ls-otp-section">
               <p className="ls-otp-hint">Enter 4 digit OTP sent to your mobile number.</p>
-              <div className="ls-otp-boxes">
-                {otp.map((digit, i) => (
-                  <input
-                    key={i}
-                    ref={el => { otpRefs.current[i] = el; }}
-                    className={`ls-otp-box${otpError ? " ls-otp-box--error" : ""}`}
-                    type="text"
-                    inputMode="numeric"
-                    maxLength={1}
-                    value={digit}
-                    onChange={e => handleOtpChange(i, e.target.value)}
-                    onKeyDown={e => handleOtpKeyDown(i, e)}
-                    aria-label={`OTP digit ${i + 1}`}
-                  />
-                ))}
-              </div>
+              <OtpBoxes
+                value={otp}
+                inputRefs={otpRefs}
+                error={!!otpError}
+                onChange={(next) => {
+                  setOtp(next);
+                  setOtpError(undefined);
+                }}
+              />
               {otpError && <p className="ls-otp-error">{otpError}</p>}
               <p className="ls-otp-dev-hint">
                 Use OTP <strong>{DUMMY_OTP}</strong> to verify

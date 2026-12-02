@@ -7,6 +7,7 @@ export const STORAGE_KEYS = {
   compare: "wanderon_compare",
   bookingStatus: "wanderon_booking_status",
   coTravellers: "wanderon_co_travellers",
+  vouchers: "wanderon_vouchers",
   bookingTravellers: "wanderon_booking_travellers",
   tickets: "wanderon_tickets",
   recentDestinations: "wanderon:recent-destinations",

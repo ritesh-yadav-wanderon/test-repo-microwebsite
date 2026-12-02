@@ -110,6 +110,20 @@ export default function DesktopTripDetail({ data, slug }: DesktopTripDetailProps
   const [openFaq, setOpenFaq] = useState(0);
   const [tabsStuck, setTabsStuck] = useState(false);
   const tabsSentinelRef = useRef<HTMLDivElement>(null);
+  // The booking card repeats the trip title only once the page title has
+  // scrolled away under the fixed header (72px).
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const [titleHidden, setTitleHidden] = useState(false);
+  useEffect(() => {
+    const el = titleRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const obs = new IntersectionObserver(
+      ([entry]) => setTitleHidden(!entry.isIntersecting && entry.boundingClientRect.top < 73),
+      { rootMargin: "-73px 0px 0px 0px", threshold: 0 }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
 
   // Sheets
   const [batchesOpen, setBatchesOpen] = useState(false);
@@ -126,11 +140,8 @@ export default function DesktopTripDetail({ data, slug }: DesktopTripDetailProps
       price: String(data.displayPrice ?? ""),
     });
 
-  // Booking card: derive the struck-through "original" price from the -10% off.
-  const priceNum = Number(String(data.displayPrice).replace(/[^\d]/g, ""));
-  const strikePrice = priceNum
-    ? `₹${Math.round(priceNum / 0.9).toLocaleString("en-IN")}/-`
-    : "";
+  // Booking card: the fare's struck list price (costing slashedCost).
+  const strikeAmount = data.slashedPrice ?? 0;
 
   const gallery = data.gallery.length ? data.gallery : data.heroImages;
   /* Hero image / "View Gallery" clicks open the dedicated gallery page. */
@@ -272,7 +283,9 @@ export default function DesktopTripDetail({ data, slug }: DesktopTripDetailProps
 
       {/* ── Product title + breadcrumb (Figma 10948:66319) ─────────────── */}
       <section className="dtdp-ptitle">
-        <h1 className="dtdp-title">{data.title}</h1>
+        <h1 className="dtdp-title" ref={titleRef}>
+          {data.title}
+        </h1>
         <nav className="dtdp-crumbs" aria-label="Breadcrumb">
           <AppLink to="/" className="dtdp-crumb-home" aria-label="Home">
             <img loading="lazy" src={`${PDP}icon-home.svg`} width={12} height={13} alt="" aria-hidden />
@@ -294,8 +307,8 @@ export default function DesktopTripDetail({ data, slug }: DesktopTripDetailProps
           {/* Nights breakdown (Figma 6228:8489) — duration pill + per-city nights */}
           {data.cityStrip.length > 0 && (
             <div className="dtdp-nights">
-              <span className="dtdp-nights-pill">{data.duration}</span>
               <div className="dtdp-nights-list">
+                <span className="dtdp-nights-pill">{data.duration.replace(" · ", " - ")}</span>
                 {data.cityStrip.map((entry, i) => {
                   const m = entry.match(/^(\d+)N\s+(.+)$/i);
                   const num = m?.[1] ?? "";
@@ -306,7 +319,7 @@ export default function DesktopTripDetail({ data, slug }: DesktopTripDetailProps
                       <div className="dtdp-nights-group">
                         <span className="dtdp-nights-num">{num}</span>
                         <span className="dtdp-nights-info">
-                          <span className="dtdp-nights-label">nights in</span>
+                          <span className="dtdp-nights-label">{num === "1" ? "night in" : "nights in"}</span>
                           <span className="dtdp-nights-city">{city}</span>
                         </span>
                       </div>
@@ -504,24 +517,33 @@ export default function DesktopTripDetail({ data, slug }: DesktopTripDetailProps
             </button>
           </div>
 
-          <div className="dtdp-book-card">
-            <div className="dtdp-book-head">
-              <p className="dtdp-book-title">{data.title}</p>
-              <div className="dtdp-book-dur">
-                <img loading="lazy" src={`${PDP}icon-calendar.svg`} alt="" aria-hidden />
-                <span>{data.duration}</span>
+          {/* Booking card (Figma 10973:68253). Title + duration only once the
+              page title is out of view. */}
+          <div className={`dtdp-book-card${titleHidden ? " dtdp-book-card--titled" : ""}`}>
+            <div className="dtdp-book-headwrap" aria-hidden={!titleHidden}>
+              <div className="dtdp-book-head">
+                <p className="dtdp-book-title" title={data.title}>
+                  {data.title}
+                </p>
+                <div className="dtdp-book-dur">
+                  <img loading="lazy" src={`${PDP}icon-calendar.svg`} alt="" aria-hidden />
+                  <span>{data.duration.replace(" · ", " - ")}</span>
+                </div>
+                <div className="dtdp-book-divider" aria-hidden />
               </div>
             </div>
 
-            <div className="dtdp-book-divider" aria-hidden />
-
+            {/* As on the mobile sticky bar: price + struck price, then the sub-line below. */}
             <div className="dtdp-book-price">
-              <div className="dtdp-book-price-col">
-                <span className="dtdp-book-disc">-10%</span>
-                <span className="dtdp-book-strike">{strikePrice}</span>
+              <div className="dtdp-book-price-stack">
+                <div className="dtdp-book-price-row">
+                  <span className="dtdp-book-price-main">&#8377;{data.displayPrice}</span>
+                  {strikeAmount > 0 && (
+                    <span className="dtdp-book-strike">{`₹${strikeAmount.toLocaleString("en-IN")}/-`}</span>
+                  )}
+                </div>
+                <span className="dtdp-book-price-sub">Starting price per person</span>
               </div>
-              <span className="dtdp-book-price-main">&#8377;{data.displayPrice}</span>
-              <span className="dtdp-book-price-sub">Starting price per person</span>
             </div>
 
             <div className="dtdp-book-cta-wrap">
